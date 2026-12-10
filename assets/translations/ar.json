@@ -1,3 +1,71 @@
 {
-  "login": "تسجيل الدخول"
+  "login": "تسجيل الدخول",
+  "splash": {
+    "semanticLabel": "Tut Care، جارٍ التحميل"
+  },
+  "welcome": {
+    "title": "أهلًا بك في توت كير",
+    "description": "احصل على مساعدة من أشخاص موثوقين أو استخدم الكاميرا مع الذكاء الاصطناعي — في أي وقت.",
+    "chooseLanguage": "اختر لغتك",
+    "english": "English",
+    "arabic": "العربية",
+    "arabicDescription": "العربية · من اليمين لليسار",
+    "moreLanguages": "لغات أخرى",
+    "moreLanguagesList": "Deutsch، Français، Italiano، Español"
+  },
+  "role": {
+    "title": "كيف ستستخدم توت كير؟",
+    "needAssistance": "أحتاج إلى مساعدة",
+    "needAssistanceDescription": "احجز شخصًا لمساعدتك، أو استخدم الذكاء الاصطناعي لقراءة الأشياء ووصفها.",
+    "wantToHelp": "أريد أن أساعد",
+    "wantToHelpDescription": "قدّم مساعدة مدفوعة بشكل شخصي. يتطلب ذلك مراجعة الهوية والمستندات."
+  },
+  "phone": {
+    "appBarTitle": "تسجيل الدخول أو إنشاء حساب",
+    "title": "أدخل رقم الموبايل",
+    "description": "سنرسل إليك رمزًا من ٦ أرقام.",
+    "fieldLabel": "رقم الموبايل",
+    "sendCode": "إرسال الرمز",
+    "useEmail": "استخدم البريد الإلكتروني"
+  },
+  "verification": {
+    "appBarTitle": "أدخل الكود",
+    "codeSentTo": "تم إرسال الكود إلى {}",
+    "codeFieldLabel": "كود من ٦ أرقام",
+    "bannerTitle": "يُكتب الكود تلقائيًا",
+    "bannerMessage": "إذا كان هاتفك يدعم ذلك، نقرأ الرسالة لك. لا حاجة لتغيير التطبيق.",
+    "resendCode": "إعادة إرسال الكود",
+    "changeNumber": "تغيير الرقم",
+    "verify": "تأكيد"
+  },
+  "yourName": {
+    "appBarTitle": "الخطوة الأخيرة",
+    "title": "بماذا نناديك؟",
+    "description": "يرى المساعد اسمك الأول عند الحجز.",
+    "fieldLabel": "اسمك",
+    "fieldHint": "أدخل اسمك الكامل",
+    "goToHome": "إلى الرئيسية",
+    "skip": "تخطي"
+  },
+  "common": {
+    "continue": "متابعة",
+    "back": "رجوع",
+    "positionOf": "{} من {}",
+    "startVoiceInput": "ابدأ الإدخال الصوتي",
+    "percentValue": "{} بالمائة"
+  },
+  "sizeControl": {
+    "title": "حجم النص والأزرار",
+    "reset": "إعادة",
+    "decrease": "تصغير كل شيء",
+    "increase": "تكبير كل شيء"
+  },
+  "nav": {
+    "live": "مباشر",
+    "smartScan": "المسح الذكي",
+    "home": "الرئيسية",
+    "bookings": "الحجوزات",
+    "profile": "حسابي",
+    "tabPosition": "علامة التبويب {} من {}"
+  }
 }

@@ -86,3 +86,14 @@ flutter:
           weight: 600
         - asset: assets/fonts/inter/Inter_18pt-Bold.ttf
           weight: 700
+    # Arabic typeface from the Figma design system (AR/* text styles).
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/cairo/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/cairo/Cairo-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/cairo/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/cairo/Cairo-Bold.ttf
+          weight: 700

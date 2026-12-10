@@ -50,7 +50,7 @@ class GlobalCubit extends Cubit<GlobalState> {
       TutCareMethodHelper.currentUserToken = userToken;
       redirectedScreen = RouteNames.tutCareBottomNavigation;
     } else {
-      redirectedScreen = RouteNames.login;
+      redirectedScreen = RouteNames.welcome;
     }
     emit(LoadedRedirectedScreen());
   }

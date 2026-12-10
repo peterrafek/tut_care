@@ -1,3 +1,71 @@
 {
-  "login": "Login"
+  "login": "Login",
+  "splash": {
+    "semanticLabel": "Tut Care, loading"
+  },
+  "welcome": {
+    "title": "Welcome to Tut Care",
+    "description": "Get help from trusted people or use your camera with AI — whenever you need it.",
+    "chooseLanguage": "Choose your language",
+    "english": "English",
+    "arabic": "العربية",
+    "arabicDescription": "Arabic · right-to-left",
+    "moreLanguages": "More languages",
+    "moreLanguagesList": "Deutsch, Français, Italiano, Español"
+  },
+  "role": {
+    "title": "How will you use Tut Care?",
+    "needAssistance": "I need assistance",
+    "needAssistanceDescription": "Book a person to help you, or use AI to read and describe things.",
+    "wantToHelp": "I want to help",
+    "wantToHelpDescription": "Offer paid, in-person assistance. Requires ID and document review."
+  },
+  "phone": {
+    "appBarTitle": "Sign in or create account",
+    "title": "Enter your mobile number",
+    "description": "We’ll text you a 6-digit code.",
+    "fieldLabel": "Mobile number",
+    "sendCode": "Send code",
+    "useEmail": "Use email instead"
+  },
+  "verification": {
+    "appBarTitle": "Enter the code",
+    "codeSentTo": "Code sent to {}",
+    "codeFieldLabel": "6-digit code",
+    "bannerTitle": "The code fills in automatically",
+    "bannerMessage": "When your phone supports it, we read the SMS for you. No need to switch apps.",
+    "resendCode": "Resend code",
+    "changeNumber": "Change number",
+    "verify": "Verify"
+  },
+  "yourName": {
+    "appBarTitle": "Last step",
+    "title": "What should we call you?",
+    "description": "Assistants see your first name when you book.",
+    "fieldLabel": "Your name",
+    "fieldHint": "Enter your full name",
+    "goToHome": "Go to Home",
+    "skip": "Skip"
+  },
+  "common": {
+    "continue": "Continue",
+    "back": "Back",
+    "positionOf": "{} of {}",
+    "startVoiceInput": "Start voice input",
+    "percentValue": "{} percent"
+  },
+  "sizeControl": {
+    "title": "Text & button size",
+    "reset": "Reset",
+    "decrease": "Make everything smaller",
+    "increase": "Make everything bigger"
+  },
+  "nav": {
+    "live": "Live",
+    "smartScan": "Smart Scan",
+    "home": "Home",
+    "bookings": "Bookings",
+    "profile": "Profile",
+    "tabPosition": "Tab {} of {}"
+  }
 }

@@ -3,38 +3,56 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'core/app_theme.dart';
+import 'core/accessibility/app_preferences.dart';
+import 'core/accessibility/app_preferences_cubit.dart';
+import 'core/accessibility/tc_accessibility_scope.dart';
 import 'core/global_cubit/global_cubit.dart';
 import 'core/global_cubit/global_state.dart';
+import 'core/l10n/tc_digits.dart';
 import 'core/router/app_routes.dart';
+import 'core/router/route_names.dart';
+import 'core/theme/theme.dart';
 
 class TutCareApp extends StatelessWidget {
   const TutCareApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final globalCubit = BlocProvider.of<GlobalCubit>(context);
     return ScreenUtilInit(
-      designSize: const Size(375, 812),
+      // Figma frames are 390 × 844.
+      designSize: const Size(390, 844),
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) => BlocBuilder<GlobalCubit, GlobalState>(
         buildWhen: (previous, current) =>
             current is LoadedRedirectedScreen ||
             current is ChangeLanguageIndexState,
-        builder: (context, state) => globalCubit.redirectedScreen != null
-            ? MaterialApp(
-                title: 'Tut Care',
-                debugShowCheckedModeBanner: false,
-                theme: AppTheme.darkTheme,
-                themeMode: ThemeMode.light,
-                onGenerateRoute: AppRoutes.onGenerateRoute,
-                initialRoute: globalCubit.redirectedScreen,
-                localizationsDelegates: context.localizationDelegates,
-                supportedLocales: context.supportedLocales,
-                locale: context.locale,
-              )
-            : const SizedBox.shrink(),
+        // The app opens on the Splash screen (C01) while GlobalCubit loads
+        // the session; Splash then moves on to `redirectedScreen`.
+        builder: (context, state) =>
+            BlocBuilder<AppPreferencesCubit, AppPreferences>(
+          builder: (context, preferences) {
+            // Arabic → Cairo + taller line heights; RTL comes from the
+            // locale via the Material localizations delegates.
+            final isArabic = context.isArabic;
+            return MaterialApp(
+              title: 'Tut Care',
+              debugShowCheckedModeBanner: false,
+              theme: TcTheme.light(isArabic: isArabic),
+              darkTheme: TcTheme.dark(isArabic: isArabic),
+              themeMode: preferences.themeMode,
+              onGenerateRoute: AppRoutes.onGenerateRoute,
+              initialRoute: RouteNames.splash,
+              localizationsDelegates: context.localizationDelegates,
+              supportedLocales: context.supportedLocales,
+              locale: context.locale,
+              builder: (context, child) => TcAccessibilityScope(
+                preferences: preferences,
+                child: child ?? const SizedBox.shrink(),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

@@ -1,0 +1,152 @@
+import 'package:flutter/material.dart';
+
+import '../theme/theme.dart';
+import 'tc_icon.dart';
+
+/// Figma "Button" styles. Use one [primary] per screen.
+enum TcButtonVariant { primary, secondary, tertiary, danger }
+
+/// Figma component "Button" (node 217:82).
+///
+/// Pill, min height 56, horizontal padding 24, gap 8, Label/Large text.
+/// States follow Figma: Pressed, Focused (3px `border/focus` ring for
+/// keyboard / switch access) and Disabled (`onPressed == null`).
+class TcButton extends StatelessWidget {
+  const TcButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.variant = TcButtonVariant.primary,
+    this.icon,
+    this.trailingIcon,
+    this.trailingIconSize = TcSizes.icon,
+    this.contentGap = TcSpacing.s8,
+    this.expand = true,
+    this.horizontalPadding = TcSpacing.s24,
+    this.minHeight = TcSizes.touchPrimary,
+    this.labelStyle,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final TcButtonVariant variant;
+
+  /// Optional leading icon asset (24px).
+  final String? icon;
+
+  /// Optional trailing icon asset (24px). Directional, so it mirrors in RTL.
+  final String? trailingIcon;
+
+  /// Size of [trailingIcon] at 100%.
+  final double trailingIconSize;
+
+  /// Gap between the label and the icons at 100%.
+  final double contentGap;
+
+  /// Horizontal padding at 100%; compact rows of several buttons reduce it.
+  final double horizontalPadding;
+
+  /// Minimum height at 100% (Figma: 56, 48 for in-card links).
+  final double minHeight;
+
+  /// Replaces the default Label/Large text style.
+  final TextStyle? labelStyle;
+
+  /// Fill the available width (most buttons in the design do).
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = context.tcScale;
+    final text = Text(label, textAlign: TextAlign.center);
+    final button = TextButton(
+      onPressed: onPressed,
+      style: _style(context, scale),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: contentGap * scale,
+        children: [
+          if (icon != null) TcIcon(icon!),
+          // Full-width buttons let long labels (large text) wrap; a
+          // hugging button has unbounded width, where Flexible would throw.
+          expand ? Flexible(child: text) : text,
+          if (trailingIcon != null)
+            TcIcon(
+              trailingIcon!,
+              size: trailingIconSize,
+              matchTextDirection: true,
+            ),
+        ],
+      ),
+    );
+    return expand ? SizedBox(width: double.infinity, child: button) : button;
+  }
+
+  ButtonStyle _style(BuildContext context, double scale) {
+    final c = context.tcColors;
+
+    Color background(Set<WidgetState> states) {
+      final disabled = states.contains(WidgetState.disabled);
+      final pressed = states.contains(WidgetState.pressed);
+      switch (variant) {
+        case TcButtonVariant.primary:
+          if (disabled) return c.bgDisabled;
+          return pressed ? c.bgBrandPressed : c.bgBrand;
+        case TcButtonVariant.secondary:
+          if (disabled) return c.bgDisabled;
+          return pressed ? c.bgBrandSubtle : c.bgCanvas;
+        case TcButtonVariant.tertiary:
+          if (disabled) return Colors.transparent;
+          return pressed ? c.bgBrandSubtle : Colors.transparent;
+        case TcButtonVariant.danger:
+          if (disabled) return c.bgDisabled;
+          return pressed ? c.bgDanger.withValues(alpha: 0.88) : c.bgDanger;
+      }
+    }
+
+    Color foreground(Set<WidgetState> states) {
+      if (states.contains(WidgetState.disabled)) return c.textDisabled;
+      return switch (variant) {
+        TcButtonVariant.primary => c.textOnBrand,
+        TcButtonVariant.secondary || TcButtonVariant.tertiary => c.textBrand,
+        TcButtonVariant.danger => c.textOnDanger,
+      };
+    }
+
+    BorderSide side(Set<WidgetState> states) {
+      if (states.contains(WidgetState.disabled)) return BorderSide.none;
+      if (states.contains(WidgetState.focused)) {
+        return BorderSide(color: c.borderFocus, width: TcBorders.focus);
+      }
+      if (variant == TcButtonVariant.secondary) {
+        return BorderSide(color: c.borderStrong, width: TcBorders.medium);
+      }
+      return BorderSide.none;
+    }
+
+    return ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(
+        Size(TcSizes.touchPrimary * scale, minHeight * scale),
+      ),
+      padding: WidgetStatePropertyAll(
+        EdgeInsetsDirectional.symmetric(
+          horizontal: horizontalPadding * scale,
+          vertical: TcSpacing.s8 * scale,
+        ),
+      ),
+      shape: const WidgetStatePropertyAll(StadiumBorder()),
+      textStyle:
+          WidgetStatePropertyAll(labelStyle ?? context.tcText.labelLarge),
+      backgroundColor: WidgetStateProperty.resolveWith(background),
+      foregroundColor: WidgetStateProperty.resolveWith(foreground),
+      iconColor: WidgetStateProperty.resolveWith(foreground),
+      side: WidgetStateProperty.resolveWith(side),
+      // Pressed colours come from the design, not from a ripple overlay.
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      splashFactory: NoSplash.splashFactory,
+      elevation: const WidgetStatePropertyAll(0),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+  }
+}

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tut_care/core/accessibility/app_preferences_cubit.dart';
 import 'package:tut_care/core/di/di.dart';
 import 'package:tut_care/core/global_cubit/global_cubit.dart';
 import 'package:tut_care/core/global_cubit/global_intent.dart';
@@ -25,10 +26,17 @@ void main() async {
   await configureDependencies();
 
   runApp(
-    BlocProvider<GlobalCubit>(
-      create: (context) =>
-          getIt.get<GlobalCubit>()
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<GlobalCubit>(
+          create: (context) => getIt.get<GlobalCubit>()
             ..doIntent(intent: GlobalInitializationIntent()),
+        ),
+        // App-wide appearance & accessibility (theme, text size, motion…).
+        BlocProvider<AppPreferencesCubit>.value(
+          value: getIt.get<AppPreferencesCubit>(),
+        ),
+      ],
       child: EasyLocalization(
         supportedLocales: const [Locale('en'), Locale('ar')],
         path: 'assets/translations',
