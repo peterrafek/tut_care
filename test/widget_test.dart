@@ -1,31 +1,34 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tut_care/core/router/app_routes.dart';
+import 'package:tut_care/core/router/route_names.dart';
 
-import 'package:tut_care/main.dart';
-import 'package:tut_care/tut_care_app.dart';
-
+// The Flutter template's counter test lived here; the app has no counter, so
+// it always failed. This checks the route table the screens navigate with.
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const TutCareApp());
+  test('every screen in the sign-up flow has a route', () {
+    const routes = [
+      RouteNames.splash,
+      RouteNames.welcome,
+      RouteNames.role,
+      RouteNames.login,
+      RouteNames.phone,
+      RouteNames.verificationCode,
+      RouteNames.yourName,
+    ];
+    for (final name in routes) {
+      expect(
+        AppRoutes.onGenerateRoute(RouteSettings(name: name)),
+        isNotNull,
+        reason: name,
+      );
+    }
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('an unknown route is not handled', () {
+    expect(
+      AppRoutes.onGenerateRoute(const RouteSettings(name: '/nowhere')),
+      isNull,
+    );
   });
 }

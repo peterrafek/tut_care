@@ -1,6 +1,7 @@
 abstract final class AppIcons {
   // General & Accessibility
   static const String hand = "assets/icons/hand.svg";
+  static const String helpHand = "assets/icons/help_hand.svg";
   static const String contrast = "assets/icons/contrast.svg";
   static const String wifiOff = "assets/icons/wifi_off.svg";
   static const String navigation = "assets/icons/navigation.svg";

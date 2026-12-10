@@ -7,4 +7,11 @@ abstract final class ConstKeys {
   static const String completed = "completed";
   static const String canceled = "canceled";
 
+  // App preferences (appearance & accessibility)
+  static const String themePreference = "themePreference";
+  static const String uiScale = "uiScale";
+  static const String ignoreSystemTextSize = "ignoreSystemTextSize";
+  static const String highContrast = "highContrast";
+  static const String boldText = "boldText";
+  static const String reduceMotion = "reduceMotion";
 }
