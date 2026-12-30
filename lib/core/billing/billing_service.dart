@@ -19,6 +19,23 @@ class StorePrice {
 /// Purchase can implement the same interface later. Screens and the
 /// repository only know this interface.
 abstract interface class BillingService {
+  /// What happens to a purchase: the store reports it here, after
+  /// [buySubscription] or [restorePurchases]. Broadcast: listen before buying.
+  Stream<BillingEvent> get events;
+
+  /// Opens the store's own purchase sheet for [productId]. The outcome comes
+  /// on [events]. Throws a [BillingUnavailable] when the sheet can't open.
+  Future<void> buySubscription(String productId);
+
+  /// Asks the store for purchases the user already owns. They come on
+  /// [events] with `restored: true`.
+  Future<void> restorePurchases();
+
+  /// Tells the store the purchase is delivered (acknowledges it). Only call it
+  /// after the backend verified the purchase; an unacknowledged purchase is
+  /// refunded by Google Play after three days.
+  Future<void> completePurchase(PurchaseReceipt receipt);
+
   /// The store's prices for [productIds]. Products the store doesn't know are
   /// left out. Fails with a [BillingUnavailable] when the store can't be
   /// reached.
@@ -32,4 +49,50 @@ class BillingUnavailable implements Exception {
 
   @override
   String toString() => 'BillingUnavailable(${reason ?? ''})';
+}
+
+/// What the store hands over for a purchase; the backend verifies it.
+class PurchaseReceipt {
+  const PurchaseReceipt({
+    required this.productId,
+    required this.token,
+    this.restored = false,
+  });
+
+  final String productId;
+
+  /// Play's purchase token.
+  final String token;
+
+  /// True when the user already owned it (restore, or an earlier purchase
+  /// delivered again), not bought just now.
+  final bool restored;
+}
+
+/// What the store reports about a purchase.
+sealed class BillingEvent {
+  const BillingEvent();
+}
+
+/// The payment is not final yet (for example, waiting for a bank).
+final class BillingPending extends BillingEvent {
+  const BillingPending();
+}
+
+/// The store took the payment. Not a plan until the backend verifies it.
+final class BillingPurchased extends BillingEvent {
+  const BillingPurchased(this.receipt);
+
+  final PurchaseReceipt receipt;
+}
+
+final class BillingError extends BillingEvent {
+  const BillingError([this.reason]);
+
+  final String? reason;
+}
+
+/// The user closed the store's sheet. Not an error.
+final class BillingCancelled extends BillingEvent {
+  const BillingCancelled();
 }

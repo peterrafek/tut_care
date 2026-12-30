@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../core/billing/billing_service.dart';
 import '../../core/billing/store_products.dart';
+import 'local_subscription_backend.dart';
+import 'subscription_backend.dart';
 import 'subscription_plan.dart';
 
 /// The plans, the top-up packs and the trial, as the screens show them.
@@ -24,6 +28,38 @@ class PlanCatalogue {
   SubscriptionPlan plan(PlanId id) => plans.firstWhere((p) => p.id == id);
 }
 
+/// How a purchase is going, as the summary screen needs to tell the user.
+sealed class PurchaseProgress {
+  const PurchaseProgress();
+}
+
+/// The store took the payment; the backend is checking it.
+final class PurchaseConfirming extends PurchaseProgress {
+  const PurchaseConfirming();
+}
+
+/// Verified by the backend: the plan is active.
+final class PurchaseSubscribed extends PurchaseProgress {
+  const PurchaseSubscribed(this.subscription, {this.restored = false});
+
+  final ActiveSubscription subscription;
+  final bool restored;
+}
+
+/// The payment isn't final yet; the plan is not active.
+final class PurchasePending extends PurchaseProgress {
+  const PurchasePending();
+}
+
+final class PurchaseFailed extends PurchaseProgress {
+  const PurchaseFailed();
+}
+
+/// The user closed the store's sheet. Not an error: no message.
+final class PurchaseClosed extends PurchaseProgress {
+  const PurchaseClosed();
+}
+
 /// The one place the screens get plans, prices and top-ups from.
 ///
 /// - Debug builds and tests: the brief's numbers (`SubscriptionCatalogue`).
@@ -34,10 +70,14 @@ class PlanCatalogue {
 /// a plan is never done here: it needs the backend to verify the purchase.
 @lazySingleton
 class SubscriptionRepository {
-  SubscriptionRepository(this._billing, {@visibleForTesting bool? useLocal})
-      : _useLocal = useLocal ?? !kReleaseMode;
+  SubscriptionRepository(
+    this._billing,
+    this._backend, {
+    @visibleForTesting bool? useLocal,
+  }) : _useLocal = useLocal ?? !kReleaseMode;
 
   final BillingService _billing;
+  final SubscriptionBackend _backend;
   final bool _useLocal;
 
   static const PlanCatalogue _local = PlanCatalogue(
@@ -99,9 +139,72 @@ class SubscriptionRepository {
     }
   }
 
-  /// The plan the signed-in user is on. The backend will say; until it has
-  /// the endpoint everyone is on Free.
-  PlanId get currentPlan => PlanId.free;
+  ActiveSubscription? _active;
+
+  /// The subscription the backend verified, if any.
+  ActiveSubscription? get activeSubscription => _active;
+
+  /// The plan the signed-in user is on: the verified subscription's, else
+  /// Free. (The backend will also say it at sign-in once it has the endpoint.)
+  PlanId get currentPlan => _active?.plan ?? PlanId.free;
+
+  /// The store product to buy for [plan] and [period]. Debug builds fall back
+  /// to local ids; a release build with no product defined returns null.
+  String? productFor(PlanId plan, BillingPeriod period) =>
+      StoreProducts.subscriptions[(plan, period)] ??
+      (_useLocal ? LocalSubscriptionBackend.productId(plan, period) : null);
+
+  /// Buys [plan] for [period]: opens the store's sheet and follows the
+  /// purchase to the end. The plan is only active once the backend verified
+  /// it; the store is told the purchase is delivered after that, never
+  /// before.
+  Stream<PurchaseProgress> subscribe(PlanId plan, BillingPeriod period) async* {
+    final productId = productFor(plan, period);
+    if (productId == null) {
+      yield const PurchaseFailed();
+      return;
+    }
+    final events = StreamController<BillingEvent>();
+    final listener = _billing.events.listen(events.add);
+    try {
+      try {
+        await _billing.buySubscription(productId);
+      } on BillingUnavailable {
+        yield const PurchaseFailed();
+        return;
+      }
+      await for (final event in events.stream) {
+        switch (event) {
+          case BillingCancelled():
+            yield const PurchaseClosed();
+            return;
+          case BillingError():
+            yield const PurchaseFailed();
+            return;
+          case BillingPending():
+            yield const PurchasePending();
+            return;
+          case BillingPurchased(:final receipt):
+            yield const PurchaseConfirming();
+            try {
+              final subscription = await _backend.verifyPurchase(receipt);
+              await _billing.completePurchase(receipt);
+              _active = subscription;
+              yield PurchaseSubscribed(subscription,
+                  restored: receipt.restored);
+            } on Object {
+              // Not verified: the plan stays locked and the purchase is left
+              // open, so the store does not treat it as delivered.
+              yield const PurchaseFailed();
+            }
+            return;
+        }
+      }
+    } finally {
+      await listener.cancel();
+      unawaited(events.close());
+    }
+  }
 
   /// When a subscription bought at [from] renews: one period later. A month
   /// or a year later can land past the end of a shorter month ("31 Jan" + 1

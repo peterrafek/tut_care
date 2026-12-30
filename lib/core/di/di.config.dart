@@ -60,6 +60,10 @@ import '../permissions/permission_status_service.dart' as _i995;
 import '../billing/billing_service.dart' as _i9201;
 import '../billing/play_billing_service.dart' as _i9202;
 import '../../api/subscription/subscription_repository.dart' as _i9203;
+import '../billing/debug_billing_service.dart' as _i9204;
+import '../../api/subscription/subscription_backend.dart' as _i9205;
+import '../../api/subscription/local_subscription_backend.dart' as _i9206;
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import '../secure_storage/secure_storage.dart' as _i23;
 import '../speech/speech_service.dart' as _i926;
 import '../speech/speech_to_text_service.dart' as _i352;
@@ -86,9 +90,21 @@ extension GetItInjectableX on _i174.GetIt {
       () => apiModule.provideDio(gh<_i9101.SessionStore>()),
     );
     gh.lazySingleton<_i9102.ApiHttp>(() => _i9102.ApiHttp(gh<_i361.Dio>()));
-    gh.lazySingleton<_i9201.BillingService>(() => _i9202.PlayBillingService());
+    // Release: Google Play and the (not yet available) backend verification.
+    // Debug: a pretend store and backend, unless REAL_BILLING is defined.
+    gh.lazySingleton<_i9201.BillingService>(
+      () => _kUseRealBilling ? _i9202.PlayBillingService() : _i9204.DebugBillingService(),
+    );
+    gh.lazySingleton<_i9205.SubscriptionBackend>(
+      () => _kUseRealBilling
+          ? const _i9205.UnavailableSubscriptionBackend()
+          : _i9206.LocalSubscriptionBackend(),
+    );
     gh.lazySingleton<_i9203.SubscriptionRepository>(
-      () => _i9203.SubscriptionRepository(gh<_i9201.BillingService>()),
+      () => _i9203.SubscriptionRepository(
+        gh<_i9201.BillingService>(),
+        gh<_i9205.SubscriptionBackend>(),
+      ),
     );
     gh.lazySingleton<_i85.LocationService>(
       () => _i589.GeolocatorLocationService(),
@@ -217,3 +233,8 @@ extension GetItInjectableX on _i174.GetIt {
 class _$SharedPreferencesModule extends _i912.SharedPreferencesModule {}
 
 class _$ApiModule extends _i272.ApiModule {}
+
+/// Release builds always use Google Play; a debug build does only when run
+/// with `--dart-define=REAL_BILLING=true`.
+const bool _kUseRealBilling =
+    kReleaseMode || bool.fromEnvironment('REAL_BILLING');

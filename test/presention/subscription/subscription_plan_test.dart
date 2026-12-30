@@ -10,7 +10,7 @@ SubscriptionPlan _plan(PlanId id) =>
     SubscriptionCatalogue.plans.firstWhere((p) => p.id == id);
 
 SubscriptionCubit _cubit() => SubscriptionCubit(
-      SubscriptionRepository(FakeBillingService(), useLocal: true),
+      SubscriptionRepository(FakeBillingService(), FakeSubscriptionBackend(), useLocal: true),
     );
 
 void main() {

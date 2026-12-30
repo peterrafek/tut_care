@@ -1,28 +1,34 @@
+import 'dart:async';
+
 import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:injectable/injectable.dart';
 
 import 'billing_service.dart';
 
 /// Google Play Billing through `in_app_purchase`.
 ///
-/// Prices only for now; buying comes with the purchase flow.
-@LazySingleton(as: BillingService)
+/// The purchase sheet is Google's own; the app never draws it and never sees
+/// card details.
 class PlayBillingService implements BillingService {
   PlayBillingService([InAppPurchase? store])
-      : _store = store ?? InAppPurchase.instance;
+      : _store = store ?? InAppPurchase.instance {
+    _updates = _store.purchaseStream.listen(_onPurchases, onError: (Object e) {
+      _events.add(BillingError('$e'));
+    });
+  }
 
   final InAppPurchase _store;
+  late final StreamSubscription<List<PurchaseDetails>> _updates;
+  final _events = StreamController<BillingEvent>.broadcast();
+  final _open = <String, PurchaseDetails>{};
+  bool _restoring = false;
+
+  @override
+  Stream<BillingEvent> get events => _events.stream;
 
   @override
   Future<Map<String, StorePrice>> loadPrices(Set<String> productIds) async {
     if (productIds.isEmpty) return const {};
-    if (!await _store.isAvailable()) {
-      throw const BillingUnavailable('store not available');
-    }
-    final response = await _store.queryProductDetails(productIds);
-    if (response.error != null) {
-      throw BillingUnavailable(response.error!.message);
-    }
+    final response = await _query(productIds);
     return {
       for (final product in response.productDetails)
         product.id: StorePrice(
@@ -31,5 +37,76 @@ class PlayBillingService implements BillingService {
           currencyCode: product.currencyCode,
         ),
     };
+  }
+
+  Future<ProductDetailsResponse> _query(Set<String> ids) async {
+    if (!await _store.isAvailable()) {
+      throw const BillingUnavailable('store not available');
+    }
+    final response = await _store.queryProductDetails(ids);
+    if (response.error != null) {
+      throw BillingUnavailable(response.error!.message);
+    }
+    return response;
+  }
+
+  @override
+  Future<void> buySubscription(String productId) async {
+    final response = await _query({productId});
+    if (response.productDetails.isEmpty) {
+      throw BillingUnavailable('unknown product $productId');
+    }
+    final started = await _store.buyNonConsumable(
+      purchaseParam:
+          PurchaseParam(productDetails: response.productDetails.first),
+    );
+    if (!started) throw const BillingUnavailable('purchase did not start');
+  }
+
+  @override
+  Future<void> restorePurchases() async {
+    _restoring = true;
+    await _store.restorePurchases();
+  }
+
+  @override
+  Future<void> completePurchase(PurchaseReceipt receipt) async {
+    final details = _open.remove(receipt.token);
+    if (details != null && details.pendingCompletePurchase) {
+      await _store.completePurchase(details);
+    }
+  }
+
+  void _onPurchases(List<PurchaseDetails> purchases) {
+    for (final purchase in purchases) {
+      switch (purchase.status) {
+        case PurchaseStatus.pending:
+          _events.add(const BillingPending());
+        case PurchaseStatus.canceled:
+          _events.add(const BillingCancelled());
+        case PurchaseStatus.error:
+          _events.add(BillingError(purchase.error?.message));
+        case PurchaseStatus.purchased:
+        case PurchaseStatus.restored:
+          final token = purchase.verificationData.serverVerificationData;
+          _open[token] = purchase;
+          _events.add(
+            BillingPurchased(
+              PurchaseReceipt(
+                productId: purchase.productID,
+                token: token,
+                restored:
+                    purchase.status == PurchaseStatus.restored || _restoring,
+              ),
+            ),
+          );
+      }
+    }
+    _restoring = false;
+  }
+
+  Future<void> dispose() async {
+    await _updates.cancel();
+    await _events.close();
   }
 }

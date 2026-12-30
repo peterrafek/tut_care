@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:tut_care/api/subscription/subscription_backend.dart';
+import 'package:tut_care/api/subscription/subscription_plan.dart';
 import 'package:tut_care/core/billing/billing_service.dart';
 import 'package:tut_care/core/location/location_service.dart';
 import 'package:tut_care/core/map/map_tile_source.dart';
@@ -213,12 +215,28 @@ class ScriptedTripEndingService implements TripEndingService {
 
 /// A store with no products: tests and debug builds use the brief's numbers,
 /// so nothing here is asked for prices. Give [prices] to test a release build.
+///
+/// [onBuy] is what the store does when the sheet is opened: it returns the
+/// events the store reports (default: nothing, the sheet just sits there).
 class FakeBillingService implements BillingService {
-  FakeBillingService({this.prices = const {}, this.unavailable = false});
+  FakeBillingService({
+    this.prices = const {},
+    this.unavailable = false,
+    this.onBuy,
+    this.cannotOpenSheet = false,
+  });
 
   final Map<String, StorePrice> prices;
   final bool unavailable;
+  final bool cannotOpenSheet;
+  final List<BillingEvent> Function(String productId)? onBuy;
   int priceCalls = 0;
+  final bought = <String>[];
+  final completed = <PurchaseReceipt>[];
+  final _events = StreamController<BillingEvent>.broadcast();
+
+  @override
+  Stream<BillingEvent> get events => _events.stream;
 
   @override
   Future<Map<String, StorePrice>> loadPrices(Set<String> productIds) async {
@@ -229,5 +247,53 @@ class FakeBillingService implements BillingService {
         // ignore: use_null_aware_elements
         if (prices[id] case final price?) id: price,
     };
+  }
+
+  @override
+  Future<void> buySubscription(String productId) async {
+    if (cannotOpenSheet) throw const BillingUnavailable('no sheet');
+    bought.add(productId);
+    final script = onBuy?.call(productId) ?? const [];
+    Future<void>.delayed(Duration.zero, () {
+      for (final event in script) {
+        _events.add(event);
+      }
+    });
+  }
+
+  @override
+  Future<void> restorePurchases() async {}
+
+  @override
+  Future<void> completePurchase(PurchaseReceipt receipt) async {
+    completed.add(receipt);
+  }
+}
+
+/// The backend's purchase check. [fail] makes it refuse; [renewsOn] is the
+/// date the "backend" says, to show it is used as given.
+class FakeSubscriptionBackend implements SubscriptionBackend {
+  FakeSubscriptionBackend({this.fail = false, DateTime? renewsOn})
+      : renewsOn = renewsOn ?? DateTime(2027, 3, 14);
+
+  final bool fail;
+  final DateTime renewsOn;
+  final verified = <PurchaseReceipt>[];
+
+  @override
+  Future<ActiveSubscription> verifyPurchase(PurchaseReceipt receipt) async {
+    verified.add(receipt);
+    if (fail) throw const VerificationFailed('fake');
+    final parts = receipt.productId.split('.');
+    final plan = PlanId.values.firstWhere((p) => p.name == parts[1]);
+    final period = BillingPeriod.values.firstWhere((p) => p.name == parts[2]);
+    return ActiveSubscription(
+      plan: plan,
+      period: period,
+      priceEgp: SubscriptionCatalogue.plans
+          .firstWhere((p) => p.id == plan)
+          .priceFor(period)!,
+      renewsOn: renewsOn,
+    );
   }
 }
