@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+
+import '../theme/theme.dart';
+import 'tc_content_width.dart';
+import 'tc_icon.dart';
+
+/// A round icon, a title and a line of explanation, centred in the room it
+/// is given; it scrolls when large text leaves too little.
+///
+/// Used by the full-screen outcomes ("No one is available yet", "Request
+/// cancelled"). Figma: 96 circle holding the icon, 16 between the parts.
+class TcStatusMessage extends StatelessWidget {
+  const TcStatusMessage({
+    super.key,
+    required this.icon,
+    required this.iconSize,
+    required this.iconColor,
+    required this.circleColor,
+    required this.title,
+    required this.message,
+    this.badge,
+  });
+
+  final String icon;
+
+  /// Size of [icon] at 100%.
+  final double iconSize;
+  final Color iconColor;
+  final Color circleColor;
+  final String title;
+  final String message;
+
+  /// Optional pill above the circle, e.g. a status chip.
+  final Widget? badge;
+
+  static const double circleSize = 96;
+  static const double _gap = TcSpacing.s16;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.tcColors;
+    final text = context.tcText;
+    final scale = context.tcScale;
+    final pad = TcSpacing.s16 * scale;
+
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        padding: EdgeInsetsDirectional.symmetric(
+          horizontal: TcSpacing.s24 * scale,
+          vertical: pad,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight - 2 * pad),
+          child: Center(
+            child: TcContentWidth(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: _gap * scale,
+                children: [
+                  if (badge != null) Center(child: badge),
+                  Center(
+                    child: ExcludeSemantics(
+                      child: Container(
+                        width: circleSize * scale,
+                        height: circleSize * scale,
+                        decoration: BoxDecoration(
+                          color: circleColor,
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: TcIcon(icon, size: iconSize, color: iconColor),
+                      ),
+                    ),
+                  ),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: text.titleLarge.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: text.bodyLarge.copyWith(color: colors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

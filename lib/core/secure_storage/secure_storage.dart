@@ -1,7 +1,6 @@
 import 'dart:developer';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
-import 'package:tut_care/core/constans/const_key.dart';
 
 @singleton
 class SecureStorage {
@@ -9,21 +8,18 @@ class SecureStorage {
 
   SecureStorage()
       : storage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
-  );
+          aOptions: AndroidOptions(encryptedSharedPreferences: true),
+        );
 
   Future<void> saveData({required String key, required String value}) async {
     try {
       await storage.write(key: key, value: value);
     } catch (e) {
-      log('SecureStorage error: $e');
-      await storage.deleteAll();
+      // Never deleteAll here: it would also wipe the refresh token. Log only
+      // that a write failed, not what was written.
+      log('SecureStorage write failed (${e.runtimeType})');
       await storage.write(key: key, value: value);
     }
-  }
-
-  Future<void> saveUserToken({required String? token}) async {
-    await saveData(key: ConstKeys.tokenKey, value: token ?? "");
   }
 
   Future<String?> getData({required String key}) async {

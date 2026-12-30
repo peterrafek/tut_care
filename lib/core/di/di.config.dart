@@ -1,0 +1,212 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// InjectableConfigGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+// coverage:ignore-file
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+
+import 'package:dio/dio.dart' as _i361;
+import '../../api/client/api_http.dart' as _i9102;
+import '../../api/config/config_repository.dart' as _i9103;
+import '../../api/auth/auth_repository.dart' as _i9106;
+import '../cache/local_user_data.dart' as _i9107;
+import '../../presention/auth/phone/views_model/phone_cubit.dart' as _i9108;
+import '../../presention/auth/terms/views_model/terms_cubit.dart' as _i9109;
+import '../../presention/auth/your_name/views_model/your_name_cubit.dart'
+    as _i9110;
+import '../../api/user/user_repository.dart' as _i9104;
+import '../app_info/app_info.dart' as _i9105;
+import '../../api/client/session_store.dart' as _i9101;
+import 'package:get_it/get_it.dart' as _i174;
+import 'package:injectable/injectable.dart' as _i526;
+import 'package:shared_preferences/shared_preferences.dart' as _i460;
+
+import '../../api/client/api_module.dart' as _i272;
+import '../../presention/auth/services_card/views_model/services_card_cubit.dart'
+    as _i13;
+import '../../presention/auth/services_card/views_model/services_card_picker.dart'
+    as _i661;
+import '../../presention/in_trip/views_model/end_trip_cubit.dart' as _i771;
+import '../../presention/payment/payment_data/mock_payment_service.dart'
+    as _i9002;
+import '../../presention/payment/payment_data/payment_service.dart' as _i9003;
+import '../../presention/payment/payment_method/views_model/payment_cubit.dart'
+    as _i9001;
+import '../../presention/profile/edit_profile/views_model/edit_profile_cubit.dart'
+    as _i404;
+import '../../presention/profile/help_support/views_model/help_support_cubit.dart'
+    as _i845;
+import '../../presention/request/request_person/views_model/request_person_cubit.dart'
+    as _i487;
+import '../accessibility/app_preferences_cubit.dart' as _i804;
+import '../cache/ai_settings_store.dart' as _i75;
+import '../cache/notification_settings_store.dart' as _i159;
+import '../cache/profile_store.dart' as _i87;
+import '../cache/request_flow_store.dart' as _i37;
+import '../cache/shared_preferences_helper.dart' as _i686;
+import '../cache/shared_preferences_module.dart' as _i912;
+import '../cache/suggestion_store.dart' as _i22;
+import '../global_cubit/global_cubit.dart' as _i209;
+import '../location/geolocator_location_service.dart' as _i589;
+import '../location/location_service.dart' as _i85;
+import '../map/map_tile_source.dart' as _i680;
+import '../media/photo_picker.dart' as _i357;
+import '../permissions/permission_status_service.dart' as _i995;
+import '../secure_storage/secure_storage.dart' as _i23;
+import '../speech/speech_service.dart' as _i926;
+import '../speech/speech_to_text_service.dart' as _i352;
+import '../trips/trip_ending_service.dart' as _i903;
+
+extension GetItInjectableX on _i174.GetIt {
+  // initializes the registration of main-scope dependencies inside of GetIt
+  Future<_i174.GetIt> init({
+    String? environment,
+    _i526.EnvironmentFilter? environmentFilter,
+  }) async {
+    final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    final sharedPreferencesModule = _$SharedPreferencesModule();
+    final apiModule = _$ApiModule();
+    await gh.factoryAsync<_i460.SharedPreferences>(
+      () => sharedPreferencesModule.prefs,
+      preResolve: true,
+    );
+    gh.singleton<_i23.SecureStorage>(() => _i23.SecureStorage());
+    gh.singleton<_i9101.SessionStore>(
+      () => _i9101.SessionStore(gh<_i23.SecureStorage>()),
+    );
+    gh.singleton<_i361.Dio>(
+      () => apiModule.provideDio(gh<_i9101.SessionStore>()),
+    );
+    gh.lazySingleton<_i9102.ApiHttp>(() => _i9102.ApiHttp(gh<_i361.Dio>()));
+    gh.lazySingleton<_i85.LocationService>(
+      () => _i589.GeolocatorLocationService(),
+    );
+    gh.lazySingleton<_i995.PermissionStatusService>(
+      () => _i995.DevicePermissionStatusService(),
+    );
+    gh.lazySingleton<_i357.PhotoPicker>(() => _i357.DevicePhotoPicker());
+    gh.lazySingleton<_i661.ServicesCardPicker>(
+      () => _i661.DeviceServicesCardPicker(),
+    );
+    gh.lazySingleton<_i680.MapTileSource>(
+      () => _i680.OpenStreetMapTileSource(),
+    );
+    gh.lazySingleton<_i903.TripEndingService>(
+      () => _i903.FakeTripEndingService(),
+    );
+    gh.lazySingleton<_i926.SpeechService>(() => _i352.SpeechToTextService());
+    gh.singleton<_i686.SharedPreferencesHelper>(
+      () => _i686.SharedPreferencesHelper(gh<_i460.SharedPreferences>()),
+    );
+    gh.factory<_i13.ServicesCardCubit>(
+      () => _i13.ServicesCardCubit(gh<_i661.ServicesCardPicker>()),
+    );
+    gh.lazySingleton<_i9105.AppInfo>(() => _i9105.AppInfo());
+    gh.lazySingleton<_i9104.UserRepository>(
+      () => _i9104.UserRepository(gh<_i9102.ApiHttp>()),
+    );
+    gh.lazySingleton<_i9103.ConfigRepository>(
+      () => _i9103.ConfigRepository(
+        gh<_i9102.ApiHttp>(),
+        gh<_i686.SharedPreferencesHelper>(),
+      ),
+    );
+    gh.lazySingleton<_i9107.LocalUserData>(
+      () => _i9107.LocalUserData(
+        gh<_i686.SharedPreferencesHelper>(),
+        gh<_i87.ProfileStore>(),
+      ),
+    );
+    gh.lazySingleton<_i9106.AuthRepository>(
+      () => _i9106.AuthRepository(
+        gh<_i9102.ApiHttp>(),
+        gh<_i9101.SessionStore>(),
+        gh<_i9107.LocalUserData>(),
+        gh<_i87.ProfileStore>(),
+      ),
+    );
+    gh.factory<_i9108.PhoneCubit>(
+      () => _i9108.PhoneCubit(
+        gh<_i9106.AuthRepository>(),
+        gh<_i9103.ConfigRepository>(),
+      ),
+    );
+    gh.factory<_i9109.TermsCubit>(
+      () => _i9109.TermsCubit(gh<_i9106.AuthRepository>()),
+    );
+    gh.factory<_i9110.YourNameCubit>(
+      () => _i9110.YourNameCubit(
+        gh<_i9104.UserRepository>(),
+        gh<_i87.ProfileStore>(),
+        gh<_i9107.LocalUserData>(),
+      ),
+    );
+    gh.factory<_i209.GlobalCubit>(
+      () => _i209.GlobalCubit(
+        gh<_i9101.SessionStore>(),
+        gh<_i686.SharedPreferencesHelper>(),
+        gh<_i9103.ConfigRepository>(),
+        gh<_i9104.UserRepository>(),
+        gh<_i9105.AppInfo>(),
+        gh<_i9107.LocalUserData>(),
+        gh<_i87.ProfileStore>(),
+      ),
+    );
+    gh.lazySingleton<_i804.AppPreferencesCubit>(
+      () => _i804.AppPreferencesCubit(gh<_i686.SharedPreferencesHelper>()),
+    );
+    gh.lazySingleton<_i75.AiSettingsStore>(
+      () => _i75.AiSettingsStore(gh<_i686.SharedPreferencesHelper>()),
+    );
+    gh.lazySingleton<_i159.NotificationSettingsStore>(
+      () =>
+          _i159.NotificationSettingsStore(gh<_i686.SharedPreferencesHelper>()),
+    );
+    gh.lazySingleton<_i87.ProfileStore>(
+      () => _i87.ProfileStore(gh<_i686.SharedPreferencesHelper>()),
+    );
+    gh.lazySingleton<_i37.RequestFlowStore>(
+      () => _i37.RequestFlowStore(gh<_i686.SharedPreferencesHelper>()),
+    );
+    gh.lazySingleton<_i22.SuggestionStore>(
+      () => _i22.SuggestionStore(gh<_i686.SharedPreferencesHelper>()),
+    );
+    gh.lazySingleton<_i9003.PaymentService>(() => _i9002.MockPaymentService());
+    gh.factory<_i9001.PaymentCubit>(
+      () => _i9001.PaymentCubit(gh<_i9003.PaymentService>()),
+    );
+    gh.factory<_i771.EndTripCubit>(
+      () => _i771.EndTripCubit(gh<_i903.TripEndingService>()),
+    );
+    gh.factory<_i845.HelpSupportCubit>(
+      () => _i845.HelpSupportCubit(
+        gh<_i926.SpeechService>(),
+        gh<_i22.SuggestionStore>(),
+      ),
+    );
+    gh.factory<_i487.RequestPersonCubit>(
+      () => _i487.RequestPersonCubit(
+        gh<_i926.SpeechService>(),
+        gh<_i85.LocationService>(),
+        gh<_i37.RequestFlowStore>(),
+      ),
+    );
+    gh.factory<_i404.EditProfileCubit>(
+      () => _i404.EditProfileCubit(
+        gh<_i926.SpeechService>(),
+        gh<_i357.PhotoPicker>(),
+        gh<_i87.ProfileStore>(),
+      ),
+    );
+    return this;
+  }
+}
+
+class _$SharedPreferencesModule extends _i912.SharedPreferencesModule {}
+
+class _$ApiModule extends _i272.ApiModule {}

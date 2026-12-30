@@ -1,0 +1,211 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:tut_care/core/location/location_service.dart';
+import 'package:tut_care/core/map/map_tile_source.dart';
+import 'package:tut_care/core/media/photo_picker.dart';
+import 'package:tut_care/core/permissions/permission_status_service.dart';
+import 'package:tut_care/core/speech/speech_service.dart';
+import 'package:tut_care/core/trips/trip_ending_service.dart';
+import 'package:tut_care/presention/auth/services_card/views_model/services_card_picker.dart';
+
+/// A [SpeechService] a test drives by hand: no microphone involved.
+class FakeSpeechService implements SpeechService {
+  /// What [prepare] answers; null means ready.
+  SpeechFailure? prepareResult;
+
+  /// What [start] answers; null means listening started.
+  SpeechFailure? startResult;
+
+  int prepareCalls = 0;
+  int startCalls = 0;
+  int stopCalls = 0;
+  int cancelCalls = 0;
+  int openSettingsCalls = 0;
+  String? lastLanguageCode;
+
+  void Function(String text, bool isFinal)? _onResult;
+  void Function(SpeechFailure failure)? _onError;
+  void Function()? _onStopped;
+
+  @override
+  Future<SpeechFailure?> prepare() async {
+    prepareCalls++;
+    return prepareResult;
+  }
+
+  @override
+  Future<SpeechFailure?> start({
+    required String languageCode,
+    required void Function(String text, bool isFinal) onResult,
+    required void Function(SpeechFailure failure) onError,
+    required void Function() onStopped,
+  }) async {
+    startCalls++;
+    lastLanguageCode = languageCode;
+    _onResult = onResult;
+    _onError = onError;
+    _onStopped = onStopped;
+    return startResult;
+  }
+
+  @override
+  Future<void> stop() async => stopCalls++;
+
+  @override
+  Future<void> cancel() async => cancelCalls++;
+
+  @override
+  Future<void> openAppSettings() async => openSettingsCalls++;
+
+  // What the recogniser would report while the user speaks.
+  void hear(String text, {bool isFinal = false}) =>
+      _onResult?.call(text, isFinal);
+
+  void fail(SpeechFailure failure) => _onError?.call(failure);
+
+  void finish() => _onStopped?.call();
+}
+
+/// A [LocationService] a test drives by hand: no GPS or geocoder involved.
+class FakeLocationService implements LocationService {
+  /// What [requestPermission] answers.
+  LocationPermissionResult permissionResult = LocationPermissionResult.granted;
+
+  /// What [currentLocation] answers, unless [pending] holds it back.
+  LocationResult result = const LocationSuccess(
+    ResolvedLocation(
+      latitude: 30.0444,
+      longitude: 31.2357,
+      address: 'Tahrir Square, Downtown, Cairo',
+      area: 'Downtown, Cairo',
+    ),
+  );
+
+  /// When set, [currentLocation] waits for it: a test completes it to end the
+  /// lookup, and can look at the screen while it runs.
+  Completer<LocationResult>? pending;
+
+  int requestPermissionCalls = 0;
+  int currentLocationCalls = 0;
+  int openAppSettingsCalls = 0;
+  int openLocationSettingsCalls = 0;
+  String? lastLanguageCode;
+
+  @override
+  Future<LocationPermissionResult> requestPermission() async {
+    requestPermissionCalls++;
+    return permissionResult;
+  }
+
+  @override
+  Future<LocationResult> currentLocation({required String languageCode}) {
+    currentLocationCalls++;
+    lastLanguageCode = languageCode;
+    return pending?.future ?? Future.value(result);
+  }
+
+  @override
+  Future<void> openAppSettings() async => openAppSettingsCalls++;
+
+  @override
+  Future<void> openLocationSettings() async => openLocationSettingsCalls++;
+}
+
+/// Map tiles without the network: an empty layer.
+class BlankMapTileSource implements MapTileSource {
+  @override
+  Widget buildLayer() => const SizedBox.shrink();
+
+  @override
+  String get attribution => '';
+}
+
+/// A [PhotoPicker] that returns [result] without opening the gallery.
+class FakePhotoPicker implements PhotoPicker {
+  Uint8List? result;
+  int calls = 0;
+
+  @override
+  Future<Uint8List?> pick({double maxSize = 512}) async {
+    calls++;
+    return result;
+  }
+}
+
+/// A [PermissionStatusService] whose answers a test sets in [states].
+class FakePermissionStatusService implements PermissionStatusService {
+  final states = <AppPermission, AppPermissionState>{
+    AppPermission.location: AppPermissionState.whileUsing,
+    AppPermission.camera: AppPermissionState.allowed,
+    AppPermission.microphone: AppPermissionState.allowed,
+    AppPermission.notifications: AppPermissionState.allowed,
+  };
+  int statusCalls = 0;
+  int openSettingsCalls = 0;
+
+  @override
+  Future<AppPermissionState> status(AppPermission permission) async {
+    statusCalls++;
+    return states[permission]!;
+  }
+
+  @override
+  Future<void> openSettings() async => openSettingsCalls++;
+}
+
+/// A [ServicesCardPicker] a test drives by hand: no system picker involved.
+class FakeServicesCardPicker implements ServicesCardPicker {
+  /// What [upload] and [scan] answer; null means the person cancelled.
+  Uint8List? uploadResult;
+  Uint8List? scanResult;
+
+  int uploadCalls = 0;
+  int scanCalls = 0;
+
+  /// While set, a pick waits for it (a picker still open).
+  Completer<void>? hold;
+
+  @override
+  Future<Uint8List?> upload() async {
+    uploadCalls++;
+    await hold?.future;
+    return uploadResult;
+  }
+
+  @override
+  Future<Uint8List?> scan() async {
+    scanCalls++;
+    await hold?.future;
+    return scanResult;
+  }
+}
+
+/// A [TripEndingService] a test drives by hand: it can hold the request open,
+/// and fail a given number of times.
+class ScriptedTripEndingService implements TripEndingService {
+  /// While set, [endTrip] waits for it (the request is "running").
+  Completer<void>? hold;
+
+  /// How many of the next calls fail.
+  int failuresLeft = 0;
+
+  /// Every call, failed ones included, in order.
+  final List<String> calls = [];
+
+  /// The trips that were really ended.
+  final List<String> ended = [];
+
+  @override
+  Future<void> endTrip(String tripId) async {
+    calls.add(tripId);
+    final gate = hold;
+    if (gate != null) await gate.future;
+    if (failuresLeft > 0) {
+      failuresLeft--;
+      throw const TripEndException('scripted failure');
+    }
+    ended.add(tripId);
+  }
+}

@@ -1,0 +1,225 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
+import '../../../../core/constans/app_icons.dart';
+import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../../home/views/back_to_home.dart';
+import '../../payment_data/payment_amount_format.dart';
+import '../../payment_data/payment_route_args.dart';
+
+/// "All done": shown after the Fawry code has been given out.
+///
+/// A check in a circle, the thanks, and a card with the amount, method, date
+/// and reference; Done and View receipt are pinned below.
+///
+/// The amount comes from [args] (the design's sample, 80 EGP, without them);
+/// the method, date and reference show the design's placeholders until
+/// payments come from an API.
+///
+/// Done, the app bar's back arrow and the system Back all leave the payment
+/// flow for Home, closing Payment and Service complete with it, so the trip
+/// can't be paid for twice. View receipt has no screen yet and does nothing.
+class PaymentDoneView extends StatelessWidget {
+  const PaymentDoneView({super.key, this.args});
+
+  final PaymentDoneArgs? args;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tcColors;
+    final t = context.tcText;
+    final scale = context.tcScale;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) backToHome(context);
+      },
+      child: TcSystemUiRegion(
+        child: Scaffold(
+          backgroundColor: c.bgCanvas,
+          body: Column(
+            children: [
+              Expanded(
+                child: SafeArea(
+                  bottom: false,
+                  child: Column(
+                    children: [
+                      TcAppBar(
+                        title: LocaleKeys.paymentAppBarTitle.tr(),
+                        onBack: () => backToHome(context),
+                      ),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: EdgeInsetsDirectional.fromSTEB(
+                            TcSpacing.s24 * scale,
+                            TcSpacing.s24 * scale,
+                            TcSpacing.s24 * scale,
+                            TcSpacing.s24 * scale,
+                          ),
+                          child: TcContentWidth(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Center(
+                                  child: ExcludeSemantics(
+                                    child: Container(
+                                      width: TcStatusMessage.circleSize * scale,
+                                      height:
+                                          TcStatusMessage.circleSize * scale,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: c.bgSurfaceRaised,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: c.textSuccess,
+                                          width: TcBorders.medium,
+                                        ),
+                                      ),
+                                      child: TcIcon(
+                                        AppIcons.check,
+                                        size: TcSizes.iconTile * scale,
+                                        color: c.textSuccess,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: TcSpacing.s16 * scale),
+                                Semantics(
+                                  header: true,
+                                  child: Text(
+                                    LocaleKeys.paymentDoneTitle.tr(),
+                                    textAlign: TextAlign.center,
+                                    style: t.titleLarge.copyWith(
+                                      color: c.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: TcSpacing.s8 * scale),
+                                Text(
+                                  LocaleKeys.paymentDoneMessage.tr(),
+                                  textAlign: TextAlign.center,
+                                  style: t.caption.copyWith(
+                                    color: c.textSecondary,
+                                  ),
+                                ),
+                                SizedBox(height: TcSpacing.s24 * scale),
+                                _PaymentDetailsCard(
+                                  rows: [
+                                    (
+                                      LocaleKeys.paymentDoneAmountLabel.tr(),
+                                      args?.amount.text(context) ??
+                                          '${LocaleKeys.paymentTotalAmount.tr()} '
+                                              '${LocaleKeys.paymentCurrency.tr()}',
+                                    ),
+                                    (
+                                      LocaleKeys.paymentDoneMethodLabel.tr(),
+                                      LocaleKeys.paymentDoneMethodValue.tr(),
+                                    ),
+                                    (
+                                      LocaleKeys.paymentDoneDateLabel.tr(),
+                                      LocaleKeys.paymentDoneDateValue.tr(),
+                                    ),
+                                    (
+                                      LocaleKeys.paymentDoneReferenceLabel.tr(),
+                                      LocaleKeys.paymentDoneReferenceValue.tr(),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              TcStickyActions(
+                child: TcContentWidth(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: TcSpacing.s12 * scale,
+                    children: [
+                      TcButton(
+                        label: LocaleKeys.paymentDone.tr(),
+                        onPressed: () => backToHome(context),
+                      ),
+                      // There is no receipt screen yet.
+                      TcButton(
+                        label: LocaleKeys.paymentDoneViewReceipt.tr(),
+                        variant: TcButtonVariant.secondary,
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The raised card of label and value pairs: each row reads as one line.
+class _PaymentDetailsCard extends StatelessWidget {
+  const _PaymentDetailsCard({required this.rows});
+
+  final List<(String, String)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tcColors;
+    final t = context.tcText;
+    final scale = context.tcScale;
+    return Container(
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: TcSpacing.s16 * scale,
+        vertical: TcSpacing.s8 * scale,
+      ),
+      decoration: BoxDecoration(
+        color: c.bgSurfaceRaised,
+        borderRadius: TcRadius.mdAll,
+        border: Border.all(color: c.borderSubtle, width: TcBorders.regular),
+      ),
+      child: Column(
+        children: [
+          for (final (label, value) in rows)
+            MergeSemantics(
+              child: Padding(
+                padding: EdgeInsetsDirectional.symmetric(
+                  vertical: TcSpacing.s8 * scale,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  spacing: TcSpacing.s12 * scale,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: t.caption.copyWith(color: c.textSecondary),
+                      ),
+                    ),
+                    Flexible(
+                      child: Text(
+                        value,
+                        textAlign: TextAlign.end,
+                        style: t.caption.copyWith(
+                          color: c.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

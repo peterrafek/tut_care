@@ -25,10 +25,7 @@ dependencies:
   injectable: ^2.5.0
   get_it: ^8.0.3
   flutter_native_splash: ^2.4.8
-  retrofit: ^4.5.0
   logger: ^2.4.0
-  json_annotation: ^4.9.0
-  pretty_dio_logger: ^1.4.0
   pin_code_fields: ^8.0.1
   cached_network_image: ^3.4.1
   shimmer: ^3.0.0
@@ -50,13 +47,15 @@ dependencies:
   flutter_map_location_marker: ^10.1.0
   http: ^1.5.0
   latlong2: ^0.9.1
+  speech_to_text: ^7.5.0
+  file_picker: ^11.0.3
+  permission_handler: ^12.0.1
+  package_info_plus: ^9.0.1
 
 dev_dependencies:
   flutter_launcher_icons: "^0.14.4"
   injectable_generator: ^2.7.0
-  json_serializable: ^6.8.0
   build_runner: ^2.5.4
-  retrofit_generator: ^10.3.3
   flutter_test:
     sdk: flutter
 
@@ -85,4 +84,15 @@ flutter:
         - asset: assets/fonts/inter/Inter_18pt-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/inter/Inter_18pt-Bold.ttf
+          weight: 700
+    # Arabic typeface from the Figma design system (AR/* text styles).
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/cairo/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/cairo/Cairo-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/cairo/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/cairo/Cairo-Bold.ttf
           weight: 700

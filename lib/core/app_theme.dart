@@ -34,7 +34,6 @@ abstract final class AppTheme {
         letterSpacing: -0.5,
         color: AppColors.textPrimaryDark,
       ),
-
       titleLarge: TextStyle(
         fontSize: 24.sp,
         fontWeight: FontWeight.w700,

@@ -4,7 +4,6 @@ import 'package:tut_care/domain/entities/user_data/user_data.dart';
 
 abstract class TutCareMethodHelper {
   static UserDataEntity? userData;
-  static String? currentUserToken;
 
   static TextStyle parseTextStyle(Map? style) {
     if (style == null) return const TextStyle();

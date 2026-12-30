@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 	<dict>
+		<key>NSCameraUsageDescription</key>
+		<string>Tut Care uses the camera to scan your Services Card.</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
@@ -68,5 +70,13 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
-	</dict>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>Tut Care uses your location to show where you need help and to fill in your address.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Tut Care uses the microphone so you can speak your request and your address.</string>
+		<key>NSSpeechRecognitionUsageDescription</key>
+		<string>Tut Care turns your voice into text so you can speak your request and your address.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+	<string>Tut Care opens your photos so you can choose one to scan.</string>
+</dict>
 </plist>

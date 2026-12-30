@@ -1,6 +1,7 @@
 abstract final class AppIcons {
   // General & Accessibility
   static const String hand = "assets/icons/hand.svg";
+  static const String helpHand = "assets/icons/help_hand.svg";
   static const String contrast = "assets/icons/contrast.svg";
   static const String wifiOff = "assets/icons/wifi_off.svg";
   static const String navigation = "assets/icons/navigation.svg";
@@ -22,7 +23,25 @@ abstract final class AppIcons {
   static const String flashlight = "assets/icons/flashlight.svg";
   static const String file = "assets/icons/file.svg";
   static const String scanText = "assets/icons/scan_text.svg";
+  static const String screenShare = "assets/icons/screen_share.svg";
   static const String mapPin = "assets/icons/map_pin.svg";
+
+  /// 44px pin with a constant 2px stroke (location permission badge).
+  static const String mapPinLarge = "assets/icons/map_pin_large.svg";
+
+  /// 48px cross with a constant 2px stroke (request cancelled badge).
+  static const String close = "assets/icons/close.svg";
+
+  /// 24px X (14 across, 2px stroke), e.g. Delete account.
+  static const String cross = "assets/icons/cross.svg";
+
+  /// 44px warning triangle and 16px cross, both with a constant 2px stroke
+  /// (booking cancelled).
+  static const String alertLarge = "assets/icons/alert_large.svg";
+  static const String closeSmall = "assets/icons/close_small.svg";
+
+  /// 44px crossed-out Wi-Fi with a constant 2px stroke (offline).
+  static const String wifiOffLarge = "assets/icons/wifi_off_large.svg";
   static const String clock = "assets/icons/clock.svg";
   static const String mic = "assets/icons/mic.svg";
   static const String chevronDown = "assets/icons/chevron_down.svg";
@@ -45,12 +64,14 @@ abstract final class AppIcons {
   static const String pause = "assets/icons/pause.svg";
   static const String volume = "assets/icons/volume.svg";
   static const String star = "assets/icons/star.svg";
+  static const String starFilled = "assets/icons/star_filled.svg";
   static const String check = "assets/icons/check.svg";
   static const String wrongCheck = "assets/icons/wrong_check.svg";
   static const String phone = "assets/icons/phone.svg";
   static const String textSize = "assets/icons/text_size.svg";
   static const String sun = "assets/icons/sun.svg";
   static const String moon = "assets/icons/moon.svg";
+  static const String themeSystem = "assets/icons/theme_system.svg";
   static const String send = "assets/icons/send.svg";
   static const String image = "assets/icons/image.svg";
   static const String lock = "assets/icons/lock.svg";
@@ -58,4 +79,10 @@ abstract final class AppIcons {
   // Help & Authentication
   static const String help = "assets/icons/help.svg";
   static const String logOut = "assets/icons/log_out.svg";
+
+  // Payment methods
+  static const String creditCard = "assets/icons/credit_card.svg";
+  static const String zap = "assets/icons/zap.svg";
+  static const String trash = "assets/icons/trash.svg";
+  static const String banknote = "assets/icons/banknote.svg";
 }

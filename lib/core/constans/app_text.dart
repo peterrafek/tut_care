@@ -1,5 +1,4 @@
 abstract final class AppText {
-
   // Validations
   static const String userNameValidation = "userNameValidation";
   static const String emptyTextValidation = "emptyTextValidation";
@@ -35,6 +34,4 @@ abstract final class AppText {
   static const String success = "success";
   static const String bestSellerAppbar = "bestSellerAppbar";
   static const String bestSellerAppbarHint = "bestSellerAppbarHint";
-
-
 }

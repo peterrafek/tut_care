@@ -1,0 +1,191 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
+import '../../../core/constans/app_icons.dart';
+import '../../../core/l10n/locale_keys.dart';
+import '../../../core/router/route_names.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/widgets.dart';
+import 'client_nav_items.dart';
+import 'home_cards.dart';
+
+/// C10 · Home (client).
+///
+/// A greeting with the notifications bell, the Size Control and three big
+/// actions: Request a Person, Ask AI Live and Share Screen. The bottom bar
+/// has Home selected.
+///
+/// The cards share the height between the Size Control and the bottom bar
+/// equally, and the page scrolls when text or button size makes them need
+/// more. Until the account comes from the API it greets the design's sample
+/// name.
+class HomeView extends StatelessWidget {
+  const HomeView({super.key});
+
+  /// Figma: space between the header, the Size Control and the cards.
+  static const double _gap = TcSpacing.s16;
+
+  /// Figma: space between two cards.
+  static const double _cardGap = TcSpacing.s32;
+
+  /// Figma: space above the header, below the status bar.
+  static const double _top = TcSpacing.s20;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.tcColors;
+    final scale = context.tcScale;
+
+    return TcSystemUiRegion(
+      // The phone's navigation bar continues the bottom nav.
+      navigationBarColor: colors.bgSurfaceRaised,
+      child: Scaffold(
+        backgroundColor: colors.bgCanvas,
+        body: Column(
+          children: [
+            Expanded(
+              child: SafeArea(
+                bottom: false,
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      TcSpacing.s24 * scale,
+                      _top * scale,
+                      TcSpacing.s24 * scale,
+                      TcSpacing.s24 * scale,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight -
+                            (_top + TcSpacing.s24) * scale,
+                      ),
+                      child: IntrinsicHeight(
+                        child: TcContentWidth(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const _Header(),
+                              SizedBox(height: _gap * scale),
+                              const TcSizeControl(),
+                              SizedBox(height: _gap * scale),
+                              Expanded(
+                                child: HomeActionCard(
+                                  icon: AppIcons.users,
+                                  title: LocaleKeys.homeRequestPerson.tr(),
+                                  style: HomeCardStyle.outlined,
+                                  // C20 · Request a person.
+                                  onTap: () => Navigator.of(
+                                    context,
+                                  ).pushNamed(RouteNames.requestPerson),
+                                ),
+                              ),
+                              SizedBox(height: _cardGap * scale),
+                              Expanded(
+                                child: HomeActionCard(
+                                  icon: AppIcons.camera,
+                                  title: LocaleKeys.homeAskAi.tr(),
+                                  style: HomeCardStyle.filled,
+                                  // The AI cards' screens aren't connected yet.
+                                  onTap: () {},
+                                ),
+                              ),
+                              SizedBox(height: _cardGap * scale),
+                              Expanded(
+                                child: HomeActionCard(
+                                  icon: AppIcons.screenShare,
+                                  title: LocaleKeys.homeShareScreen.tr(),
+                                  style: HomeCardStyle.filled,
+                                  onTap: () {},
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            TcBottomNav(
+              items: clientNavItems(),
+              currentIndex: ClientNavTab.home,
+              onTap: (index) => openClientTab(
+                context,
+                current: ClientNavTab.home,
+                target: index,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Hi Ahmed", the question under it and the notifications bell.
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tcColors;
+    final t = context.tcText;
+    final scale = context.tcScale;
+    final size = TcSizes.touchPrimary * scale;
+
+    return Row(
+      spacing: TcSpacing.s16 * scale,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  LocaleKeys.homeGreeting.tr(
+                    args: [LocaleKeys.homeSampleName.tr()],
+                  ),
+                  style: t.titleLarge.copyWith(color: c.textPrimary),
+                ),
+              ),
+              Text(
+                LocaleKeys.homeSubtitle.tr(),
+                style: t.bodyLarge.copyWith(color: c.textSecondary),
+              ),
+            ],
+          ),
+        ),
+        Semantics(
+          button: true,
+          label: LocaleKeys.notificationsAppBarTitle.tr(),
+          onTap: () {},
+          child: ExcludeSemantics(
+            child: Material(
+              color: Colors.transparent,
+              shape: CircleBorder(
+                side: BorderSide(
+                  color: c.borderDefault,
+                  width: TcBorders.regular,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                // The notifications screen isn't linked from here yet.
+                onTap: () {},
+                child: SizedBox(
+                  width: size,
+                  height: size,
+                  child: Center(
+                    child: TcIcon(AppIcons.bell, color: c.textBrand),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
