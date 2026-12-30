@@ -183,16 +183,16 @@ void main() {
             tester.widget<TcBanner>(find.byType(TcBanner)).type,
             TcBannerType.info,
           );
-          final box = tester.widget<Container>(
+          final box = tester.widget<DecoratedBox>(
             find
                 .descendant(
                   of: find.byType(TcBanner),
-                  matching: find.byType(Container),
+                  matching: find.byType(DecoratedBox),
                 )
                 .first,
           );
           expect(
-            (box.decoration! as BoxDecoration).color,
+            (box.decoration as BoxDecoration).color,
             colors.bgBrandSubtle,
           );
         });

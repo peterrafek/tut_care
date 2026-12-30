@@ -16,14 +16,15 @@ enum TcBannerType { info, error }
 class TcBanner extends StatelessWidget {
   const TcBanner({
     super.key,
-    required this.title,
+    this.title,
     required this.message,
     this.type = TcBannerType.info,
   });
 
   final TcBannerType type;
 
-  final String title;
+  /// Optional. Without it the banner shows only the message.
+  final String? title;
   final String message;
 
   static const double _accentWidth = 4;
@@ -40,39 +41,61 @@ class TcBanner extends StatelessWidget {
     final accent = isError ? colors.borderDanger : colors.bgBrand;
     final foreground = isError ? colors.textDanger : colors.textBrand;
 
-    return Container(
-      padding: EdgeInsetsDirectional.symmetric(
-        horizontal: TcSpacing.s16 * scale,
-        vertical: _verticalPadding * scale,
-      ),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: TcRadius.mdAll,
-        border: BorderDirectional(
-          start: BorderSide(color: accent, width: _accentWidth),
-        ),
-      ),
-      child: MergeSemantics(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: TcSpacing.s12 * scale,
+    // The accent is a straight bar clipped by the rounded corners. A border on
+    // one side with a radius draws a thin curved crescent instead.
+    return ClipRRect(
+      borderRadius: TcRadius.mdAll,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: background),
+        child: Stack(
           children: [
-            TcIcon(isError ? AppIcons.alert : AppIcons.info, color: foreground),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: _titleGap * scale,
-                children: [
-                  Text(
-                    title,
-                    style: text.labelMedium.copyWith(color: foreground),
-                  ),
-                  Text(
-                    message,
-                    style: text.bodyMedium.copyWith(color: colors.textPrimary),
-                  ),
-                ],
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: TcSpacing.s16 * scale + _accentWidth,
+                end: TcSpacing.s16 * scale,
+                top: _verticalPadding * scale,
+                bottom: _verticalPadding * scale,
               ),
+              child: MergeSemantics(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: TcSpacing.s12 * scale,
+                  children: [
+                    TcIcon(
+                      isError ? AppIcons.alert : AppIcons.info,
+                      color: foreground,
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: _titleGap * scale,
+                        children: [
+                          if (title != null)
+                            Text(
+                              title!,
+                              style: text.labelMedium.copyWith(
+                                color: foreground,
+                              ),
+                            ),
+                          Text(
+                            message,
+                            style: text.bodyMedium.copyWith(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: _accentWidth,
+              child: ColoredBox(color: accent),
             ),
           ],
         ),

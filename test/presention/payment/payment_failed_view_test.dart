@@ -145,19 +145,28 @@ void main() {
         tester.widget<TcBanner>(find.byType(TcBanner)).type,
         TcBannerType.error,
       );
-      final box = tester.widget<Container>(
+      final box = tester.widget<DecoratedBox>(
         find
             .descendant(
               of: find.byType(TcBanner),
-              matching: find.byType(Container),
+              matching: find.byType(DecoratedBox),
             )
             .first,
       );
-      final deco = box.decoration! as BoxDecoration;
-      expect(deco.color, const Color(0xFFFDE8E8));
-      final border = deco.border! as BorderDirectional;
-      expect(border.start.width, 4);
-      expect(border.start.color, const Color(0xFFDC2626));
+      expect(
+        (box.decoration as BoxDecoration).color,
+        const Color(0xFFFDE8E8),
+      );
+      final accent = tester.widget<ColoredBox>(
+        find
+            .descendant(
+              of: find.byType(TcBanner),
+              matching: find.byType(ColoredBox),
+            )
+            .last,
+      );
+      expect(accent.color, const Color(0xFFDC2626));
+      expect(tester.getSize(find.byWidget(accent)).width, 4);
     });
 
     testWidgets('uses the danger colours in light and dark', (tester) async {

@@ -88,12 +88,10 @@ class _CheckoutBody extends StatelessWidget {
     String planName,
   ) =>
       switch (state.change) {
-        SubscriptionChange.upgrade => CheckoutNotice(
-            kind: CheckoutNoticeKind.info,
+        SubscriptionChange.upgrade => TcBanner(
             message: LocaleKeys.upgradeNote.tr(),
           ),
-        SubscriptionChange.downgrade => CheckoutNotice(
-            kind: CheckoutNoticeKind.info,
+        SubscriptionChange.downgrade => TcBanner(
             message: LocaleKeys.downgradeNote.tr(
               args: [
                 context.localDigits(
