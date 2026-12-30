@@ -8,6 +8,7 @@ import '../../core/billing/store_products.dart';
 import 'local_subscription_backend.dart';
 import 'subscription_backend.dart';
 import 'subscription_plan.dart';
+import 'usage.dart';
 
 /// The plans, the top-up packs and the trial, as the screens show them.
 class PlanCatalogue {
@@ -49,6 +50,13 @@ final class PurchaseSubscribed extends PurchaseProgress {
 /// The payment isn't final yet; the plan is not active.
 final class PurchasePending extends PurchaseProgress {
   const PurchasePending();
+}
+
+/// A top-up was credited: the extra balance now.
+final class PurchaseToppedUp extends PurchaseProgress {
+  const PurchaseToppedUp(this.balance);
+
+  final ExtraBalance balance;
 }
 
 final class PurchaseFailed extends PurchaseProgress {
@@ -148,6 +156,29 @@ class SubscriptionRepository {
   /// Free. (The backend will also say it at sign-in once it has the endpoint.)
   PlanId get currentPlan => _active?.plan ?? PlanId.free;
 
+  /// What the user has left. Debug builds and tests show made-up numbers for
+  /// the current plan; a release build has nothing to show until the backend
+  /// has a usage endpoint (the API file has none), so it returns null.
+  Future<UsageSnapshot?> loadUsage() async {
+    if (!_useLocal) return null;
+    final subscription = _active;
+    if (subscription == null) return null;
+    final plan = SubscriptionCatalogue.plans
+        .firstWhere((p) => p.id == subscription.plan);
+    return UsageSnapshot(
+      plan: plan.id,
+      renewsOn: subscription.renewsOn,
+      imagesLeftToday: plan.imagesPerDay - 1,
+      imagesLeftMonth: plan.imagesPerMonth - 5,
+      speechMinutesLeft:
+          plan.speechMinutes == null ? null : plan.speechMinutes! - 3,
+      voiceCommandsLeftToday: plan.voiceCommandsPerDay - 2,
+      extra: _extra,
+    );
+  }
+
+  ExtraBalance? _extra;
+
   /// The store product to buy for [plan] and [period]. Debug builds fall back
   /// to local ids; a release build with no product defined returns null.
   String? productFor(PlanId plan, BillingPeriod period) =>
@@ -158,8 +189,43 @@ class SubscriptionRepository {
   /// purchase to the end. The plan is only active once the backend verified
   /// it; the store is told the purchase is delivered after that, never
   /// before.
-  Stream<PurchaseProgress> subscribe(PlanId plan, BillingPeriod period) async* {
+  Stream<PurchaseProgress> subscribe(PlanId plan, BillingPeriod period) {
     final productId = productFor(plan, period);
+    return _purchase(
+      productId,
+      open: _billing.buySubscription,
+      verify: (receipt) async {
+        final subscription = await _backend.verifyPurchase(receipt);
+        await _billing.completePurchase(receipt);
+        _active = subscription;
+        return PurchaseSubscribed(subscription, restored: receipt.restored);
+      },
+    );
+  }
+
+  /// The store product for a top-up pack (debug: a local id).
+  String? topUpProductFor(TopUpPack pack) =>
+      StoreProducts.topUps[pack.id] ??
+      (_useLocal ? LocalSubscriptionBackend.topUpProductId(pack.id) : null);
+
+  /// Buys a top-up pack, like [subscribe]. The balance is credited by the
+  /// backend; the store is told it is delivered only after that.
+  Stream<PurchaseProgress> topUp(TopUpPack pack) => _purchase(
+        topUpProductFor(pack),
+        open: _billing.buyConsumable,
+        verify: (receipt) async {
+          final balance = await _backend.verifyTopUp(receipt);
+          await _billing.completePurchase(receipt);
+          _extra = balance;
+          return PurchaseToppedUp(balance);
+        },
+      );
+
+  Stream<PurchaseProgress> _purchase(
+    String? productId, {
+    required Future<void> Function(String productId) open,
+    required Future<PurchaseProgress> Function(PurchaseReceipt receipt) verify,
+  }) async* {
     if (productId == null) {
       yield const PurchaseFailed();
       return;
@@ -168,7 +234,7 @@ class SubscriptionRepository {
     final listener = _billing.events.listen(events.add);
     try {
       try {
-        await _billing.buySubscription(productId);
+        await open(productId);
       } on BillingUnavailable {
         yield const PurchaseFailed();
         return;
@@ -187,14 +253,11 @@ class SubscriptionRepository {
           case BillingPurchased(:final receipt):
             yield const PurchaseConfirming();
             try {
-              final subscription = await _backend.verifyPurchase(receipt);
-              await _billing.completePurchase(receipt);
-              _active = subscription;
-              yield PurchaseSubscribed(subscription,
-                  restored: receipt.restored);
+              yield await verify(receipt);
             } on Object {
-              // Not verified: the plan stays locked and the purchase is left
-              // open, so the store does not treat it as delivered.
+              // Not verified: nothing is unlocked or credited and the
+              // purchase is left open, so the store does not treat it as
+              // delivered.
               yield const PurchaseFailed();
             }
             return;

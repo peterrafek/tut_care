@@ -31,6 +31,9 @@ class DebugBillingService implements BillingService {
   }
 
   @override
+  Future<void> buyConsumable(String productId) => buySubscription(productId);
+
+  @override
   Future<void> restorePurchases() async {}
 
   @override

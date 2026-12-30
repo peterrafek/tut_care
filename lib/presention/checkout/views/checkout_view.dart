@@ -168,7 +168,8 @@ class _CheckoutBody extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                  ?_notice(state),
+                                  // ignore: use_null_aware_elements
+                                  if (_notice(state) case final notice?) notice,
                                 ],
                               ),
                             ),

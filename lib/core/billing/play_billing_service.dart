@@ -64,6 +64,22 @@ class PlayBillingService implements BillingService {
   }
 
   @override
+  Future<void> buyConsumable(String productId) async {
+    final response = await _query({productId});
+    if (response.productDetails.isEmpty) {
+      throw BillingUnavailable('unknown product $productId');
+    }
+    // Not consumed here: it is consumed (completed) once the backend has
+    // credited the balance, so a lost connection never loses a paid top-up.
+    final started = await _store.buyConsumable(
+      purchaseParam:
+          PurchaseParam(productDetails: response.productDetails.first),
+      autoConsume: false,
+    );
+    if (!started) throw const BillingUnavailable('purchase did not start');
+  }
+
+  @override
   Future<void> restorePurchases() async {
     _restoring = true;
     await _store.restorePurchases();

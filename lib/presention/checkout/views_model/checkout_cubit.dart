@@ -53,6 +53,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
                 restored: restored,
               ),
             );
+          case PurchaseToppedUp():
+            break; // A top-up never comes from this screen.
           case PurchasePending():
             emit(state.copyWith(status: PurchaseStatus.pending));
           case PurchaseFailed():

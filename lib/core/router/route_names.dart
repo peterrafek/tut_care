@@ -32,6 +32,8 @@ abstract class RouteNames {
   static const String subscription = "/subscriptionView";
   static const String checkout = "/checkoutView";
   static const String subscribed = "/subscribedView";
+  static const String mySubscription = "/mySubscriptionView";
+  static const String topUp = "/topUpView";
   static const String toPickup = "/toPickupView";
   static const String inTrip = "/inTripView";
   static const String servicesCard = "/servicesCardView";

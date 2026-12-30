@@ -27,6 +27,10 @@ abstract interface class BillingService {
   /// on [events]. Throws a [BillingUnavailable] when the sheet can't open.
   Future<void> buySubscription(String productId);
 
+  /// Opens the store's sheet for a top-up pack (a consumable). The outcome
+  /// comes on [events], like [buySubscription].
+  Future<void> buyConsumable(String productId);
+
   /// Asks the store for purchases the user already owns. They come on
   /// [events] with `restored: true`.
   Future<void> restorePurchases();

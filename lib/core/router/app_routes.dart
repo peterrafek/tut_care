@@ -52,6 +52,8 @@ import 'package:tut_care/presention/update_required/views/update_required_view.d
 import 'package:tut_care/presention/splash/views/splash_view.dart';
 import 'package:tut_care/presention/checkout/views/checkout_view.dart';
 import 'package:tut_care/presention/checkout/views/subscribed_view.dart';
+import 'package:tut_care/presention/my_subscription/views/my_subscription_view.dart';
+import 'package:tut_care/presention/top_up/views/top_up_view.dart';
 import 'package:tut_care/presention/checkout/views_model/subscribed_args.dart';
 import 'package:tut_care/presention/checkout/views_model/checkout_args.dart';
 import 'package:tut_care/presention/subscription/views/subscription_view.dart';
@@ -211,6 +213,16 @@ abstract class AppRoutes {
           builder: (_) => subscribedArgs is SubscribedArgs
               ? SubscribedView(args: subscribedArgs)
               : const SubscriptionView(),
+        );
+      case RouteNames.mySubscription:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const MySubscriptionView(),
+        );
+      case RouteNames.topUp:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const TopUpView(),
         );
       case RouteNames.toPickup:
         return MaterialPageRoute(

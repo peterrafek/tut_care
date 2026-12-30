@@ -1,6 +1,7 @@
 import '../../core/billing/billing_service.dart';
 import 'subscription_backend.dart';
 import 'subscription_plan.dart';
+import 'usage.dart';
 
 /// DEBUG BUILDS AND TESTS ONLY. Pretends to be the backend: it "verifies"
 /// purchases of the local product ids and works the renewal date out itself.
@@ -14,6 +15,36 @@ class LocalSubscriptionBackend implements SubscriptionBackend {
   /// The product id a debug build uses for a plan and billing period.
   static String productId(PlanId plan, BillingPeriod period) =>
       'local.${plan.name}.${period.name}';
+
+  /// The product id a debug build uses for a top-up pack.
+  static String topUpProductId(String packId) => 'local.topup.$packId';
+
+  int _images = 0;
+  int _minutes = 0;
+
+  @override
+  Future<ExtraBalance> verifyTopUp(PurchaseReceipt receipt) async {
+    const prefix = 'local.topup.';
+    if (!receipt.productId.startsWith(prefix)) {
+      throw const VerificationFailed('not a local top-up');
+    }
+    final id = receipt.productId.substring(prefix.length);
+    final pack =
+        SubscriptionCatalogue.topUps.where((p) => p.id == id).firstOrNull;
+    if (pack == null) throw const VerificationFailed('unknown pack');
+    if (pack.kind == TopUpKind.images) {
+      _images += pack.amount;
+    } else {
+      _minutes += pack.amount;
+    }
+    final now = _now();
+    return ExtraBalance(
+      images: _images,
+      speechMinutes: _minutes,
+      // Valid for three months.
+      validUntil: DateTime(now.year, now.month + 3, now.day),
+    );
+  }
 
   @override
   Future<ActiveSubscription> verifyPurchase(PurchaseReceipt receipt) async {

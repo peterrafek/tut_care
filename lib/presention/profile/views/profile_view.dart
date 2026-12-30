@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../../api/subscription/subscription_plan.dart' show PlanId;
 
 import '../../../core/constans/app_icons.dart';
 import '../../../core/l10n/app_language.dart';
@@ -223,9 +224,14 @@ class _ProfileViewState extends State<ProfileView> {
                               subtitle: LocaleKeys.profileSubscriptionSubtitle
                                   .tr(args: [_currentPlanName()]),
                               leadingIcon: AppIcons.star,
-                              onTap: () => Navigator.of(
-                                context,
-                              ).pushNamed(RouteNames.subscription),
+                              // Subscribers see their plan and what is left;
+                              // Free users go straight to the plans.
+                              onTap: () => Navigator.of(context).pushNamed(
+                                getIt<SubscriptionRepository>().currentPlan ==
+                                        PlanId.free
+                                    ? RouteNames.subscription
+                                    : RouteNames.mySubscription,
+                              ),
                             ),
                             TcListRow(
                               title: LocaleKeys.profileHelp.tr(),

@@ -686,5 +686,68 @@
     "server": "Something went wrong on our side. Try again in a moment.",
     "nameNotSaved": "We couldn’t save your name. Try again.",
     "title": "Something went wrong"
+  },
+  "units": {
+    "image": {
+      "one": "1 image",
+      "two": "2 images",
+      "few": "{} images",
+      "many": "{} images"
+    },
+    "minute": {
+      "one": "1 minute",
+      "two": "2 minutes",
+      "few": "{} minutes",
+      "many": "{} minutes"
+    },
+    "command": {
+      "one": "1 voice command",
+      "two": "2 voice commands",
+      "few": "{} voice commands",
+      "many": "{} voice commands"
+    },
+    "day": {
+      "one": "1 day",
+      "two": "2 days",
+      "few": "{} days",
+      "many": "{} days"
+    }
+  },
+  "mySubscription": {
+    "title": "My subscription",
+    "renewsOn": "Renews on {}",
+    "leftToday": "{} left today",
+    "leftMonth": "{} left this month",
+    "extraBalance": "Extra balance: {}, valid until {}",
+    "addBalance": "Add balance",
+    "seePlans": "See plans"
+  },
+  "topUp": {
+    "title": "Add extra balance",
+    "freePrompt": "Top-ups are for subscribers. Choose a plan first.",
+    "seePlans": "See plans"
+  },
+  "limit": {
+    "title": "You've used all your {}",
+    "renews": "Renews {}",
+    "addBalance": "Add balance",
+    "seePlans": "See plans",
+    "imagesToday": "image descriptions today",
+    "imagesMonth": "image descriptions this month",
+    "speechMonth": "speech minutes this month",
+    "commandsToday": "voice commands today",
+    "renewsTomorrow": "tomorrow at 12:00 AM",
+    "renewsOn": "on {}"
+  },
+  "trial": {
+    "left": "{} left in your free trial"
+  },
+  "upgrade": {
+    "title": "Upgrade to {}",
+    "note": "Your new plan starts right away. Google Play shows the amount before you confirm."
+  },
+  "downgrade": {
+    "title": "Change to {}",
+    "note": "You keep your current plan until {}, then {} starts. No refund."
   }
 }
