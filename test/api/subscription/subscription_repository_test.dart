@@ -54,7 +54,8 @@ void main() {
 
     test('never asks the store', () async {
       final store = FakeBillingService();
-      final repo = SubscriptionRepository(store, FakeSubscriptionBackend(), useLocal: true);
+      final repo = SubscriptionRepository(store, FakeSubscriptionBackend(),
+          useLocal: true);
       final loaded = await repo.load();
       expect(store.priceCalls, 0);
       expect(loaded.pricesFromStore, isFalse);
@@ -63,8 +64,9 @@ void main() {
 
   group('release builds', () {
     test('show no prices before the store answers', () {
-      final repo =
-          SubscriptionRepository(FakeBillingService(), FakeSubscriptionBackend(), useLocal: false);
+      final repo = SubscriptionRepository(
+          FakeBillingService(), FakeSubscriptionBackend(),
+          useLocal: false);
       for (final id in [PlanId.basic, PlanId.plus, PlanId.pro]) {
         for (final period in BillingPeriod.values) {
           expect(repo.initial.plan(id).priceFor(period), isNull);
@@ -77,8 +79,9 @@ void main() {
     test(
         'never use the brief\'s numbers: with no store products, nothing is '
         'for sale', () async {
-      final repo =
-          SubscriptionRepository(FakeBillingService(), FakeSubscriptionBackend(), useLocal: false);
+      final repo = SubscriptionRepository(
+          FakeBillingService(), FakeSubscriptionBackend(),
+          useLocal: false);
       final loaded = await repo.load();
       expect(loaded.pricesFromStore, isTrue);
       for (final plan in loaded.plans.where((p) => !p.isFree)) {
@@ -150,7 +153,9 @@ void main() {
 
   test('the current plan is Free until the backend says otherwise', () {
     expect(
-      SubscriptionRepository(FakeBillingService(), FakeSubscriptionBackend(), useLocal: true).currentPlan,
+      SubscriptionRepository(FakeBillingService(), FakeSubscriptionBackend(),
+              useLocal: true)
+          .currentPlan,
       PlanId.free,
     );
     // Silence "unused import" for the billing types in this file.

@@ -45,6 +45,7 @@ int _count(String text, String part) => part.allMatches(text).length;
 const _englishArabicOnly = [
   'accountUnavailable.',
   'checkout.',
+  'subscribed.',
   'helpSupport.',
   'logOut.',
   'servicesCard.',

@@ -610,7 +610,16 @@
     "planLabel": "Plan",
     "priceLabel": "Price",
     "renewalLabel": "Renewal date",
-    "subscribe": "Subscribe"
+    "subscribe": "Subscribe",
+    "confirming": "Confirming your subscription, one moment",
+    "pending": "Your payment is pending. We'll activate your plan once it's confirmed.",
+    "failed": "Payment didn't go through. Try again.",
+    "restored": "Your subscription is restored"
+  },
+  "subscribed": {
+    "title": "You're subscribed to {}",
+    "nextRenewal": "Next renewal",
+    "start": "Start using the app"
   },
   "toPickup": {
     "eta": "6 min",

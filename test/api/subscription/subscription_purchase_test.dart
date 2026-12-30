@@ -46,7 +46,8 @@ void main() {
     expect(repo.currentPlan, PlanId.pro);
   });
 
-  test('the store is told "delivered" only after the backend verified', () async {
+  test('the store is told "delivered" only after the backend verified',
+      () async {
     final billing = FakeBillingService(
       onBuy: (id) => [BillingPurchased(_receipt(id))],
     );
@@ -70,7 +71,8 @@ void main() {
   });
 
   test('closing the store sheet is not an error', () async {
-    final billing = FakeBillingService(onBuy: (_) => [const BillingCancelled()]);
+    final billing =
+        FakeBillingService(onBuy: (_) => [const BillingCancelled()]);
     final steps = await run(billing, FakeSubscriptionBackend());
     expect(steps, [isA<PurchaseClosed>()]);
   });
@@ -127,10 +129,12 @@ void main() {
 
   group('LocalSubscriptionBackend (debug and tests only)', () {
     test('verifies a local product and works the renewal out', () async {
-      final backend = LocalSubscriptionBackend(now: () => DateTime(2027, 1, 31));
+      final backend =
+          LocalSubscriptionBackend(now: () => DateTime(2027, 1, 31));
       final sub = await backend.verifyPurchase(
         _receipt(
-          LocalSubscriptionBackend.productId(PlanId.basic, BillingPeriod.monthly),
+          LocalSubscriptionBackend.productId(
+              PlanId.basic, BillingPeriod.monthly),
         ),
       );
       expect(sub.priceEgp, 109);

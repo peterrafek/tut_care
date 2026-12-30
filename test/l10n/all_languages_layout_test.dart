@@ -10,7 +10,10 @@ import 'package:tut_care/core/router/launch_destination.dart';
 import 'package:tut_care/presention/auth/account_unavailable/views/account_unavailable_view.dart';
 import 'package:tut_care/presention/auth/verification_code/views/verification_code_view.dart';
 import 'package:tut_care/presention/auth/verification_code/views_model/verification_cubit.dart';
+import 'package:tut_care/api/subscription/subscription_backend.dart';
 import 'package:tut_care/presention/checkout/views/checkout_view.dart';
+import 'package:tut_care/presention/checkout/views/subscribed_view.dart';
+import 'package:tut_care/presention/checkout/views_model/subscribed_args.dart';
 import 'package:tut_care/presention/checkout/views_model/checkout_args.dart';
 import 'package:tut_care/presention/subscription/views_model/subscription_plan.dart';
 import 'package:tut_care/presention/update_required/views/update_required_view.dart';
@@ -133,6 +136,16 @@ void main() {
               priceEgp: 109,
             ),
           ),
+        SubscribedView(
+          args: SubscribedArgs(
+            ActiveSubscription(
+              plan: PlanId.plus,
+              period: BillingPeriod.yearly,
+              priceEgp: 2290,
+              renewsOn: DateTime(2027, 12, 30),
+            ),
+          ),
+        ),
         AccountUnavailableView(
           session: getIt<SessionStore>(),
           args: const AccountUnavailableArgs(

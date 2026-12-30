@@ -816,4 +816,11 @@ abstract final class LocaleKeys {
   static const String checkoutPriceLabel = 'checkout.priceLabel';
   static const String checkoutRenewalLabel = 'checkout.renewalLabel';
   static const String checkoutSubscribe = 'checkout.subscribe';
+  static const String checkoutConfirming = 'checkout.confirming';
+  static const String checkoutPending = 'checkout.pending';
+  static const String checkoutFailed = 'checkout.failed';
+  static const String checkoutRestored = 'checkout.restored';
+  static const String subscribedTitle = 'subscribed.title';
+  static const String subscribedNextRenewal = 'subscribed.nextRenewal';
+  static const String subscribedStart = 'subscribed.start';
 }

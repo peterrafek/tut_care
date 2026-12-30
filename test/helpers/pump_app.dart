@@ -159,7 +159,8 @@ void registerAuthServices(SharedPreferences preferences, ProfileStore profile) {
   }
   if (!getIt.isRegistered<SubscriptionRepository>()) {
     getIt.registerSingleton<SubscriptionRepository>(
-      SubscriptionRepository(FakeBillingService(), FakeSubscriptionBackend(), useLocal: true),
+      SubscriptionRepository(FakeBillingService(), FakeSubscriptionBackend(),
+          useLocal: true),
     );
   }
   getIt

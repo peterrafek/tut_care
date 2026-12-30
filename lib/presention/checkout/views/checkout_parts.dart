@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constans/app_icons.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/widgets.dart';
 
 /// One line of the summary: what it is, then its value at the end.
 class CheckoutSummaryRow {
@@ -64,6 +66,77 @@ class CheckoutSummaryCard extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+enum CheckoutNoticeKind { info, success, error }
+
+/// One line about the purchase under the summary card: confirming, pending,
+/// failed or restored. Same shape as `TcBanner` (accent on the start edge),
+/// but with a single message. A live region, so a screen reader says it as
+/// soon as it appears.
+class CheckoutNotice extends StatelessWidget {
+  const CheckoutNotice({super.key, required this.kind, required this.message});
+
+  final CheckoutNoticeKind kind;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tcColors;
+    final t = context.tcText;
+    final scale = context.tcScale;
+    final (background, accent, foreground, icon) = switch (kind) {
+      CheckoutNoticeKind.info => (
+          c.bgBrandSubtle,
+          c.bgBrand,
+          c.textBrand,
+          AppIcons.info,
+        ),
+      CheckoutNoticeKind.success => (
+          c.bgSuccessSubtle,
+          c.textSuccess,
+          c.textSuccess,
+          AppIcons.check,
+        ),
+      CheckoutNoticeKind.error => (
+          c.bgDangerSubtle,
+          c.borderDanger,
+          c.textDanger,
+          AppIcons.alert,
+        ),
+    };
+
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      label: message,
+      excludeSemantics: true,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsetsDirectional.all(TcSpacing.s16 * scale),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: TcRadius.mdAll,
+          border: BorderDirectional(
+            start: BorderSide(color: accent, width: TcBorders.strong),
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: TcSpacing.s12 * scale,
+          children: [
+            TcIcon(icon, color: foreground),
+            Expanded(
+              child: Text(
+                message,
+                style: t.bodyMedium.copyWith(color: c.textPrimary),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

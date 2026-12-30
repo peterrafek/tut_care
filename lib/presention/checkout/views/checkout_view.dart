@@ -2,6 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../api/subscription/subscription_repository.dart';
+import '../../../core/di/di.dart';
+import '../../../core/router/route_names.dart';
 import '../../../core/l10n/locale_keys.dart';
 import '../../../core/l10n/tc_digits.dart';
 import '../../../core/theme/theme.dart';
@@ -9,7 +12,9 @@ import '../../../core/widgets/widgets.dart';
 import '../../subscription/views_model/subscription_plan.dart';
 import '../views_model/checkout_args.dart';
 import '../views_model/checkout_cubit.dart';
+import '../views_model/checkout_intent.dart';
 import '../views_model/checkout_state.dart';
+import '../views_model/subscribed_args.dart';
 import 'checkout_parts.dart';
 
 /// "Subscription summary": the last look before buying a plan.
@@ -18,7 +23,10 @@ import 'checkout_parts.dart';
 /// Subscribe button pinned below. There is no payment method to pick: Google
 /// Play shows its own sheet when the user subscribes.
 ///
-/// UI only for now: Subscribe does not start the purchase yet.
+/// Subscribe opens Google Play's own sheet. While the backend checks the
+/// purchase the button waits; the plan is active only after that, and then the
+/// subscribed screen replaces this one. If the user closes the sheet nothing
+/// is said.
 class CheckoutView extends StatelessWidget {
   const CheckoutView({super.key, required this.args});
 
@@ -27,7 +35,10 @@ class CheckoutView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CheckoutCubit(args),
+      create: (_) => CheckoutCubit(
+        args,
+        repository: getIt<SubscriptionRepository>(),
+      ),
       child: const _CheckoutBody(),
     );
   }
@@ -56,6 +67,27 @@ class _CheckoutBody extends StatelessWidget {
       }
           .tr();
 
+  static void _subscribe(BuildContext context) =>
+      context.read<CheckoutCubit>().doIntent(intent: const SubscribeIntent());
+
+  /// The purchase message, if there is one. Closing the Google Play sheet
+  /// (status idle) says nothing.
+  static Widget? _notice(CheckoutState state) => switch (state.status) {
+        PurchaseStatus.idle || PurchaseStatus.subscribed => null,
+        PurchaseStatus.confirming => CheckoutNotice(
+            kind: CheckoutNoticeKind.info,
+            message: LocaleKeys.checkoutConfirming.tr(),
+          ),
+        PurchaseStatus.pending => CheckoutNotice(
+            kind: CheckoutNoticeKind.info,
+            message: LocaleKeys.checkoutPending.tr(),
+          ),
+        PurchaseStatus.failed => CheckoutNotice(
+            kind: CheckoutNoticeKind.error,
+            message: LocaleKeys.checkoutFailed.tr(),
+          ),
+      };
+
   @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
@@ -64,7 +96,19 @@ class _CheckoutBody extends StatelessWidget {
     return TcSystemUiRegion(
       child: Scaffold(
         backgroundColor: colors.bgCanvas,
-        body: BlocBuilder<CheckoutCubit, CheckoutState>(
+        body: BlocConsumer<CheckoutCubit, CheckoutState>(
+          listenWhen: (a, b) => a.status != b.status,
+          listener: (context, state) {
+            if (state.status == PurchaseStatus.subscribed) {
+              Navigator.of(context).pushReplacementNamed(
+                RouteNames.subscribed,
+                arguments: SubscribedArgs(
+                  state.subscription!,
+                  restored: state.restored,
+                ),
+              );
+            }
+          },
           builder: (context, state) {
             final name = state.plan.nameKey.tr();
             final price = context.localDigits('${state.priceEgp}');
@@ -94,27 +138,37 @@ class _CheckoutBody extends StatelessWidget {
                               TcSpacing.s24 * scale,
                             ),
                             child: TcContentWidth(
-                              child: CheckoutSummaryCard(
-                                rows: [
-                                  CheckoutSummaryRow(
-                                    label: LocaleKeys.checkoutPlanLabel.tr(),
-                                    value: name,
+                              child: Column(
+                                spacing: TcSpacing.s16 * scale,
+                                children: [
+                                  CheckoutSummaryCard(
+                                    rows: [
+                                      CheckoutSummaryRow(
+                                        label:
+                                            LocaleKeys.checkoutPlanLabel.tr(),
+                                        value: name,
+                                      ),
+                                      CheckoutSummaryRow(
+                                        label: LocaleKeys
+                                            .subscriptionBillingPeriod
+                                            .tr(),
+                                        value: _periodName(state.period),
+                                      ),
+                                      CheckoutSummaryRow(
+                                        label:
+                                            LocaleKeys.checkoutPriceLabel.tr(),
+                                        value: _priceLine(state.period).tr(
+                                          args: [price],
+                                        ),
+                                      ),
+                                      CheckoutSummaryRow(
+                                        label: LocaleKeys.checkoutRenewalLabel
+                                            .tr(),
+                                        value: date,
+                                      ),
+                                    ],
                                   ),
-                                  CheckoutSummaryRow(
-                                    label: LocaleKeys.subscriptionBillingPeriod
-                                        .tr(),
-                                    value: _periodName(state.period),
-                                  ),
-                                  CheckoutSummaryRow(
-                                    label: LocaleKeys.checkoutPriceLabel.tr(),
-                                    value: _priceLine(state.period).tr(
-                                      args: [price],
-                                    ),
-                                  ),
-                                  CheckoutSummaryRow(
-                                    label: LocaleKeys.checkoutRenewalLabel.tr(),
-                                    value: date,
-                                  ),
+                                  ?_notice(state),
                                 ],
                               ),
                             ),
@@ -130,11 +184,11 @@ class _CheckoutBody extends StatelessWidget {
                       button: true,
                       label: offer,
                       excludeSemantics: true,
-                      // Buying is not wired yet: nothing happens.
-                      onTap: () {},
+                      onTap: state.busy ? null : () => _subscribe(context),
                       child: TcButton(
                         label: LocaleKeys.checkoutSubscribe.tr(),
-                        onPressed: () {},
+                        loading: state.busy,
+                        onPressed: () => _subscribe(context),
                       ),
                     ),
                   ),

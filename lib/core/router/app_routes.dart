@@ -51,6 +51,8 @@ import 'package:tut_care/presention/auth/verification_code/views_model/verificat
 import 'package:tut_care/presention/update_required/views/update_required_view.dart';
 import 'package:tut_care/presention/splash/views/splash_view.dart';
 import 'package:tut_care/presention/checkout/views/checkout_view.dart';
+import 'package:tut_care/presention/checkout/views/subscribed_view.dart';
+import 'package:tut_care/presention/checkout/views_model/subscribed_args.dart';
 import 'package:tut_care/presention/checkout/views_model/checkout_args.dart';
 import 'package:tut_care/presention/subscription/views/subscription_view.dart';
 import 'package:tut_care/presention/in_trip/views/in_trip_view.dart';
@@ -199,6 +201,15 @@ abstract class AppRoutes {
           settings: settings,
           builder: (_) => checkoutArgs is CheckoutArgs
               ? CheckoutView(args: checkoutArgs)
+              : const SubscriptionView(),
+        );
+      case RouteNames.subscribed:
+        // Only reachable after a verified purchase; without it, the plans.
+        final subscribedArgs = settings.arguments;
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => subscribedArgs is SubscribedArgs
+              ? SubscribedView(args: subscribedArgs)
               : const SubscriptionView(),
         );
       case RouteNames.toPickup:

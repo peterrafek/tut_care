@@ -273,8 +273,11 @@ class FakeBillingService implements BillingService {
 /// The backend's purchase check. [fail] makes it refuse; [renewsOn] is the
 /// date the "backend" says, to show it is used as given.
 class FakeSubscriptionBackend implements SubscriptionBackend {
-  FakeSubscriptionBackend({this.fail = false, DateTime? renewsOn})
+  FakeSubscriptionBackend({this.fail = false, DateTime? renewsOn, this.gate})
       : renewsOn = renewsOn ?? DateTime(2027, 3, 14);
+
+  /// Holds the answer until completed: shows the "confirming" moment.
+  final Completer<void>? gate;
 
   final bool fail;
   final DateTime renewsOn;
@@ -283,6 +286,7 @@ class FakeSubscriptionBackend implements SubscriptionBackend {
   @override
   Future<ActiveSubscription> verifyPurchase(PurchaseReceipt receipt) async {
     verified.add(receipt);
+    if (gate != null) await gate!.future;
     if (fail) throw const VerificationFailed('fake');
     final parts = receipt.productId.split('.');
     final plan = PlanId.values.firstWhere((p) => p.name == parts[1]);

@@ -610,7 +610,16 @@
     "planLabel": "الباقة",
     "priceLabel": "السعر",
     "renewalLabel": "تاريخ التجديد",
-    "subscribe": "اشترك"
+    "subscribe": "اشترك",
+    "confirming": "بنأكد اشتراكك، استنى لحظة",
+    "pending": "الدفع لسه معلق. هنفعّل باقتك أول ما يتأكد.",
+    "failed": "الدفع ماتمش. جرب تاني.",
+    "restored": "رجعنا اشتراكك"
+  },
+  "subscribed": {
+    "title": "اشتركت في {}",
+    "nextRenewal": "التجديد القادم",
+    "start": "ابدأ استخدام التطبيق"
   },
   "toPickup": {
     "eta": "٦ دقائق",
