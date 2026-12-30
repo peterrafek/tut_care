@@ -810,21 +810,10 @@ abstract final class LocaleKeys {
   // Account, update, sign-in errors (added with the API).
   static const String authErrorTitle = 'authError.title';
 
-  // Checkout.
+  // Subscription summary.
   static const String checkoutAppBarTitle = 'checkout.appBarTitle';
   static const String checkoutPlanLabel = 'checkout.planLabel';
-  static const String checkoutTotalLabel = 'checkout.totalLabel';
+  static const String checkoutPriceLabel = 'checkout.priceLabel';
   static const String checkoutRenewalLabel = 'checkout.renewalLabel';
-  static const String checkoutPlanValue = 'checkout.planValue';
-  static const String checkoutPeriodWeekly = 'checkout.periodWeekly';
-  static const String checkoutPeriodMonthly = 'checkout.periodMonthly';
-  static const String checkoutPeriodYearly = 'checkout.periodYearly';
-  static const String checkoutRenewalVisa = 'checkout.renewalVisa';
-  static const String checkoutRenewWeekly = 'checkout.renewWeekly';
-  static const String checkoutRenewMonthly = 'checkout.renewMonthly';
-  static const String checkoutRenewYearly = 'checkout.renewYearly';
-  static const String checkoutChooseMethod = 'checkout.chooseMethod';
-  static const String checkoutVisaTitle = 'checkout.visaTitle';
-  static const String checkoutFawrySubtitle = 'checkout.fawrySubtitle';
-  static const String checkoutCancelNote = 'checkout.cancelNote';
+  static const String checkoutSubscribe = 'checkout.subscribe';
 }

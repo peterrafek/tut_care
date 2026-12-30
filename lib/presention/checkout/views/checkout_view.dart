@@ -2,29 +2,23 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/constans/app_icons.dart';
-import '../../../core/constans/app_images.dart';
 import '../../../core/l10n/locale_keys.dart';
 import '../../../core/l10n/tc_digits.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
-import '../../payment/payment_method/views/payment_parts.dart';
 import '../../subscription/views_model/subscription_plan.dart';
 import '../views_model/checkout_args.dart';
 import '../views_model/checkout_cubit.dart';
-import '../views_model/checkout_intent.dart';
 import '../views_model/checkout_state.dart';
 import 'checkout_parts.dart';
 
-/// "Checkout": the last step of buying a plan.
+/// "Subscription summary": the last look before buying a plan.
 ///
-/// A summary (plan, total, renewal), the two ways to pay (Visa, Fawry) as
-/// radio rows, the refund note, and the Pay button pinned below. Visa is
-/// selected to begin with. Fawry is paid with a code and renewed by hand, so
-/// the "Renewal" line, which is about automatic renewal, is left out for it.
+/// The plan, the billing period, the price and the renewal date, and the
+/// Subscribe button pinned below. There is no payment method to pick: Google
+/// Play shows its own sheet when the user subscribes.
 ///
-/// UI only: the Pay button makes no payment yet (the payment provider isn't
-/// connected).
+/// UI only for now: Subscribe does not start the purchase yet.
 class CheckoutView extends StatelessWidget {
   const CheckoutView({super.key, required this.args});
 
@@ -42,21 +36,23 @@ class CheckoutView extends StatelessWidget {
 class _CheckoutBody extends StatelessWidget {
   const _CheckoutBody();
 
-  /// Figma: the stacked groups are 16 apart, a heading is 8 above its rows.
-  static const double _groupGap = TcSpacing.s16;
-  static const double _tightGap = TcSpacing.s8;
-
-  static String _period(BillingPeriod period) => switch (period) {
-        BillingPeriod.weekly => LocaleKeys.checkoutPeriodWeekly,
-        BillingPeriod.monthly => LocaleKeys.checkoutPeriodMonthly,
-        BillingPeriod.yearly => LocaleKeys.checkoutPeriodYearly,
+  static String _periodName(BillingPeriod period) => switch (period) {
+        BillingPeriod.weekly => LocaleKeys.subscriptionPeriodWeekly,
+        BillingPeriod.monthly => LocaleKeys.subscriptionPeriodMonthly,
+        BillingPeriod.yearly => LocaleKeys.subscriptionPeriodYearly,
       }
           .tr();
 
-  static String _renewEvery(BillingPeriod period) => switch (period) {
-        BillingPeriod.weekly => LocaleKeys.checkoutRenewWeekly,
-        BillingPeriod.monthly => LocaleKeys.checkoutRenewMonthly,
-        BillingPeriod.yearly => LocaleKeys.checkoutRenewYearly,
+  static String _priceLine(BillingPeriod period) => switch (period) {
+        BillingPeriod.weekly => LocaleKeys.subscriptionPriceWeekly,
+        BillingPeriod.monthly => LocaleKeys.subscriptionPriceMonthly,
+        BillingPeriod.yearly => LocaleKeys.subscriptionPriceYearly,
+      };
+
+  static String _periodUnit(BillingPeriod period) => switch (period) {
+        BillingPeriod.weekly => LocaleKeys.subscriptionCtaWeek,
+        BillingPeriod.monthly => LocaleKeys.subscriptionCtaMonth,
+        BillingPeriod.yearly => LocaleKeys.subscriptionCtaYear,
       }
           .tr();
 
@@ -64,20 +60,22 @@ class _CheckoutBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.tcColors;
     final scale = context.tcScale;
-    final cubit = context.read<CheckoutCubit>();
 
     return TcSystemUiRegion(
       child: Scaffold(
         backgroundColor: colors.bgCanvas,
         body: BlocBuilder<CheckoutCubit, CheckoutState>(
           builder: (context, state) {
-            final price = state.price;
-            final amount = price == null ? null : context.localDigits('$price');
-            final currency = LocaleKeys.paymentCurrency.tr();
-
-            void select(CheckoutMethod method) => cubit.doIntent(
-                  intent: SelectCheckoutMethodIntent(method: method),
-                );
+            final name = state.plan.nameKey.tr();
+            final price = context.localDigits('${state.priceEgp}');
+            final date = context.localDigits(
+              DateFormat.yMMMMd(context.locale.toString())
+                  .format(state.renewalDate),
+            );
+            // What a screen reader says for the button: the whole offer.
+            final offer = LocaleKeys.subscriptionCtaPaid.tr(
+              args: [name, price, _periodUnit(state.period)],
+            );
 
             return Column(
               children: [
@@ -96,69 +94,26 @@ class _CheckoutBody extends StatelessWidget {
                               TcSpacing.s24 * scale,
                             ),
                             child: TcContentWidth(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  CheckoutSummaryCard(
-                                    rows: [
-                                      CheckoutSummaryRow(
-                                        label:
-                                            LocaleKeys.checkoutPlanLabel.tr(),
-                                        value: LocaleKeys.checkoutPlanValue.tr(
-                                          args: [
-                                            state.plan.nameKey.tr(),
-                                            _period(state.period),
-                                          ],
-                                        ),
-                                      ),
-                                      if (amount != null)
-                                        CheckoutSummaryRow(
-                                          label: LocaleKeys.checkoutTotalLabel
-                                              .tr(),
-                                          value: '$amount $currency',
-                                        ),
-                                      if (state.autoRenews)
-                                        CheckoutSummaryRow(
-                                          label: LocaleKeys.checkoutRenewalLabel
-                                              .tr(),
-                                          value:
-                                              LocaleKeys.checkoutRenewalVisa.tr(
-                                            args: [_renewEvery(state.period)],
-                                          ),
-                                        ),
-                                    ],
+                              child: CheckoutSummaryCard(
+                                rows: [
+                                  CheckoutSummaryRow(
+                                    label: LocaleKeys.checkoutPlanLabel.tr(),
+                                    value: name,
                                   ),
-                                  SizedBox(height: _groupGap * scale),
-                                  PaymentSectionLabel(
-                                    LocaleKeys.checkoutChooseMethod.tr(),
+                                  CheckoutSummaryRow(
+                                    label: LocaleKeys.subscriptionBillingPeriod
+                                        .tr(),
+                                    value: _periodName(state.period),
                                   ),
-                                  SizedBox(height: _tightGap * scale),
-                                  PaymentMethodTile(
-                                    icon: AppIcons.creditCard,
-                                    title: LocaleKeys.checkoutVisaTitle.tr(),
-                                    subtitle:
-                                        LocaleKeys.paymentVisaSubtitle.tr(),
-                                    selected:
-                                        state.method == CheckoutMethod.visa,
-                                    onTap: () => select(CheckoutMethod.visa),
-                                  ),
-                                  SizedBox(height: _tightGap * scale),
-                                  PaymentMethodTile(
-                                    logo: Image.asset(
-                                      AppImages.fawryLogo,
-                                      fit: BoxFit.cover,
-                                      excludeFromSemantics: true,
+                                  CheckoutSummaryRow(
+                                    label: LocaleKeys.checkoutPriceLabel.tr(),
+                                    value: _priceLine(state.period).tr(
+                                      args: [price],
                                     ),
-                                    title: LocaleKeys.paymentFawryTitle.tr(),
-                                    subtitle:
-                                        LocaleKeys.checkoutFawrySubtitle.tr(),
-                                    selected:
-                                        state.method == CheckoutMethod.fawry,
-                                    onTap: () => select(CheckoutMethod.fawry),
                                   ),
-                                  SizedBox(height: _groupGap * scale),
-                                  CheckoutNote(
-                                    text: LocaleKeys.checkoutCancelNote.tr(),
+                                  CheckoutSummaryRow(
+                                    label: LocaleKeys.checkoutRenewalLabel.tr(),
+                                    value: date,
                                   ),
                                 ],
                               ),
@@ -171,12 +126,16 @@ class _CheckoutBody extends StatelessWidget {
                 ),
                 TcStickyActions(
                   child: TcContentWidth(
-                    child: TcButton(
-                      label: amount == null
-                          ? LocaleKeys.checkoutAppBarTitle.tr()
-                          : LocaleKeys.paymentPay.tr(args: [amount, currency]),
-                      // No payment provider yet: nothing is charged.
-                      onPressed: amount == null ? null : () {},
+                    child: Semantics(
+                      button: true,
+                      label: offer,
+                      excludeSemantics: true,
+                      // Buying is not wired yet: nothing happens.
+                      onTap: () {},
+                      child: TcButton(
+                        label: LocaleKeys.checkoutSubscribe.tr(),
+                        onPressed: () {},
+                      ),
                     ),
                   ),
                 ),

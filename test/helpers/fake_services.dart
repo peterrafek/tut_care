@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:tut_care/core/billing/billing_service.dart';
 import 'package:tut_care/core/location/location_service.dart';
 import 'package:tut_care/core/map/map_tile_source.dart';
 import 'package:tut_care/core/media/photo_picker.dart';
@@ -207,5 +208,26 @@ class ScriptedTripEndingService implements TripEndingService {
       throw const TripEndException('scripted failure');
     }
     ended.add(tripId);
+  }
+}
+
+/// A store with no products: tests and debug builds use the brief's numbers,
+/// so nothing here is asked for prices. Give [prices] to test a release build.
+class FakeBillingService implements BillingService {
+  FakeBillingService({this.prices = const {}, this.unavailable = false});
+
+  final Map<String, StorePrice> prices;
+  final bool unavailable;
+  int priceCalls = 0;
+
+  @override
+  Future<Map<String, StorePrice>> loadPrices(Set<String> productIds) async {
+    priceCalls++;
+    if (unavailable) throw const BillingUnavailable('fake');
+    return {
+      for (final id in productIds)
+        // ignore: use_null_aware_elements
+        if (prices[id] case final price?) id: price,
+    };
   }
 }

@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../api/subscription/subscription_repository.dart';
+import '../../../core/di/di.dart';
 import '../../../core/l10n/locale_keys.dart';
 import '../../../core/l10n/tc_digits.dart';
 import '../../../core/router/route_names.dart';
@@ -28,7 +30,8 @@ class SubscriptionView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => SubscriptionCubit(),
+      create: (_) => SubscriptionCubit(getIt<SubscriptionRepository>())
+        ..doIntent(intent: const LoadPricesIntent()),
       child: const _SubscriptionBody(),
     );
   }
@@ -95,6 +98,8 @@ class _SubscriptionBody extends StatelessWidget {
     final scale = context.tcScale;
     final cubit = context.read<SubscriptionCubit>();
     final period = context.select((SubscriptionCubit c) => c.state.period);
+    final catalogue =
+        context.select((SubscriptionCubit c) => c.state.catalogue);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return TcSystemUiRegion(
@@ -135,8 +140,8 @@ class _SubscriptionBody extends StatelessWidget {
                           ),
                         ),
                         SizedBox(height: TcSpacing.s16 * scale),
-                        for (final plan in SubscriptionCatalogue.plans) ...[
-                          if (plan != SubscriptionCatalogue.plans.first)
+                        for (final plan in catalogue.plans) ...[
+                          if (plan != catalogue.plans.first)
                             SizedBox(height: _cardGap * scale),
                           PlanCard(
                             key: ValueKey(plan.id),
@@ -166,12 +171,13 @@ class _SubscriptionBody extends StatelessWidget {
                                       arguments: CheckoutArgs(
                                         plan: plan.id,
                                         period: period,
+                                        priceEgp: plan.priceFor(period)!,
                                       ),
                                     ),
                           ),
                         ],
                         SizedBox(height: TcSpacing.s24 * scale),
-                        const TopUpSection(),
+                        TopUpSection(packs: catalogue.topUps),
                         SizedBox(height: TcSpacing.s24 * scale),
                         Text(
                           LocaleKeys.subscriptionFooter.tr(),

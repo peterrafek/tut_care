@@ -9,3 +9,8 @@ final class SelectBillingPeriodIntent extends SubscriptionIntent {
 
   final BillingPeriod period;
 }
+
+/// Asks the store for the prices again (after they couldn't be loaded).
+final class LoadPricesIntent extends SubscriptionIntent {
+  const LoadPricesIntent();
+}

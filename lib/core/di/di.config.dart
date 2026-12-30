@@ -57,6 +57,9 @@ import '../location/location_service.dart' as _i85;
 import '../map/map_tile_source.dart' as _i680;
 import '../media/photo_picker.dart' as _i357;
 import '../permissions/permission_status_service.dart' as _i995;
+import '../billing/billing_service.dart' as _i9201;
+import '../billing/play_billing_service.dart' as _i9202;
+import '../../api/subscription/subscription_repository.dart' as _i9203;
 import '../secure_storage/secure_storage.dart' as _i23;
 import '../speech/speech_service.dart' as _i926;
 import '../speech/speech_to_text_service.dart' as _i352;
@@ -83,6 +86,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => apiModule.provideDio(gh<_i9101.SessionStore>()),
     );
     gh.lazySingleton<_i9102.ApiHttp>(() => _i9102.ApiHttp(gh<_i361.Dio>()));
+    gh.lazySingleton<_i9201.BillingService>(() => _i9202.PlayBillingService());
+    gh.lazySingleton<_i9203.SubscriptionRepository>(
+      () => _i9203.SubscriptionRepository(gh<_i9201.BillingService>()),
+    );
     gh.lazySingleton<_i85.LocationService>(
       () => _i589.GeolocatorLocationService(),
     );

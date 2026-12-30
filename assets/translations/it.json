@@ -397,7 +397,7 @@
     "account": "Account",
     "privacy": "Privacy e autorizzazioni",
     "subscription": "Abbonamento",
-    "subscriptionSubtitle": "Piano gratuito · vedi Pro",
+    "subscriptionSubtitle": "Current plan: {}",
     "help": "Aiuto e supporto",
     "helpSubtitle": "FAQ, contatti, reclami",
     "terms": "Termini e privacy",

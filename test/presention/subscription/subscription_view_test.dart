@@ -73,23 +73,23 @@ const _en = _Copy(
   ],
   prices: [
     ['Free forever', 'Free forever', 'Free forever'],
-    ['29 EGP / week', '99 EGP / month', '990 EGP / year'],
-    ['55 EGP / week', '199 EGP / month', '1990 EGP / year'],
-    ['-', '349 EGP / month', '3490 EGP / year'],
+    ['29 EGP / week', '109 EGP / month', '1090 EGP / year'],
+    ['55 EGP / week', '229 EGP / month', '2290 EGP / year'],
+    ['-', '399 EGP / month', '3990 EGP / year'],
   ],
   buttons: [
     ['Continue with Free', 'Continue with Free', 'Continue with Free'],
     [
       'Get Basic · 29 EGP / week',
-      'Get Basic · 99 EGP / month',
-      'Get Basic · 990 EGP / year',
+      'Get Basic · 109 EGP / month',
+      'Get Basic · 1090 EGP / year',
     ],
     [
       'Get Plus · 55 EGP / week',
-      'Get Plus · 199 EGP / month',
-      'Get Plus · 1990 EGP / year',
+      'Get Plus · 229 EGP / month',
+      'Get Plus · 2290 EGP / year',
     ],
-    ['Get Pro', 'Get Pro · 349 EGP / month', 'Get Pro · 3490 EGP / year'],
+    ['Get Pro', 'Get Pro · 399 EGP / month', 'Get Pro · 3990 EGP / year'],
   ],
   features: [
     [
@@ -103,7 +103,7 @@ const _en = _Copy(
     [
       '4 image descriptions a day (up to 120/month)',
       'Full descriptions up to 40 words, in an Egyptian voice',
-      '15 minutes of speech in Live Camera & Screen Share (about 4 hours of walking)',
+      '15 minutes of speech a month in Live Camera & Screen Share (about 4 hours of walking)',
       '20 voice commands a day',
       'Money, medicine and warnings are read in full',
       'Top up when your plan runs out',
@@ -111,7 +111,7 @@ const _en = _Copy(
     [
       '8 image descriptions a day (up to 240/month)',
       'Full descriptions up to 40 words, in an Egyptian voice',
-      '40 minutes of speech in Live Camera & Screen Share (about 10 hours of walking)',
+      '40 minutes of speech a month in Live Camera & Screen Share (about 10 hours of walking)',
       '30 voice commands a day',
       'Money, medicine and warnings are read in full',
       'Top up when your plan runs out',
@@ -119,7 +119,7 @@ const _en = _Copy(
     [
       '12 image descriptions a day (up to 360/month)',
       'Full descriptions up to 40 words, in an Egyptian voice',
-      '90 minutes of speech in Live Camera & Screen Share (about 22 hours of walking)',
+      '90 minutes of speech a month in Live Camera & Screen Share (about 22 hours of walking)',
       '50 voice commands a day',
       'Money, medicine and warnings are read in full',
       'Top up when your plan runs out',
@@ -129,10 +129,10 @@ const _en = _Copy(
   topUps: [
     ['50 images', '35 EGP'],
     ['100 images', '65 EGP'],
-    ['15 min camera speech', '29 EGP'],
-    ['45 min camera speech', '79 EGP'],
+    ['15 minutes of speech', '29 EGP'],
+    ['45 minutes of speech', '79 EGP'],
   ],
-  footer: 'Pay with Fawry / Paymob · Yearly = 2 months free · Cancel anytime',
+  footer: 'Yearly = 2 months free · Cancel anytime',
 );
 
 const _ar = _Copy(
@@ -145,30 +145,30 @@ const _ar = _Copy(
     'جرّب التطبيق',
     'استخدام يومي خفيف',
     'استخدام يومي عادي',
-    'اللي بيخرج كتير',
+    'للي بيخرج كتير',
   ],
   prices: [
     ['ببلاش دايمًا', 'ببلاش دايمًا', 'ببلاش دايمًا'],
-    ['٢٩ ج.م / أسبوعيًا', '٩٩ ج.م / شهريًا', '٩٩٠ ج.م / سنويًا'],
-    ['٥٥ ج.م / أسبوعيًا', '١٩٩ ج.م / شهريًا', '١٩٩٠ ج.م / سنويًا'],
-    ['-', '٣٤٩ ج.م / شهريًا', '٣٤٩٠ ج.م / سنويًا'],
+    ['٢٩ ج.م / أسبوعيًا', '١٠٩ ج.م / شهريًا', '١٠٩٠ ج.م / سنويًا'],
+    ['٥٥ ج.م / أسبوعيًا', '٢٢٩ ج.م / شهريًا', '٢٢٩٠ ج.م / سنويًا'],
+    ['-', '٣٩٩ ج.م / شهريًا', '٣٩٩٠ ج.م / سنويًا'],
   ],
   buttons: [
     ['كمل بالمجاني', 'كمل بالمجاني', 'كمل بالمجاني'],
     [
       'اشترك في أساسي، ٢٩ جنيه في الأسبوع',
-      'اشترك في أساسي، ٩٩ جنيه في الشهر',
-      'اشترك في أساسي، ٩٩٠ جنيه في السنة',
+      'اشترك في أساسي، ١٠٩ جنيه في الشهر',
+      'اشترك في أساسي، ١٠٩٠ جنيه في السنة',
     ],
     [
       'اشترك في بلس، ٥٥ جنيه في الأسبوع',
-      'اشترك في بلس، ١٩٩ جنيه في الشهر',
-      'اشترك في بلس، ١٩٩٠ جنيه في السنة',
+      'اشترك في بلس، ٢٢٩ جنيه في الشهر',
+      'اشترك في بلس، ٢٢٩٠ جنيه في السنة',
     ],
     [
       'اشترك في برو',
-      'اشترك في برو، ٣٤٩ جنيه في الشهر',
-      'اشترك في برو، ٣٤٩٠ جنيه في السنة',
+      'اشترك في برو، ٣٩٩ جنيه في الشهر',
+      'اشترك في برو، ٣٩٩٠ جنيه في السنة',
     ],
   ],
   features: [
@@ -183,7 +183,7 @@ const _ar = _Copy(
     [
       '٤ أوصاف صور في اليوم (لحد ١٢٠ في الشهر)',
       'وصف كامل لحد ٤٠ كلمة بصوت مصري',
-      '١٥ دقيقة كلام في الكاميرا الحية ومشاركة الشاشة (حوالي ٤ ساعات مشي)',
+      '١٥ دقيقة كلام في الشهر في الكاميرا الحية ومشاركة الشاشة (حوالي ٤ ساعات مشي)',
       '٢٠ أمر صوتي في اليوم',
       'الفلوس والدوا والتحذيرات بتتقال كاملة',
       'تقدر تشحن لما الباقة تخلص',
@@ -191,7 +191,7 @@ const _ar = _Copy(
     [
       '٨ أوصاف صور في اليوم (لحد ٢٤٠ في الشهر)',
       'وصف كامل لحد ٤٠ كلمة بصوت مصري',
-      '٤٠ دقيقة كلام في الكاميرا الحية ومشاركة الشاشة (حوالي ١٠ ساعات مشي)',
+      '٤٠ دقيقة كلام في الشهر في الكاميرا الحية ومشاركة الشاشة (حوالي ١٠ ساعات مشي)',
       '٣٠ أمر صوتي في اليوم',
       'الفلوس والدوا والتحذيرات بتتقال كاملة',
       'تقدر تشحن لما الباقة تخلص',
@@ -199,7 +199,7 @@ const _ar = _Copy(
     [
       '١٢ وصف صورة في اليوم (لحد ٣٦٠ في الشهر)',
       'وصف كامل لحد ٤٠ كلمة بصوت مصري',
-      '٩٠ دقيقة كلام في الكاميرا الحية ومشاركة الشاشة (حوالي ٢٢ ساعة مشي)',
+      '٩٠ دقيقة كلام في الشهر في الكاميرا الحية ومشاركة الشاشة (حوالي ٢٢ ساعة مشي)',
       '٥٠ أمر صوتي في اليوم',
       'الفلوس والدوا والتحذيرات بتتقال كاملة',
       'تقدر تشحن لما الباقة تخلص',
@@ -212,7 +212,7 @@ const _ar = _Copy(
     ['١٥ دقيقة كلام', '٢٩ ج'],
     ['٤٥ دقيقة كلام', '٧٩ ج'],
   ],
-  footer: 'الدفع بفوري / Paymob · السنوي = شهرين ببلاش · إلغاء في أي وقت',
+  footer: 'السنوي = شهرين ببلاش · إلغاء في أي وقت',
 );
 
 const _weekly = 0;
@@ -251,9 +251,8 @@ TcButton _buttonWidget(WidgetTester tester, String name) =>
     tester.widget<TcButton>(_button(name));
 
 BoxDecoration _decoration(WidgetTester tester, String name) {
-  final container = find
-      .descendant(of: _card(name), matching: find.byType(Container))
-      .first;
+  final container =
+      find.descendant(of: _card(name), matching: find.byType(Container)).first;
   return tester.widget<Container>(container).decoration! as BoxDecoration;
 }
 
@@ -954,9 +953,8 @@ void main() {
         final name = _en.names[plan];
         await _scrollTo(tester, _card(name));
         final nameTop = tester.getRect(find.text(name)).top;
-        final priceTop = tester
-            .getRect(_cardText(name, _en.prices[plan][_monthly]))
-            .top;
+        final priceTop =
+            tester.getRect(_cardText(name, _en.prices[plan][_monthly])).top;
         var last = priceTop;
         expect(priceTop, greaterThan(nameTop));
         for (final feature in _en.features[plan]) {

@@ -126,7 +126,13 @@ void main() {
         ),
         const UpdateRequiredView(),
         for (final period in BillingPeriod.values)
-          CheckoutView(args: CheckoutArgs(plan: PlanId.basic, period: period)),
+          CheckoutView(
+            args: CheckoutArgs(
+              plan: PlanId.basic,
+              period: period,
+              priceEgp: 109,
+            ),
+          ),
         AccountUnavailableView(
           session: getIt<SessionStore>(),
           args: const AccountUnavailableArgs(

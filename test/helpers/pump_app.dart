@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
 import 'package:tut_care/api/auth/auth_repository.dart';
+import 'package:tut_care/api/subscription/subscription_repository.dart';
 import 'package:tut_care/api/client/api_http.dart';
 import 'package:tut_care/api/client/api_module.dart';
 import 'package:tut_care/api/user/user_repository.dart';
@@ -155,6 +156,11 @@ void registerAuthServices(SharedPreferences preferences, ProfileStore profile) {
   }
   if (!getIt.isRegistered<ConfigRepository>()) {
     getIt.registerSingleton<ConfigRepository>(_AllLanguagesConfig());
+  }
+  if (!getIt.isRegistered<SubscriptionRepository>()) {
+    getIt.registerSingleton<SubscriptionRepository>(
+      SubscriptionRepository(FakeBillingService(), useLocal: true),
+    );
   }
   getIt
     ..registerSingleton<LocalUserData>(userData)

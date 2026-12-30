@@ -12,7 +12,7 @@ import '../views_model/subscription_plan.dart';
 ///
 /// Each row is one focusable element: "50 images, 35 EGP".
 class TopUpSection extends StatelessWidget {
-  const TopUpSection({super.key, this.packs = SubscriptionCatalogue.topUps});
+  const TopUpSection({super.key, required this.packs});
 
   final List<TopUpPack> packs;
 

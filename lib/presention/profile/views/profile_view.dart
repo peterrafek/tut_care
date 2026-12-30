@@ -9,6 +9,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../api/subscription/subscription_repository.dart';
 import '../../../core/accessibility/app_preferences.dart';
 import '../../../core/accessibility/app_preferences_cubit.dart';
 import '../../../core/cache/ai_settings_store.dart';
@@ -63,6 +64,12 @@ class _ProfileViewState extends State<ProfileView> {
   /// Unicode left-to-right isolate, so the number keeps its order in Arabic.
   static String _isolateLtr(String value) =>
       '${Unicode.LRI}$value${Unicode.PDI}';
+
+  /// The name of the plan the user is on, for the Subscription row.
+  String _currentPlanName() {
+    final repository = getIt<SubscriptionRepository>();
+    return repository.initial.plan(repository.currentPlan).nameKey.tr();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -213,10 +220,12 @@ class _ProfileViewState extends State<ProfileView> {
                             ),
                             TcListRow(
                               title: LocaleKeys.profileSubscription.tr(),
-                              subtitle:
-                                  LocaleKeys.profileSubscriptionSubtitle.tr(),
+                              subtitle: LocaleKeys.profileSubscriptionSubtitle
+                                  .tr(args: [_currentPlanName()]),
                               leadingIcon: AppIcons.star,
-                              onTap: () {},
+                              onTap: () => Navigator.of(
+                                context,
+                              ).pushNamed(RouteNames.subscription),
                             ),
                             TcListRow(
                               title: LocaleKeys.profileHelp.tr(),

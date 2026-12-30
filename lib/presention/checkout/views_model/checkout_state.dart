@@ -1,26 +1,17 @@
 import '../../subscription/views_model/subscription_plan.dart';
 
-/// The two ways to pay for a plan. Visa renews by itself; Fawry is paid with
-/// a code, so it is renewed by hand.
-enum CheckoutMethod { visa, fawry }
-
 final class CheckoutState {
   const CheckoutState({
     required this.plan,
     required this.period,
-    this.method = CheckoutMethod.visa,
+    required this.priceEgp,
+    required this.renewalDate,
   });
 
   final SubscriptionPlan plan;
   final BillingPeriod period;
-  final CheckoutMethod method;
+  final int priceEgp;
 
-  /// What is charged, in EGP. Null when the plan isn't sold on [period].
-  int? get price => plan.priceFor(period);
-
-  /// Only Visa renews on its own.
-  bool get autoRenews => method == CheckoutMethod.visa;
-
-  CheckoutState withMethod(CheckoutMethod value) =>
-      CheckoutState(plan: plan, period: period, method: value);
+  /// When the plan renews if it is bought now.
+  final DateTime renewalDate;
 }

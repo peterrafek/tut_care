@@ -397,7 +397,7 @@
     "account": "Cuenta",
     "privacy": "Privacidad y permisos",
     "subscription": "Suscripción",
-    "subscriptionSubtitle": "Plan gratuito · ver Pro",
+    "subscriptionSubtitle": "Current plan: {}",
     "help": "Ayuda y soporte",
     "helpSubtitle": "Preguntas frecuentes, contacto, quejas",
     "terms": "Términos y privacidad",

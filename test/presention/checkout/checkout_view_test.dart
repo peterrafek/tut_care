@@ -4,90 +4,88 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tut_care/core/constans/app_icons.dart';
+import 'package:tut_care/api/subscription/subscription_repository.dart';
+import 'package:tut_care/core/l10n/tc_digits.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
 import 'package:tut_care/presention/checkout/views/checkout_parts.dart';
 import 'package:tut_care/presention/checkout/views/checkout_view.dart';
 import 'package:tut_care/presention/checkout/views_model/checkout_args.dart';
-import 'package:tut_care/presention/payment/payment_method/views/payment_parts.dart';
 import 'package:tut_care/presention/subscription/views/plan_card.dart';
 import 'package:tut_care/presention/subscription/views/subscription_view.dart';
 import 'package:tut_care/presention/subscription/views_model/subscription_plan.dart';
 
 import '../../helpers/pump_app.dart';
 
-/// The design's copy, per language (Pro, monthly).
+/// The summary's copy, per language.
 class _Copy {
   const _Copy({
     required this.title,
     required this.plan,
-    required this.planValue,
-    required this.total,
-    required this.totalValue,
+    required this.period,
+    required this.price,
     required this.renewal,
-    required this.renewalValue,
-    required this.choose,
-    required this.visa,
-    required this.visaSub,
-    required this.fawry,
-    required this.fawrySub,
-    required this.note,
-    required this.pay,
+    required this.subscribe,
+    required this.offer,
+    required this.planName,
+    required this.periodName,
+    required this.priceValue,
   });
 
   final String title;
   final String plan;
-  final String planValue;
-  final String total;
-  final String totalValue;
+  final String period;
+  final String price;
   final String renewal;
-  final String renewalValue;
-  final String choose;
-  final String visa;
-  final String visaSub;
-  final String fawry;
-  final String fawrySub;
-  final String note;
-  final String pay;
+  final String subscribe;
+
+  /// What a screen reader says for the button (Pro, monthly).
+  final String offer;
+  final String planName;
+  final String periodName;
+  final String priceValue;
 }
 
 const _en = _Copy(
-  title: 'Checkout',
+  title: 'Subscription summary',
   plan: 'Plan',
-  planValue: 'Pro, monthly',
-  total: 'Total',
-  totalValue: '349 EGP',
-  renewal: 'Renewal',
-  renewalValue: 'Auto-renews monthly on Visa',
-  choose: 'Choose a payment method',
-  visa: 'Visa',
-  visaSub: 'Debit or credit card',
-  fawry: 'Fawry',
-  fawrySub: 'Pay with a code, renew manually each month',
-  note: 'You can cancel within 24 hours of payment and get a full refund.',
-  pay: 'Pay 349 EGP',
+  period: 'Billing period',
+  price: 'Price',
+  renewal: 'Renewal date',
+  subscribe: 'Subscribe',
+  offer: 'Get Pro · 399 EGP / month',
+  planName: 'Pro',
+  periodName: 'Monthly',
+  priceValue: '399 EGP / month',
 );
 
 const _ar = _Copy(
-  title: 'إتمام الاشتراك',
+  title: 'ملخص الاشتراك',
   plan: 'الباقة',
-  planValue: 'برو، شهري',
-  total: 'الإجمالي',
-  totalValue: '٣٤٩ ج.م',
-  renewal: 'التجديد',
-  renewalValue: 'تلقائي كل شهر بالفيزا',
-  choose: 'اختار طريقة الدفع',
-  visa: 'فيزا',
-  visaSub: 'كارت خصم أو ائتمان',
-  fawry: 'فوري',
-  fawrySub: 'تدفع بكود، والتجديد يدوي كل شهر',
-  note: 'تقدر تلغي خلال ٢٤ ساعة من الدفع وترجعلك فلوسك.',
-  pay: 'ادفع ٣٤٩ ج.م',
+  period: 'فترة الاشتراك',
+  price: 'السعر',
+  renewal: 'تاريخ التجديد',
+  subscribe: 'اشترك',
+  offer: 'اشترك في برو، ٣٩٩ جنيه في الشهر',
+  planName: 'برو',
+  periodName: 'شهري',
+  priceValue: '٣٩٩ ج.م / شهريًا',
 );
 
-const _args = CheckoutArgs(plan: PlanId.pro, period: BillingPeriod.monthly);
+const _args = CheckoutArgs(
+  plan: PlanId.pro,
+  period: BillingPeriod.monthly,
+  priceEgp: 399,
+);
+
+/// The renewal date the screen shows for [period] bought today.
+String _date(BillingPeriod period, Locale locale) {
+  final text = DateFormat.yMMMMd(locale.toString()).format(
+    SubscriptionRepository.renewalDate(period, DateTime.now()),
+  );
+  return TcDigits.localize(text, isArabic: locale.languageCode == 'ar');
+}
 
 Future<void> _open(
   WidgetTester tester, {
@@ -106,9 +104,6 @@ Future<void> _open(
   await settle(tester);
 }
 
-PaymentMethodTile _tile(WidgetTester tester, String title) => tester
-    .widget<PaymentMethodTile>(find.widgetWithText(PaymentMethodTile, title));
-
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
@@ -118,98 +113,69 @@ void main() {
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final copy = locale.languageCode == 'ar' ? _ar : _en;
+    final rtl = locale.languageCode == 'ar';
+
     for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
       final colors = mode == ThemeMode.light ? TcColors.light : TcColors.dark;
 
-      group('Checkout (${locale.languageCode} ${mode.name})', () {
-        testWidgets('shows the design copy in order', (tester) async {
+      group('Summary (${locale.languageCode} ${mode.name})', () {
+        testWidgets('shows plan, period, price and renewal date in order',
+            (tester) async {
           await _open(tester, locale: locale, themeMode: mode);
+          final date = _date(BillingPeriod.monthly, locale);
           for (final text in [
             copy.title,
             copy.plan,
-            copy.planValue,
-            copy.total,
-            copy.totalValue,
+            copy.planName,
+            copy.period,
+            copy.periodName,
+            copy.price,
+            copy.priceValue,
             copy.renewal,
-            copy.renewalValue,
-            copy.choose,
-            copy.visa,
-            copy.visaSub,
-            copy.fawry,
-            copy.fawrySub,
-            copy.note,
-            copy.pay,
+            date,
+            copy.subscribe,
           ]) {
             expect(find.text(text), findsOneWidget, reason: text);
           }
           double top(String text) => tester.getTopLeft(find.text(text)).dy;
-          final order = [
-            copy.plan,
-            copy.total,
-            copy.renewal,
-            copy.choose,
-            copy.visa,
-            copy.fawry,
-            copy.note,
-            copy.pay,
-          ].map(top).toList();
+          final order = [copy.plan, copy.period, copy.price, copy.renewal]
+              .map(top)
+              .toList();
           expect(order, orderedEquals([...order]..sort()));
         });
 
-        testWidgets('Visa is selected to begin with', (tester) async {
-          await _open(tester, locale: locale, themeMode: mode);
-          expect(_tile(tester, copy.visa).selected, isTrue);
-          expect(_tile(tester, copy.fawry).selected, isFalse);
-        });
-
-        testWidgets('the screen uses the theme colours', (tester) async {
+        testWidgets('uses the theme colours', (tester) async {
           await _open(tester, locale: locale, themeMode: mode);
           expect(
             tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
             colors.bgCanvas,
           );
-          final price = tester.widget<Text>(find.text(copy.totalValue));
-          expect(price.style!.color, colors.textPrimary);
+          expect(
+            tester.widget<Text>(find.text(copy.planName)).style!.color,
+            colors.textPrimary,
+          );
         });
       });
     }
 
-    group('Checkout (${locale.languageCode})', () {
-      testWidgets('tapping Fawry selects it and drops the Renewal line',
+    group('Summary (${locale.languageCode})', () {
+      testWidgets('has no payment method, no card and no refund text',
           (tester) async {
         await _open(tester, locale: locale);
-        await tester.tap(find.text(copy.fawry));
-        await tester.pump();
-        expect(_tile(tester, copy.fawry).selected, isTrue);
-        expect(_tile(tester, copy.visa).selected, isFalse);
-        expect(find.text(copy.renewal), findsNothing);
-        expect(find.text(copy.renewalValue), findsNothing);
-        expect(find.text(copy.pay), findsOneWidget);
-        await tester.tap(find.text(copy.visa));
-        await tester.pump();
-        expect(_tile(tester, copy.visa).selected, isTrue);
-        expect(find.text(copy.renewalValue), findsOneWidget);
-      });
-
-      testWidgets('exactly one method is selected at a time', (tester) async {
-        await _open(tester, locale: locale);
-        for (final name in [copy.fawry, copy.visa, copy.visa, copy.fawry]) {
-          await tester.tap(find.text(name));
-          await tester.pump();
-          final selected = tester
-              .widgetList<PaymentMethodTile>(find.byType(PaymentMethodTile))
-              .where((t) => t.selected);
-          expect(selected.length, 1);
+        for (final gone in [
+          'Visa', 'Fawry', 'Choose a payment method', 'refund', 'Auto-renews',
+          'فيزا', 'فوري', 'اختار طريقة الدفع', 'ترجعلك', 'تلقائي', //
+        ]) {
+          expect(find.textContaining(gone), findsNothing, reason: gone);
         }
       });
 
-      testWidgets('the layout mirrors in Arabic', (tester) async {
+      testWidgets('the label is at the start edge and the value at the end',
+          (tester) async {
         await _open(tester, locale: locale);
-        final rtl = locale.languageCode == 'ar';
         final screen = tester.getRect(find.byType(Scaffold));
         final label = tester.getRect(find.text(copy.plan));
-        final value = tester.getRect(find.text(copy.planValue));
-        // The label is at the start edge, the value at the end edge.
+        final value = tester.getRect(find.text(copy.planName));
         if (rtl) {
           expect(label.right, greaterThan(screen.center.dx));
           expect(value.left, lessThan(screen.center.dx));
@@ -219,9 +185,8 @@ void main() {
         }
       });
 
-      testWidgets(
-          'semantics: title is a header, methods are radios, '
-          'Pay is a button', (tester) async {
+      testWidgets('semantics: a header, one line per row, a full button label',
+          (tester) async {
         final handle = tester.ensureSemantics();
         await _open(tester, locale: locale);
         expect(
@@ -229,71 +194,27 @@ void main() {
           matchesSemantics(
             label: copy.title,
             isHeader: true,
-            textDirection: locale.languageCode == 'ar'
-                ? ui.TextDirection.rtl
-                : ui.TextDirection.ltr,
+            textDirection: rtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
           ),
         );
-        expect(
-          find.bySemanticsLabel('${copy.plan}, ${copy.planValue}'),
-          findsOneWidget,
-        );
-        expect(
-          find.bySemanticsLabel('${copy.total}, ${copy.totalValue}'),
-          findsOneWidget,
-        );
-        for (final method in [
-          '${copy.visa}, ${copy.visaSub}',
-          '${copy.fawry}, ${copy.fawrySub}',
+        for (final row in [
+          '${copy.plan}, ${copy.planName}',
+          '${copy.period}, ${copy.periodName}',
+          '${copy.price}, ${copy.priceValue}',
+          '${copy.renewal}, ${_date(BillingPeriod.monthly, locale)}',
         ]) {
-          final node = tester.getSemantics(find.bySemanticsLabel(method));
-          final data = node.getSemanticsData();
-          expect(data.flagsCollection.isInMutuallyExclusiveGroup, isTrue,
-              reason: method);
-          expect(data.flagsCollection.isChecked, isNot(ui.CheckedState.none));
+          expect(find.bySemanticsLabel(row), findsOneWidget, reason: row);
         }
-        expect(
-          tester
-              .getSemantics(find.bySemanticsLabel(copy.pay))
-              .getSemanticsData()
-              .flagsCollection
-              .isButton,
-          isTrue,
-        );
+        final button = tester.getSemantics(find.bySemanticsLabel(copy.offer));
+        expect(button.getSemanticsData().flagsCollection.isButton, isTrue);
         handle.dispose();
       });
 
-      testWidgets('every tap target is at least 48 high', (tester) async {
-        await _open(tester, locale: locale);
-        for (final finder in [
-          find.byType(PaymentMethodTile).first,
-          find.byType(PaymentMethodTile).last,
-          find.byType(TcButton),
-        ]) {
-          expect(
-            tester.getSize(finder).height,
-            greaterThanOrEqualTo(TcSizes.touchMin),
-          );
-        }
-      });
-
-      testWidgets('the refund note has a clock icon', (tester) async {
+      testWidgets('the button is at least 48 high', (tester) async {
         await _open(tester, locale: locale);
         expect(
-          find.descendant(
-            of: find.byType(CheckoutNote),
-            matching: find.byType(TcIcon),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          tester
-              .widget<TcIcon>(find.descendant(
-                of: find.byType(CheckoutNote),
-                matching: find.byType(TcIcon),
-              ))
-              .asset,
-          AppIcons.clock,
+          tester.getSize(find.byType(TcButton)).height,
+          greaterThanOrEqualTo(TcSizes.touchMin),
         );
       });
 
@@ -304,9 +225,6 @@ void main() {
           for (final size in const [Size(320, 640), Size(390, 844)]) {
             await _open(tester, locale: locale, size: size);
             expect(tester.takeException(), isNull);
-            await tester.tap(find.text(copy.fawry));
-            await tester.pump();
-            expect(tester.takeException(), isNull);
           }
         });
       }
@@ -314,8 +232,10 @@ void main() {
       testWidgets('on a tablet the content keeps its maximum width',
           (tester) async {
         await _open(tester, locale: locale, size: const Size(1024, 1366));
-        final card = tester.getSize(find.byType(CheckoutSummaryCard));
-        expect(card.width, lessThanOrEqualTo(TcSizes.contentMaxWidth));
+        expect(
+          tester.getSize(find.byType(CheckoutSummaryCard)).width,
+          lessThanOrEqualTo(TcSizes.contentMaxWidth),
+        );
         expect(
           tester.getSize(find.byType(TcButton)).width,
           lessThanOrEqualTo(TcSizes.contentMaxWidth),
@@ -324,18 +244,20 @@ void main() {
     });
   }
 
-  group('Checkout from other plans and periods', () {
-    testWidgets('yearly Pro shows yearly words and the yearly price',
-        (tester) async {
+  group('Other plans and periods', () {
+    testWidgets('yearly Pro', (tester) async {
       await _open(
         tester,
-        args:
-            const CheckoutArgs(plan: PlanId.pro, period: BillingPeriod.yearly),
+        args: const CheckoutArgs(
+          plan: PlanId.pro,
+          period: BillingPeriod.yearly,
+          priceEgp: 3990,
+        ),
       );
-      expect(find.text('Pro, yearly'), findsOneWidget);
-      expect(find.text('3490 EGP'), findsOneWidget);
-      expect(find.text('Auto-renews yearly on Visa'), findsOneWidget);
-      expect(find.text('Pay 3490 EGP'), findsOneWidget);
+      expect(find.text('Yearly'), findsOneWidget);
+      expect(find.text('3990 EGP / year'), findsOneWidget);
+      expect(find.text(_date(BillingPeriod.yearly, const Locale('en'))),
+          findsOneWidget);
     });
 
     testWidgets('weekly Basic in Arabic', (tester) async {
@@ -343,27 +265,32 @@ void main() {
         tester,
         locale: const Locale('ar'),
         args: const CheckoutArgs(
-            plan: PlanId.basic, period: BillingPeriod.weekly),
+          plan: PlanId.basic,
+          period: BillingPeriod.weekly,
+          priceEgp: 29,
+        ),
       );
-      expect(find.text('أساسي، أسبوعي'), findsOneWidget);
-      expect(find.text('٢٩ ج.م'), findsOneWidget);
-      expect(find.text('تلقائي كل أسبوع بالفيزا'), findsOneWidget);
+      expect(find.text('أساسي'), findsOneWidget);
+      expect(find.text('أسبوعي'), findsOneWidget);
+      expect(find.text('٢٩ ج.م / أسبوعيًا'), findsOneWidget);
     });
 
-    testWidgets('a plan not sold on the period has no total and Pay is off',
+    testWidgets('shows the price it was given, not the catalogue price',
         (tester) async {
       await _open(
         tester,
-        args:
-            const CheckoutArgs(plan: PlanId.pro, period: BillingPeriod.weekly),
+        args: const CheckoutArgs(
+          plan: PlanId.plus,
+          period: BillingPeriod.monthly,
+          priceEgp: 250,
+        ),
       );
-      expect(find.text('Total'), findsNothing);
-      expect(tester.widget<TcButton>(find.byType(TcButton)).onPressed, isNull);
+      expect(find.text('250 EGP / month'), findsOneWidget);
     });
   });
 
-  group('Opening Checkout', () {
-    testWidgets('a paid plan on Subscription opens Checkout with its period',
+  group('Opening the summary', () {
+    testWidgets('a paid plan opens it with its period and price',
         (tester) async {
       setScreenSize(tester, const Size(390, 844));
       await pumpApp(tester, initialRoute: RouteNames.subscription);
@@ -372,7 +299,9 @@ void main() {
       await tester.pump();
       final button = find.descendant(
         of: find.ancestor(
-            of: find.text('Pro'), matching: find.byType(PlanCard)),
+          of: find.text('Pro'),
+          matching: find.byType(PlanCard),
+        ),
         matching: find.byType(TcButton),
       );
       await tester.ensureVisible(button);
@@ -380,11 +309,11 @@ void main() {
       await tester.tap(button);
       await settle(tester);
       expect(find.byType(CheckoutView), findsOneWidget);
-      expect(find.text('Pro, yearly'), findsOneWidget);
-      expect(find.text('3490 EGP'), findsOneWidget);
+      expect(find.text('3990 EGP / year'), findsOneWidget);
+      expect(find.text('Yearly'), findsOneWidget);
     });
 
-    testWidgets('Back returns to Subscription', (tester) async {
+    testWidgets('Back returns to the plans', (tester) async {
       setScreenSize(tester, const Size(390, 844));
       await pumpApp(tester, initialRoute: RouteNames.subscription);
       await settle(tester);
@@ -392,13 +321,12 @@ void main() {
           .state<NavigatorState>(find.byType(Navigator).first)
           .pushNamed(RouteNames.checkout, arguments: _args);
       await settle(tester);
-      expect(find.byType(CheckoutView), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Back').hitTestable().first);
       await settle(tester);
       expect(find.byType(SubscriptionView), findsOneWidget);
     });
 
-    testWidgets('the Free plan does not open Checkout', (tester) async {
+    testWidgets('the Free plan does not open it', (tester) async {
       setScreenSize(tester, const Size(390, 844));
       await pumpApp(tester, initialRoute: RouteNames.subscription);
       await settle(tester);
@@ -407,7 +335,7 @@ void main() {
       expect(find.byType(CheckoutView), findsNothing);
     });
 
-    testWidgets('the route without a plan shows Subscription', (tester) async {
+    testWidgets('the route without a plan shows the plans', (tester) async {
       setScreenSize(tester, const Size(390, 844));
       await pumpApp(tester, initialRoute: RouteNames.checkout);
       await settle(tester);

@@ -1,12 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tut_care/api/subscription/subscription_repository.dart';
 import 'package:tut_care/core/l10n/tc_digits.dart';
 import 'package:tut_care/presention/subscription/views_model/subscription_cubit.dart';
 import 'package:tut_care/presention/subscription/views_model/subscription_intent.dart';
 import 'package:tut_care/presention/subscription/views_model/subscription_plan.dart';
-import 'package:tut_care/presention/subscription/views_model/subscription_state.dart';
+import '../../helpers/fake_services.dart';
 
 SubscriptionPlan _plan(PlanId id) =>
     SubscriptionCatalogue.plans.firstWhere((p) => p.id == id);
+
+SubscriptionCubit _cubit() => SubscriptionCubit(
+      SubscriptionRepository(FakeBillingService(), useLocal: true),
+    );
 
 void main() {
   group('Catalogue', () {
@@ -35,7 +40,6 @@ void main() {
 
     test('Monthly is the default period', () {
       expect(SubscriptionCatalogue.defaultPeriod, BillingPeriod.monthly);
-      expect(const SubscriptionState().period, BillingPeriod.monthly);
     });
 
     test('each plan has a tagline and a name', () {
@@ -187,9 +191,9 @@ void main() {
     // plan: weekly / monthly / yearly. null = not sold on that period.
     const expected = {
       PlanId.free: [null, 0, null],
-      PlanId.basic: [29, 99, 990],
-      PlanId.plus: [55, 199, 1990],
-      PlanId.pro: [null, 349, 3490],
+      PlanId.basic: [29, 109, 1090],
+      PlanId.plus: [55, 229, 2290],
+      PlanId.pro: [null, 399, 3990],
     };
 
     for (final MapEntry(key: id, value: prices) in expected.entries) {
@@ -246,12 +250,12 @@ void main() {
         0: '٠',
         29: '٢٩',
         55: '٥٥',
-        99: '٩٩',
-        199: '١٩٩',
-        349: '٣٤٩',
-        990: '٩٩٠',
-        1990: '١٩٩٠',
-        3490: '٣٤٩٠',
+        109: '١٠٩',
+        229: '٢٢٩',
+        399: '٣٩٩',
+        1090: '١٠٩٠',
+        2290: '٢٢٩٠',
+        3990: '٣٩٩٠',
       };
       for (final MapEntry(key: price, value: text) in arabic.entries) {
         expect(TcDigits.localize('$price', isArabic: true), text);
@@ -262,7 +266,7 @@ void main() {
       final prices = {
         for (final plan in SubscriptionCatalogue.plans) ...plan.prices.values,
       };
-      expect(prices, {0, 29, 55, 99, 199, 349, 990, 1990, 3490});
+      expect(prices, {0, 29, 55, 109, 229, 399, 1090, 2290, 3990});
       // And the top-up prices.
       expect(SubscriptionCatalogue.topUps.map((p) => p.priceEgp), [
         35,
@@ -273,7 +277,7 @@ void main() {
     });
 
     test('English keeps Western digits', () {
-      expect(TcDigits.localize('3490', isArabic: false), '3490');
+      expect(TcDigits.localize('3990', isArabic: false), '3990');
     });
 
     test('a number inside text is converted, the words are kept', () {
@@ -283,11 +287,11 @@ void main() {
 
   group('SubscriptionCubit', () {
     test('starts on Monthly', () {
-      expect(SubscriptionCubit().state.period, BillingPeriod.monthly);
+      expect(_cubit().state.period, BillingPeriod.monthly);
     });
 
     test('SelectBillingPeriodIntent changes the period', () {
-      final cubit = SubscriptionCubit();
+      final cubit = _cubit();
       for (final period in BillingPeriod.values) {
         cubit.doIntent(intent: SelectBillingPeriodIntent(period: period));
         expect(cubit.state.period, period);
