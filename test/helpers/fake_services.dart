@@ -235,6 +235,7 @@ class FakeBillingService implements BillingService {
   List<BillingEvent> Function(String productId)? onBuy;
   int priceCalls = 0;
   final bought = <String>[];
+  final changes = <SubscriptionChange?>[];
   final completed = <PurchaseReceipt>[];
   final _events = StreamController<BillingEvent>.broadcast();
 
@@ -253,7 +254,11 @@ class FakeBillingService implements BillingService {
   }
 
   @override
-  Future<void> buySubscription(String productId) async {
+  Future<void> buySubscription(
+    String productId, {
+    SubscriptionChange? change,
+  }) async {
+    changes.add(change);
     if (cannotOpenSheet) throw const BillingUnavailable('no sheet');
     bought.add(productId);
     final script = onBuy?.call(productId) ?? const [];

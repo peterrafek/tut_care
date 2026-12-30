@@ -20,7 +20,10 @@ class DebugBillingService implements BillingService {
       const {};
 
   @override
-  Future<void> buySubscription(String productId) async {
+  Future<void> buySubscription(
+    String productId, {
+    SubscriptionChange? change,
+  }) async {
     Timer(delay, () {
       _events.add(
         BillingPurchased(

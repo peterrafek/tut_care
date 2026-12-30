@@ -1,4 +1,5 @@
 import '../../../api/subscription/subscription_backend.dart';
+import '../../../core/billing/billing_service.dart' show SubscriptionChange;
 import '../../subscription/views_model/subscription_plan.dart';
 
 /// Where the purchase is. Only [subscribed] means the plan is active.
@@ -27,6 +28,8 @@ final class CheckoutState {
     this.status = PurchaseStatus.idle,
     this.restored = false,
     this.subscription,
+    this.change,
+    this.currentRenewsOn,
   });
 
   final SubscriptionPlan plan;
@@ -45,6 +48,12 @@ final class CheckoutState {
   /// Set when [status] is [PurchaseStatus.subscribed]: the backend's answer.
   final ActiveSubscription? subscription;
 
+  /// Set when this purchase replaces the current subscription.
+  final SubscriptionChange? change;
+
+  /// When the current subscription ends: until then a downgrade keeps it.
+  final DateTime? currentRenewsOn;
+
   bool get busy => status == PurchaseStatus.confirming;
 
   CheckoutState copyWith({
@@ -60,5 +69,7 @@ final class CheckoutState {
         status: status ?? this.status,
         restored: restored ?? this.restored,
         subscription: subscription ?? this.subscription,
+        change: change,
+        currentRenewsOn: currentRenewsOn,
       );
 }

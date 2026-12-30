@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../api/subscription/subscription_repository.dart';
 import '../../../core/di/di.dart';
+import '../../../core/billing/billing_service.dart' show SubscriptionChange;
 import '../../../core/router/route_names.dart';
 import '../../../core/l10n/locale_keys.dart';
 import '../../../core/l10n/tc_digits.dart';
@@ -70,6 +71,42 @@ class _CheckoutBody extends StatelessWidget {
   static void _subscribe(BuildContext context) =>
       context.read<CheckoutCubit>().doIntent(intent: const SubscribeIntent());
 
+  static String _title(CheckoutState state, String planName) =>
+      switch (state.change) {
+        SubscriptionChange.upgrade =>
+          LocaleKeys.upgradeTitle.tr(args: [planName]),
+        SubscriptionChange.downgrade =>
+          LocaleKeys.downgradeTitle.tr(args: [planName]),
+        null => LocaleKeys.checkoutAppBarTitle.tr(),
+      };
+
+  /// What changes when this replaces the current plan: an upgrade starts at
+  /// once; a downgrade starts when the current period ends, without a refund.
+  static Widget? _changeNote(
+    BuildContext context,
+    CheckoutState state,
+    String planName,
+  ) =>
+      switch (state.change) {
+        SubscriptionChange.upgrade => CheckoutNotice(
+            kind: CheckoutNoticeKind.info,
+            message: LocaleKeys.upgradeNote.tr(),
+          ),
+        SubscriptionChange.downgrade => CheckoutNotice(
+            kind: CheckoutNoticeKind.info,
+            message: LocaleKeys.downgradeNote.tr(
+              args: [
+                context.localDigits(
+                  DateFormat.yMMMMd(context.locale.toString())
+                      .format(state.currentRenewsOn ?? state.renewalDate),
+                ),
+                planName,
+              ],
+            ),
+          ),
+        null => null,
+      };
+
   /// The purchase message, if there is one. Closing the Google Play sheet
   /// (status idle) says nothing.
   static Widget? _notice(CheckoutState state) => switch (state.status) {
@@ -128,7 +165,7 @@ class _CheckoutBody extends StatelessWidget {
                     bottom: false,
                     child: Column(
                       children: [
-                        TcAppBar(title: LocaleKeys.checkoutAppBarTitle.tr()),
+                        TcAppBar(title: _title(state, name)),
                         Expanded(
                           child: SingleChildScrollView(
                             padding: EdgeInsetsDirectional.fromSTEB(
@@ -168,6 +205,10 @@ class _CheckoutBody extends StatelessWidget {
                                       ),
                                     ],
                                   ),
+                                  // ignore: use_null_aware_elements
+                                  if (_changeNote(context, state, name)
+                                      case final note?)
+                                    note,
                                   // ignore: use_null_aware_elements
                                   if (_notice(state) case final notice?) notice,
                                 ],

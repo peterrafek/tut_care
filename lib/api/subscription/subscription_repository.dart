@@ -184,6 +184,19 @@ class SubscriptionRepository {
 
   ExtraBalance? _extra;
 
+  /// Whether buying [target] replaces the current subscription with a higher
+  /// plan (upgrade) or a lower one (downgrade). Null for a first subscription
+  /// and for the same plan.
+  SubscriptionChange? changeFor(PlanId target) {
+    final current = _active?.plan;
+    if (current == null || current == PlanId.free || current == target) {
+      return null;
+    }
+    return target.index > current.index
+        ? SubscriptionChange.upgrade
+        : SubscriptionChange.downgrade;
+  }
+
   /// The store product to buy for [plan] and [period]. Debug builds fall back
   /// to local ids; a release build with no product defined returns null.
   String? productFor(PlanId plan, BillingPeriod period) =>
@@ -194,11 +207,15 @@ class SubscriptionRepository {
   /// purchase to the end. The plan is only active once the backend verified
   /// it; the store is told the purchase is delivered after that, never
   /// before.
-  Stream<PurchaseProgress> subscribe(PlanId plan, BillingPeriod period) {
+  Stream<PurchaseProgress> subscribe(
+    PlanId plan,
+    BillingPeriod period, {
+    SubscriptionChange? change,
+  }) {
     final productId = productFor(plan, period);
     return _purchase(
       productId,
-      open: _billing.buySubscription,
+      open: (id) => _billing.buySubscription(id, change: change),
       verify: (receipt) async {
         final subscription = await _backend.verifyPurchase(receipt);
         await _billing.completePurchase(receipt);

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart' show ReplacementMode;
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 import 'billing_service.dart';
 
@@ -51,16 +53,43 @@ class PlayBillingService implements BillingService {
   }
 
   @override
-  Future<void> buySubscription(String productId) async {
+  Future<void> buySubscription(
+    String productId, {
+    SubscriptionChange? change,
+  }) async {
     final response = await _query({productId});
     if (response.productDetails.isEmpty) {
       throw BillingUnavailable('unknown product $productId');
     }
+    final product = response.productDetails.first;
     final started = await _store.buyNonConsumable(
-      purchaseParam:
-          PurchaseParam(productDetails: response.productDetails.first),
+      purchaseParam: change == null
+          ? PurchaseParam(productDetails: product)
+          : GooglePlayPurchaseParam(
+              productDetails: product,
+              changeSubscriptionParam: await _replacing(change),
+            ),
     );
     if (!started) throw const BillingUnavailable('purchase did not start');
+  }
+
+  /// The user's current Play subscription and how it is replaced: an upgrade
+  /// charges the difference now, a downgrade waits for the period's end.
+  /// Not exercised on a device yet (needs Play Console products).
+  Future<ChangeSubscriptionParam> _replacing(SubscriptionChange change) async {
+    final addition =
+        _store.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
+    final past = await addition.queryPastPurchases();
+    final old = past.pastPurchases.whereType<GooglePlayPurchaseDetails>();
+    if (old.isEmpty) {
+      throw const BillingUnavailable('no subscription to change');
+    }
+    return ChangeSubscriptionParam(
+      oldPurchaseDetails: old.first,
+      replacementMode: change == SubscriptionChange.upgrade
+          ? ReplacementMode.chargeProratedPrice
+          : ReplacementMode.deferred,
+    );
   }
 
   @override

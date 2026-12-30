@@ -25,7 +25,11 @@ abstract interface class BillingService {
 
   /// Opens the store's own purchase sheet for [productId]. The outcome comes
   /// on [events]. Throws a [BillingUnavailable] when the sheet can't open.
-  Future<void> buySubscription(String productId);
+  ///
+  /// With [change], the purchase replaces the user's current subscription:
+  /// an upgrade starts now (the store charges the difference), a downgrade
+  /// starts when the current period ends.
+  Future<void> buySubscription(String productId, {SubscriptionChange? change});
 
   /// Opens the store's sheet for a top-up pack (a consumable). The outcome
   /// comes on [events], like [buySubscription].
@@ -54,6 +58,9 @@ class BillingUnavailable implements Exception {
   @override
   String toString() => 'BillingUnavailable(${reason ?? ''})';
 }
+
+/// How a new subscription replaces the current one.
+enum SubscriptionChange { upgrade, downgrade }
 
 /// What the store hands over for a purchase; the backend verifies it.
 class PurchaseReceipt {

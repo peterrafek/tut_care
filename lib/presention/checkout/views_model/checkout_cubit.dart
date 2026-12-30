@@ -24,6 +24,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
               args.period,
               (now ?? DateTime.now)(),
             ),
+            change: repository.changeFor(args.plan),
+            currentRenewsOn: repository.activeSubscription?.renewsOn,
           ),
         );
 
@@ -40,7 +42,9 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   void _subscribe() {
     // One purchase at a time: a second tap while confirming does nothing.
     if (state.busy || _purchase != null) return;
-    _purchase = _repository.subscribe(state.plan.id, state.period).listen(
+    _purchase = _repository
+        .subscribe(state.plan.id, state.period, change: state.change)
+        .listen(
       (progress) {
         switch (progress) {
           case PurchaseConfirming():
