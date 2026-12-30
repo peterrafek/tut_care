@@ -54,12 +54,6 @@ class _Body extends StatelessWidget {
     );
   }
 
-  /// Whole days left in the trial, at least one while it runs.
-  static int _trialDays(DateTime end) {
-    final left = end.difference(DateTime.now()).inHours;
-    return left <= 24 ? 1 : (left / 24).ceil();
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
@@ -105,7 +99,7 @@ class _Body extends StatelessWidget {
                                                 countText(
                                                   context,
                                                   CountUnit.day,
-                                                  _trialDays(end),
+                                                  trialDaysLeft(end),
                                                 ),
                                               ],
                                             ),

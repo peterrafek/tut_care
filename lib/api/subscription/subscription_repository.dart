@@ -147,6 +147,11 @@ class SubscriptionRepository {
     }
   }
 
+  /// When the free trial ends, while it runs. The trial is a backend trial
+  /// (not a Google Play offer); the backend will say it, and until it has the
+  /// endpoint there is none.
+  DateTime? trialEndsOn;
+
   ActiveSubscription? _active;
 
   /// The subscription the backend verified, if any.

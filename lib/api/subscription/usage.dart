@@ -48,3 +48,9 @@ class UsageSnapshot {
 
 /// What a limit is about, for the "limit reached" screen.
 enum LimitKind { imagesToday, imagesMonth, speechMonth, commandsToday }
+
+/// Whole days left in a trial ending at [end]: at least one while it runs.
+int trialDaysLeft(DateTime end, {DateTime? now}) {
+  final hours = end.difference(now ?? DateTime.now()).inHours;
+  return hours <= 24 ? 1 : (hours / 24).ceil();
+}

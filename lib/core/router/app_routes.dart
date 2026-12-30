@@ -53,6 +53,8 @@ import 'package:tut_care/presention/splash/views/splash_view.dart';
 import 'package:tut_care/presention/checkout/views/checkout_view.dart';
 import 'package:tut_care/presention/checkout/views/subscribed_view.dart';
 import 'package:tut_care/presention/my_subscription/views/my_subscription_view.dart';
+import 'package:tut_care/presention/limit_reached/views/limit_reached_view.dart';
+import 'package:tut_care/presention/limit_reached/views_model/limit_reached_args.dart';
 import 'package:tut_care/presention/top_up/views/top_up_view.dart';
 import 'package:tut_care/presention/checkout/views_model/subscribed_args.dart';
 import 'package:tut_care/presention/checkout/views_model/checkout_args.dart';
@@ -223,6 +225,15 @@ abstract class AppRoutes {
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => const TopUpView(),
+        );
+      case RouteNames.limitReached:
+        // Opened with the limit the backend reported; without it, the plans.
+        final limitArgs = settings.arguments;
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => limitArgs is LimitReachedArgs
+              ? LimitReachedView(args: limitArgs)
+              : const SubscriptionView(),
         );
       case RouteNames.toPickup:
         return MaterialPageRoute(

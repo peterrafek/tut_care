@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../api/subscription/subscription_repository.dart';
+import '../../../api/subscription/usage.dart';
 import '../../../core/di/di.dart';
 import '../../../core/l10n/locale_keys.dart';
 import '../../../core/l10n/tc_digits.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../../core/l10n/count_text.dart';
+import '../../checkout/views/checkout_parts.dart';
 import '../../checkout/views_model/checkout_args.dart';
 import '../../profile/views/back_to_profile.dart';
 import '../views_model/subscription_cubit.dart';
@@ -132,6 +135,22 @@ class _SubscriptionBody extends StatelessWidget {
                             color: colors.textSecondary,
                           ),
                         ),
+                        if (getIt<SubscriptionRepository>().trialEndsOn
+                            case final end?) ...[
+                          SizedBox(height: TcSpacing.s16 * scale),
+                          CheckoutNotice(
+                            kind: CheckoutNoticeKind.info,
+                            message: LocaleKeys.trialLeft.tr(
+                              args: [
+                                countText(
+                                  context,
+                                  CountUnit.day,
+                                  trialDaysLeft(end),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         SizedBox(height: TcSpacing.s16 * scale),
                         BillingToggle(
                           selected: period,
