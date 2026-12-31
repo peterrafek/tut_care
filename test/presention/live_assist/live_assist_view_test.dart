@@ -275,6 +275,30 @@ void main() {
             c.textPrimary,
             ring: dark,
           );
+          // Inverted while it is on, in the same place and size.
+          final off = tester.getRect(_circle(AppIcons.flashlight));
+          await tester.tap(_icon(AppIcons.flashlight));
+          await settle(tester);
+          circle(
+            AppIcons.flashlight,
+            dark ? c.bgBrand : c.textPrimary,
+            c.textOnBrand,
+          );
+          expect(tester.getRect(_circle(AppIcons.flashlight)), off);
+          circle(
+            AppIcons.liveBack,
+            c.bgSurfaceRaised,
+            c.textPrimary,
+            ring: dark,
+          );
+          await tester.tap(_icon(AppIcons.flashlight));
+          await settle(tester);
+          circle(
+            AppIcons.flashlight,
+            c.bgSurfaceRaised,
+            c.textPrimary,
+            ring: dark,
+          );
           circle(AppIcons.cross, c.borderDanger, c.textOnDanger);
           circle(
             AppIcons.pause,

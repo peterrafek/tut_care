@@ -12,6 +12,8 @@ class LiveColors {
   const LiveColors._({
     required this.round,
     required this.onRound,
+    required this.torchOn,
+    required this.onTorchOn,
     required this.end,
     required this.onEnd,
     required this.pause,
@@ -29,6 +31,8 @@ class LiveColors {
     return LiveColors._(
       round: c.bgSurfaceRaised,
       onRound: c.textPrimary,
+      torchOn: dark ? c.bgBrand : c.textPrimary,
+      onTorchOn: c.textOnBrand,
       end: c.borderDanger,
       onEnd: c.textOnDanger,
       pause: dark ? c.bgBrand : c.bgCanvas,
@@ -45,6 +49,10 @@ class LiveColors {
   final Color round;
   final Color onRound;
 
+  /// Flashlight while it is on, without an outline.
+  final Color torchOn;
+  final Color onTorchOn;
+
   final Color end;
   final Color onEnd;
   final Color pause;
@@ -52,7 +60,7 @@ class LiveColors {
   final Color ask;
   final Color onAsk;
 
-  /// Around Back, Flashlight and Ask in dark mode.
+  /// Around Back, Flashlight (while it is off) and Ask in dark mode.
   final Color? outline;
 
   /// What the gradients fade to.

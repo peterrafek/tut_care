@@ -104,14 +104,19 @@ class LiveTopControls extends StatelessWidget {
     final torchState =
         torchOn ? LocaleKeys.liveAssistOn : LocaleKeys.liveAssistOff;
 
-    Widget button(String icon, VoidCallback onTap, {bool mirror = false}) =>
+    Widget button(
+      String icon,
+      VoidCallback onTap, {
+      bool mirror = false,
+      bool on = false,
+    }) =>
         _RoundButton(
           icon: icon,
           size: TcSizes.touchMin,
           scale: math.max(1, context.tcScale),
-          fill: colors.round,
-          iconColor: colors.onRound,
-          outline: colors.outline,
+          fill: on ? colors.torchOn : colors.round,
+          iconColor: on ? colors.onTorchOn : colors.onRound,
+          outline: on ? null : colors.outline,
           mirror: mirror,
           onTap: onTap,
         );
@@ -137,7 +142,7 @@ class LiveTopControls extends StatelessWidget {
                 label: LocaleKeys.liveAssistFlashlight.tr(),
                 value: torchState.tr(),
                 onTap: onTorch,
-                child: button(AppIcons.flashlight, onTorch),
+                child: button(AppIcons.flashlight, onTorch, on: torchOn),
               ),
           ],
         ),
