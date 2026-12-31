@@ -886,4 +886,5 @@ abstract final class LocaleKeys {
   static const String liveAssistResumed = 'liveAssist.resumed';
   static const String liveAssistEnded = 'liveAssist.ended';
   static const String cameraDenied = 'camera.denied';
+  static const String cameraUnavailable = 'camera.unavailable';
 }

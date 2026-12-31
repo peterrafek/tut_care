@@ -23,5 +23,8 @@ class AppHiddenIntent extends LiveAssistIntent {}
 
 class AppShownIntent extends LiveAssistIntent {}
 
+/// "Try again" after the camera didn't open.
+class RetryCameraIntent extends LiveAssistIntent {}
+
 /// "Settings" on the camera permission message.
 class OpenSettingsIntent extends LiveAssistIntent {}

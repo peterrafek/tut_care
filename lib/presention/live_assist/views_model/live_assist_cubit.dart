@@ -1,21 +1,30 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../core/camera/live_camera.dart';
+import '../../../core/device/screen_awake.dart';
 import '../../../core/live_assist/live_assistant.dart';
 import '../../../core/permissions/permission_status_service.dart';
 import 'live_assist_intent.dart';
 import 'live_assist_state.dart';
 
-/// One Live Assist session: the camera, its torch, and asking.
+/// One Live Assist session: the camera, its torch, asking, and the phone's
+/// screen staying on meanwhile.
 @injectable
 class LiveAssistCubit extends Cubit<LiveAssistState> {
-  LiveAssistCubit(this._camera, this._assistant, this._permissions)
-      : super(const LiveAssistState());
+  LiveAssistCubit(
+    this._camera,
+    this._assistant,
+    this._permissions,
+    this._screen,
+  ) : super(const LiveAssistState());
 
   final LiveCamera _camera;
   final LiveAssistant _assistant;
   final PermissionStatusService _permissions;
+  final ScreenAwake _screen;
 
   /// For the screen to show the picture.
   LiveCamera get camera => _camera;
@@ -23,6 +32,7 @@ class LiveAssistCubit extends Cubit<LiveAssistState> {
   bool _started = false;
   bool _hidden = false;
   bool _cameraOn = false;
+  bool _screenKeptOn = false;
 
   /// The run of [_syncCamera] in progress, if any.
   Future<void>? _syncing;
@@ -48,6 +58,10 @@ class LiveAssistCubit extends Cubit<LiveAssistState> {
         await _syncCamera();
       case AppShownIntent():
         await _onShown();
+      case RetryCameraIntent():
+        if (state.error != LiveError.cameraUnavailable) return;
+        _emit(state.copyWith(status: LiveStatus.starting));
+        await _syncCamera();
       case OpenSettingsIntent():
         await _permissions.openSettings();
     }
@@ -167,11 +181,22 @@ class LiveAssistCubit extends Cubit<LiveAssistState> {
   }
 
   void _emit(LiveAssistState next) {
-    if (!isClosed) emit(next);
+    if (isClosed) return;
+    emit(next);
+    _keepScreenOn(next.status == LiveStatus.live && next.cameraOpen);
+  }
+
+  /// Only while the session is live: paused, ended or in the background, the
+  /// phone turns its screen off as usual.
+  void _keepScreenOn(bool on) {
+    if (on == _screenKeptOn) return;
+    _screenKeptOn = on;
+    unawaited(_screen.keepOn(on: on));
   }
 
   @override
   Future<void> close() async {
+    _keepScreenOn(false);
     await super.close();
     await _syncCamera();
   }

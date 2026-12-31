@@ -68,6 +68,7 @@ import '../../presention/subscription/demo_store/demo_payment_sheet.dart'
 import '../../tut_care_app.dart' as _i9208;
 import '../camera/device_live_camera.dart' as _i9301;
 import '../camera/live_camera.dart' as _i9302;
+import '../device/screen_awake.dart' as _i9305;
 import '../live_assist/live_assistant.dart' as _i9303;
 import '../../presention/live_assist/views_model/live_assist_cubit.dart'
     as _i9304;
@@ -148,6 +149,7 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.factory<_i9302.LiveCamera>(() => _i9301.DeviceLiveCamera());
+    gh.factory<_i9305.ScreenAwake>(() => _i9305.DeviceScreenAwake());
     gh.lazySingleton<_i9303.LiveAssistant>(
       () => const _i9303.UnavailableLiveAssistant(),
     );
@@ -156,6 +158,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i9302.LiveCamera>(),
         gh<_i9303.LiveAssistant>(),
         gh<_i995.PermissionStatusService>(),
+        gh<_i9305.ScreenAwake>(),
       ),
     );
     gh.lazySingleton<_i9105.AppInfo>(() => _i9105.AppInfo());

@@ -62,6 +62,10 @@ abstract final class AppIcons {
 
   // Media & Controls
   static const String pause = "assets/icons/pause.svg";
+
+  /// Back and Ask as the Live Assist design draws them.
+  static const String liveBack = "assets/icons/live_back.svg";
+  static const String liveMic = "assets/icons/live_mic.svg";
   static const String volume = "assets/icons/volume.svg";
   static const String star = "assets/icons/star.svg";
 

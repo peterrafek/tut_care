@@ -12,16 +12,18 @@ import '../../helpers/fake_services.dart';
 
 void main() {
   late FakeLiveCamera camera;
+  late FakeScreenAwake screen;
   late FakePermissionStatusService permissions;
   late LiveAssistCubit cubit;
 
   LiveAssistCubit build([
     LiveAssistant assistant = const UnavailableLiveAssistant(),
   ]) =>
-      LiveAssistCubit(camera, assistant, permissions);
+      LiveAssistCubit(camera, assistant, permissions, screen);
 
   setUp(() {
     camera = FakeLiveCamera();
+    screen = FakeScreenAwake();
     permissions = FakePermissionStatusService();
     cubit = build();
   });
@@ -126,6 +128,81 @@ void main() {
       camera.hold!.complete();
       await Future.wait([started, ended]);
       expect(cubit.state.status, LiveStatus.ended);
+    });
+  });
+
+  group('Trying again', () {
+    test('opens a camera that did not open', () async {
+      camera.failure = const CameraUnavailable('busy');
+      await send(StartLiveIntent());
+      await send(RetryCameraIntent());
+      expect(cubit.state.error, LiveError.cameraUnavailable);
+      expect(camera.log, ['start', 'start']);
+      camera.failure = null;
+      await send(RetryCameraIntent());
+      expect(cubit.state.status, LiveStatus.live);
+      expect(cubit.state.error, isNull);
+      expect(camera.isOpen, isTrue);
+    });
+
+    test('does nothing to a camera that works, or was refused', () async {
+      await send(StartLiveIntent());
+      await send(RetryCameraIntent());
+      expect(camera.log, ['start']);
+      await cubit.close();
+      camera = FakeLiveCamera()..failure = const CameraPermissionDenied();
+      cubit = build();
+      await send(StartLiveIntent());
+      await send(RetryCameraIntent());
+      expect(camera.log, ['start']);
+      expect(cubit.state.error, LiveError.cameraDenied);
+    });
+  });
+
+  group('The screen stays on', () {
+    test('while live, not while paused or after the end', () async {
+      camera.hold = Completer();
+      final started = send(StartLiveIntent());
+      expect(screen.log, isEmpty, reason: 'still opening');
+      camera.hold!.complete();
+      await started;
+      expect(screen.log, [true]);
+      await send(ToggleTorchIntent());
+      await send(AskIntent(languageCode: 'en'));
+      expect(screen.log, [true]);
+      await send(TogglePauseIntent());
+      expect(screen.log, [true, false]);
+      await send(TogglePauseIntent());
+      expect(screen.log, [true, false, true]);
+      await send(EndLiveIntent());
+      expect(screen.log, [true, false, true, false]);
+    });
+
+    test('not in the background', () async {
+      await send(StartLiveIntent());
+      await send(AppHiddenIntent());
+      expect(screen.isOn, isFalse);
+      await send(AppShownIntent());
+      expect(screen.isOn, isTrue);
+    });
+
+    test('not when paused before going to the background', () async {
+      await send(StartLiveIntent());
+      await send(TogglePauseIntent());
+      await send(AppHiddenIntent());
+      await send(AppShownIntent());
+      expect(screen.isOn, isFalse);
+    });
+
+    test('not without a camera, or once the screen has closed', () async {
+      camera.failure = const CameraUnavailable('busy');
+      await send(StartLiveIntent());
+      expect(screen.log, isEmpty);
+      camera.failure = null;
+      await send(RetryCameraIntent());
+      expect(screen.isOn, isTrue);
+      await cubit.close();
+      expect(screen.isOn, isFalse);
     });
   });
 

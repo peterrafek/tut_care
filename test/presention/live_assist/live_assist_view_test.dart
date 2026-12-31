@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tut_care/core/accessibility/tc_ui_scale.dart';
@@ -15,11 +17,11 @@ import 'package:tut_care/core/permissions/permission_status_service.dart';
 import 'package:tut_care/core/router/app_routes.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart';
-import 'package:tut_care/core/widgets/widgets.dart';
 import 'package:tut_care/presention/bookings/views/bookings_view.dart';
 import 'package:tut_care/presention/home/views/home_view.dart';
 import 'package:tut_care/presention/live_assist/views/live_assist_view.dart';
 import 'package:tut_care/presention/live_assist/views/live_controls.dart';
+import 'package:tut_care/presention/live_assist/views/live_icon.dart';
 import 'package:tut_care/presention/profile/views/profile_view.dart';
 
 import '../../helpers/fake_services.dart';
@@ -38,6 +40,8 @@ class _Copy {
     required this.askUnavailable,
     required this.cameraDenied,
     required this.settings,
+    required this.cameraFailed,
+    required this.retry,
     required this.live,
     required this.paused,
     required this.askAi,
@@ -46,6 +50,7 @@ class _Copy {
 
   final String back, flashlight, on, off, end, pause, resume, ask;
   final String askUnavailable, cameraDenied, settings, live, paused, askAi;
+  final String cameraFailed, retry;
 
   /// Started, paused, resumed, ended.
   final List<String> announced;
@@ -63,6 +68,8 @@ const _en = _Copy(
   askUnavailable: "Asking isn't available yet.",
   cameraDenied: 'Camera access is off. Turn it on in Settings.',
   settings: 'Settings',
+  cameraFailed: "The camera didn't open. Try again.",
+  retry: 'Try again',
   live: 'Live',
   paused: 'Paused',
   askAi: 'Ask AI Live',
@@ -78,7 +85,7 @@ const _ar = _Copy(
   back: 'رجوع',
   flashlight: 'الكشاف',
   on: 'شغّال',
-  off: 'مقفول',
+  off: 'مطفي',
   end: 'إنهاء',
   pause: 'إيقاف مؤقت',
   resume: 'استئناف',
@@ -86,6 +93,8 @@ const _ar = _Copy(
   askUnavailable: 'السؤال لسه مش متاح.',
   cameraDenied: 'إذن الكاميرا مقفول. شغّله من الإعدادات.',
   settings: 'الإعدادات',
+  cameraFailed: 'الكاميرا ما فتحتش. جرّب تاني.',
+  retry: 'حاول تاني',
   live: 'مباشر',
   paused: 'متوقف مؤقتًا',
   askAi: 'اسأل الذكاء الاصطناعي',
@@ -98,7 +107,7 @@ const _ar = _Copy(
 );
 
 Finder _icon(String asset) =>
-    find.byWidgetPredicate((w) => w is TcIcon && w.asset == asset);
+    find.byWidgetPredicate((w) => w is LiveIcon && w.asset == asset);
 
 /// The circle around [icon].
 Finder _circle(String icon) =>
@@ -159,8 +168,9 @@ Future<TestHarness> _open(
     initialRoute: scale == 1 ? RouteNames.home : RouteNames.liveAssist,
     wrap: (child) => Builder(
       builder: (context) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(scale)),
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(scale)),
         child: TcUiScale(factor: scale, child: child),
       ),
     ),
@@ -198,11 +208,11 @@ void main() {
           }
           double x(double fromStart) => arabic ? 390 - fromStart : fromStart;
           for (final (icon, center, size, glyph) in [
-            (AppIcons.chevronLeft, Offset(x(48), 60), 48.0, 24.0),
+            (AppIcons.liveBack, Offset(x(48), 60), 48.0, 24.0),
             (AppIcons.flashlight, Offset(x(342), 60), 48.0, 24.0),
             (AppIcons.cross, Offset(x(56), 736), 64.0, 32.0),
             (AppIcons.pause, const Offset(195, 736), 80.0, 40.0),
-            (AppIcons.mic, Offset(x(334), 736), 64.0, 32.0),
+            (AppIcons.liveMic, Offset(x(334), 736), 64.0, 32.0),
           ]) {
             final rect = tester.getRect(_circle(icon));
             expect(rect.size, Size.square(size), reason: icon);
@@ -210,19 +220,11 @@ void main() {
             expect(tester.getSize(_icon(icon)), Size.square(glyph));
           }
           // Each label under the middle of its button.
-          expect(
-            tester.getCenter(find.text(copy.end)).dx,
-            closeTo(x(56), .5),
-          );
-          expect(
-            tester.getCenter(find.text(copy.ask)).dx,
-            closeTo(x(334), .5),
-          );
+          expect(tester.getCenter(find.text(copy.end)).dx, closeTo(x(56), .5));
+          expect(tester.getCenter(find.text(copy.ask)).dx, closeTo(x(334), .5));
           // The arrow points the way back.
           expect(
-            tester
-                .widget<TcIcon>(_icon(AppIcons.chevronLeft))
-                .matchTextDirection,
+            tester.widget<LiveIcon>(_icon(AppIcons.liveBack)).mirror,
             isTrue,
           );
           expect(
@@ -242,11 +244,15 @@ void main() {
         testWidgets('colours and gradients', (tester) async {
           await _open(tester, locale: locale, themeMode: mode);
           final c = dark ? TcColors.dark : TcColors.light;
-          void circle(String icon, Color fill, Color glyph,
-              {bool ring = false}) {
+          void circle(
+            String icon,
+            Color fill,
+            Color glyph, {
+            bool ring = false,
+          }) {
             final material = tester.widget<Material>(_circle(icon));
             expect(material.color, fill, reason: icon);
-            expect(tester.widget<TcIcon>(_icon(icon)).color, glyph);
+            expect(tester.widget<LiveIcon>(_icon(icon)).color, glyph);
             final side = (material.shape! as CircleBorder).side;
             expect(
               side,
@@ -257,10 +263,18 @@ void main() {
             );
           }
 
-          circle(AppIcons.chevronLeft, c.bgSurfaceRaised, c.textPrimary,
-              ring: dark);
-          circle(AppIcons.flashlight, c.bgSurfaceRaised, c.textPrimary,
-              ring: dark);
+          circle(
+            AppIcons.liveBack,
+            c.bgSurfaceRaised,
+            c.textPrimary,
+            ring: dark,
+          );
+          circle(
+            AppIcons.flashlight,
+            c.bgSurfaceRaised,
+            c.textPrimary,
+            ring: dark,
+          );
           circle(AppIcons.cross, c.borderDanger, c.textOnDanger);
           circle(
             AppIcons.pause,
@@ -268,7 +282,7 @@ void main() {
             dark ? c.textOnBrand : c.textPrimary,
           );
           circle(
-            AppIcons.mic,
+            AppIcons.liveMic,
             dark ? c.bgSurfaceRaised : c.bgOverlay,
             dark ? c.textPrimary : c.textOnBrand,
             ring: dark,
@@ -385,6 +399,44 @@ void main() {
           expect(heard, isEmpty);
         });
 
+        testWidgets('a camera that will not open: the message, and again', (
+          tester,
+        ) async {
+          final heard = _recordAnnouncements(tester);
+          final services = await _open(
+            tester,
+            locale: locale,
+            themeMode: mode,
+            prepare: (c) => c.failure = const CameraUnavailable('busy'),
+          );
+          final message = find.text(copy.cameraFailed);
+          expect(message, findsOneWidget);
+          // Screen readers read a live region out when it appears.
+          expect(
+            find.ancestor(
+              of: message,
+              matching: find.byWidgetPredicate(
+                (w) => w is Semantics && (w.properties.liveRegion ?? false),
+              ),
+            ),
+            findsOneWidget,
+          );
+          expect(find.text(copy.settings), findsNothing);
+          // It doesn't go away by itself.
+          await tester.pump(const Duration(seconds: 30));
+          expect(message, findsOneWidget);
+
+          await tester.tap(find.text(copy.retry));
+          await settle(tester);
+          expect(message, findsOneWidget, reason: 'still busy');
+          services.camera.failure = null;
+          await tester.tap(find.text(copy.retry));
+          await settle(tester);
+          expect(message, findsNothing);
+          expect(find.byKey(FakeLiveCamera.previewKey), findsOneWidget);
+          expect(heard, [copy.announced.first]);
+        });
+
         for (final (size, scale) in [
           (const Size(320, 640), 2.0),
           (const Size(390, 844), 1.5),
@@ -415,19 +467,16 @@ void main() {
                   expect(r.overlaps(other), isFalse);
                 }
               }
-              expect(
-                {
-                  for (final l in [copy.end, middle, copy.ask])
-                    _baseline(tester, l).toStringAsFixed(1),
-                },
-                hasLength(scale <= 1 ? 1 : greaterThan(0)),
-              );
+              expect({
+                for (final l in [copy.end, middle, copy.ask])
+                  _baseline(tester, l).toStringAsFixed(1),
+              }, hasLength(scale <= 1 ? 1 : greaterThan(0)));
               final circles = [
                 for (final i in [
                   AppIcons.cross,
                   middle == copy.pause ? AppIcons.pause : AppIcons.play,
-                  AppIcons.mic,
-                  AppIcons.chevronLeft,
+                  AppIcons.liveMic,
+                  AppIcons.liveBack,
                 ])
                   tester.getRect(_circle(i)),
               ];
@@ -475,17 +524,69 @@ void main() {
   testWidgets('without a torch there is no flashlight button', (tester) async {
     await _open(tester, prepare: (c) => c.hasTorch = false);
     expect(_icon(AppIcons.flashlight), findsNothing);
-    expect(
-        tester.getCenter(_circle(AppIcons.chevronLeft)), const Offset(48, 60));
+    expect(tester.getCenter(_circle(AppIcons.liveBack)), const Offset(48, 60));
   });
 
-  testWidgets('a camera that will not open says so', (tester) async {
+  testWidgets('Ask only covers the camera message for a moment', (
+    tester,
+  ) async {
     await _open(
       tester,
       prepare: (c) => c.failure = const CameraUnavailable('busy'),
     );
-    expect(find.text('Something went wrong'), findsOneWidget);
-    expect(find.text('Settings'), findsNothing);
+    await tester.tap(find.text('Ask'));
+    await settle(tester);
+    await tester.tap(find.text('Ask'));
+    await settle(tester);
+    expect(find.text("Asking isn't available yet."), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(find.text("Asking isn't available yet."), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets('every icon has a 2 px line, whatever its size', (tester) async {
+    for (final (size, scale) in [
+      (const Size(390, 844), 1.0),
+      (const Size(390, 844), 2.0),
+    ]) {
+      await _open(tester, size: size, scale: scale);
+      final sizes = <double>{};
+      for (final paused in [false, true]) {
+        for (final e in find.byType(LiveIcon).evaluate()) {
+          final icon = e.widget as LiveIcon;
+          final file = File(icon.asset).readAsStringSync();
+          expect(file, contains('viewBox="0 0 24 24"'), reason: icon.asset);
+          final loader = tester
+              .widget<SvgPicture>(
+                find.descendant(
+                  of: find.byWidget(icon),
+                  matching: find.byType(SvgPicture),
+                ),
+              )
+              .bytesLoader as LiveIconLoader;
+          final drawn = loader.provideSvg(
+            ByteData.sublistView(File(icon.asset).readAsBytesSync()),
+          );
+          final lines = RegExp('stroke-width="([^"]*)"').allMatches(drawn);
+          expect(lines, isNotEmpty);
+          for (final line in lines) {
+            expect(
+              double.parse(line[1]!) * e.size!.width / 24,
+              closeTo(2, .001),
+              reason: icon.asset,
+            );
+          }
+          sizes.add(e.size!.width);
+        }
+        if (!paused) {
+          await tester.tap(find.text('Pause'));
+          await settle(tester);
+        }
+      }
+      expect(sizes.length, greaterThan(1));
+    }
   });
 
   testWidgets('on a tablet the controls keep their size, in the middle', (
@@ -495,7 +596,7 @@ void main() {
     expect(tester.getSize(_circle(AppIcons.pause)), const Size.square(80));
     expect(tester.getCenter(_circle(AppIcons.pause)).dx, 512);
     final end = tester.getRect(_circle(AppIcons.cross));
-    final ask = tester.getRect(_circle(AppIcons.mic));
+    final ask = tester.getRect(_circle(AppIcons.liveMic));
     expect(ask.right - end.left, TcSizes.contentMaxWidth);
     expect(end.width, 64);
   });
@@ -504,7 +605,7 @@ void main() {
     tester.view.padding = const FakeViewPadding(top: 59 * 3, bottom: 48 * 3);
     addTearDown(tester.view.resetPadding);
     await _open(tester);
-    expect(tester.getTopLeft(_circle(AppIcons.chevronLeft)).dy, 59 + 8);
+    expect(tester.getTopLeft(_circle(AppIcons.liveBack)).dy, 59 + 8);
     expect(
       tester.getBottomLeft(find.text('End')).dy,
       lessThanOrEqualTo(844 - 48),
@@ -549,8 +650,11 @@ void main() {
   });
 
   group('Navigation', () {
-    Future<TestHarness> app(WidgetTester tester, String route,
-        [Locale locale = const Locale('en')]) async {
+    Future<TestHarness> app(
+      WidgetTester tester,
+      String route, [
+      Locale locale = const Locale('en'),
+    ]) async {
       final services = await setUpServices(tester);
       setScreenSize(tester, const Size(390, 844));
       await pumpApp(tester, initialRoute: route, locale: locale);
@@ -567,14 +671,15 @@ void main() {
             tester,
           ) async {
             final services = await app(tester, RouteNames.home, locale);
-            await tester
-                .tap(find.text(entry == 'Live tab' ? copy.live : copy.askAi));
+            await tester.tap(
+              find.text(entry == 'Live tab' ? copy.live : copy.askAi),
+            );
             await settle(tester);
             expect(find.byType(LiveAssistView), findsOneWidget);
             expect(services.camera.isOpen, isTrue);
             switch (leave) {
               case 'Back':
-                await tester.tap(_icon(AppIcons.chevronLeft));
+                await tester.tap(_icon(AppIcons.liveBack));
               case 'End':
                 await tester.tap(find.text(copy.end));
               default:
@@ -610,10 +715,7 @@ void main() {
       await tester.tap(find.text('Ask AI Live'), warnIfMissed: false);
       await tester.tap(find.text('Live'), warnIfMissed: false);
       await settle(tester);
-      expect(
-        find.byType(LiveAssistView, skipOffstage: false),
-        findsOneWidget,
-      );
+      expect(find.byType(LiveAssistView, skipOffstage: false), findsOneWidget);
       expect(services.camera.log, ['start']);
       await tester.tap(find.text('End'));
       await settle(tester);
@@ -627,7 +729,7 @@ void main() {
       await pumpApp(tester, initialRoute: RouteNames.home);
       await tester.tap(find.text('Ask AI Live'));
       await settle(tester);
-      await tester.tap(_icon(AppIcons.chevronLeft));
+      await tester.tap(_icon(AppIcons.liveBack));
       await settle(tester);
       expect(find.byType(LiveAssistView), findsNothing);
       services.camera.hold!.complete();
@@ -653,6 +755,34 @@ void main() {
     });
   });
 
+  testWidgets('back from Settings without the camera: the message again', (
+    tester,
+  ) async {
+    final services = await _open(
+      tester,
+      prepare: (c) => c.failure = const CameraPermissionDenied(),
+    );
+    services.permissions.states[AppPermission.camera] =
+        AppPermissionState.notAllowed;
+    final message = find.text('Camera access is off. Turn it on in Settings.');
+    await tester.tap(find.text('Settings'));
+    await settle(tester);
+    expect(message, findsNothing);
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await settle(tester);
+    expect(message, findsOneWidget);
+    expect(services.camera.log, ['start'], reason: 'not asked again');
+  });
+
   testWidgets('back from Settings with the camera allowed starts it', (
     tester,
   ) async {
@@ -675,7 +805,9 @@ void main() {
     }
     await settle(tester);
     expect(find.byKey(FakeLiveCamera.previewKey), findsOneWidget);
-    expect(find.text('Camera access is off. Turn it on in Settings.'),
-        findsNothing);
+    expect(
+      find.text('Camera access is off. Turn it on in Settings.'),
+      findsNothing,
+    );
   });
 }

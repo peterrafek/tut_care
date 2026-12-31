@@ -106,6 +106,7 @@ class TestHarness {
     required this.servicesCards,
     required this.tripEnding,
     required this.camera,
+    required this.screen,
   });
 
   final FakeSpeechService speech;
@@ -119,6 +120,7 @@ class TestHarness {
   final FakeServicesCardPicker servicesCards;
   final ScriptedTripEndingService tripEnding;
   final FakeLiveCamera camera;
+  final FakeScreenAwake screen;
 }
 
 /// The language screen lists what the config offers. Most screen tests want
@@ -126,10 +128,7 @@ class TestHarness {
 /// filtering has its own tests (config_test, language_view_test).
 class _AllLanguagesConfig extends ConfigRepository {
   _AllLanguagesConfig()
-      : super(
-          ApiHttp(Dio()),
-          SharedPreferencesHelper(_NoPreferences()),
-        );
+      : super(ApiHttp(Dio()), SharedPreferencesHelper(_NoPreferences()));
 
   @override
   List<AppLanguage> get offeredLanguages => AppLanguage.values;
@@ -163,8 +162,11 @@ void registerAuthServices(SharedPreferences preferences, ProfileStore profile) {
   }
   if (!getIt.isRegistered<SubscriptionRepository>()) {
     getIt.registerSingleton<SubscriptionRepository>(
-      SubscriptionRepository(FakeBillingService(), FakeSubscriptionBackend(),
-          useLocal: true),
+      SubscriptionRepository(
+        FakeBillingService(),
+        FakeSubscriptionBackend(),
+        useLocal: true,
+      ),
     );
   }
   getIt
@@ -202,6 +204,7 @@ Future<TestHarness> setUpServices(
   final suggestions = SuggestionStore(SharedPreferencesHelper(preferences));
   final servicesCards = FakeServicesCardPicker();
   final camera = FakeLiveCamera();
+  final screen = FakeScreenAwake();
   final tripEnding = ScriptedTripEndingService();
 
   await getIt.reset();
@@ -228,9 +231,7 @@ Future<TestHarness> setUpServices(
     ..registerSingleton<PaymentService>(
       MockPaymentService(latency: Duration.zero),
     )
-    ..registerFactory<PaymentCubit>(
-      () => PaymentCubit(getIt<PaymentService>()),
-    )
+    ..registerFactory<PaymentCubit>(() => PaymentCubit(getIt<PaymentService>()))
     ..registerFactory<ServicesCardCubit>(
       () => ServicesCardCubit(servicesCards, permissions),
     )
@@ -240,6 +241,7 @@ Future<TestHarness> setUpServices(
         camera,
         const UnavailableLiveAssistant(),
         permissions,
+        screen,
       ),
     )
     ..registerSingleton<AiSettingsStore>(
@@ -264,6 +266,7 @@ Future<TestHarness> setUpServices(
     servicesCards: servicesCards,
     tripEnding: tripEnding,
     camera: camera,
+    screen: screen,
   );
 }
 

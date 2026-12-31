@@ -28,5 +28,19 @@ import UIKit
         .builtInWideAngleCamera, for: .video, position: .back)
       result(camera?.hasTorch ?? false)
     }
+
+    // Whether the screen may turn off on its own (DeviceScreenAwake).
+    let screen = FlutterMethodChannel(
+      name: "tut_care/screen",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    screen.setMethodCallHandler { call, result in
+      guard call.method == "keepOn" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      UIApplication.shared.isIdleTimerDisabled = call.arguments as? Bool ?? false
+      result(nil)
+    }
   }
 }

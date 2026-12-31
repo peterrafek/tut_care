@@ -10,6 +10,15 @@
     <!-- Live Assist, and scanning the Services Card. The rest of the app works
          without a camera, so phones that have none can still install it. -->
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- The camera package asks for the first one to save photos and video on
+         Android 9 and older, and the build adds the second one to it. The app
+         saves none. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        tools:node="remove"/>
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        tools:node="remove"/>
     <uses-feature
         android:name="android.hardware.camera.any"
         android:required="false"

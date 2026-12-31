@@ -46,12 +46,14 @@ class _LiveAssistBodyState extends State<_LiveAssistBody> {
   /// The status last told to the user.
   LiveStatus _status = LiveStatus.starting;
 
+  bool _openedSettings = false;
+
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onHide: () => _cubit.doIntent(intent: AppHiddenIntent()),
-      onResume: () => _cubit.doIntent(intent: AppShownIntent()),
+      onResume: _onShown,
     );
     // The camera also runs behind the phone's navigation bar.
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -68,10 +70,26 @@ class _LiveAssistBodyState extends State<_LiveAssistBody> {
     super.dispose();
   }
 
+  /// Back from Settings without the camera: the tap there closed the message,
+  /// and it still holds.
+  Future<void> _onShown() async {
+    await _cubit.doIntent(intent: AppShownIntent());
+    if (!mounted || !_openedSettings) return;
+    _openedSettings = false;
+    if (_cubit.state.error case final error?) _showError(error);
+  }
+
+  void _openSettings() {
+    _openedSettings = true;
+    _cubit.doIntent(intent: OpenSettingsIntent());
+  }
+
   void _end() => _cubit.doIntent(intent: EndLiveIntent());
 
-  void _announce(String key,
-          {Assertiveness assertiveness = Assertiveness.polite}) =>
+  void _announce(
+    String key, {
+    Assertiveness assertiveness = Assertiveness.polite,
+  }) =>
       SemanticsService.sendAnnouncement(
         View.of(context),
         key.tr(),
@@ -106,42 +124,64 @@ class _LiveAssistBodyState extends State<_LiveAssistBody> {
           Navigator.of(context).pop();
         }
       case LiveStatus.error:
-        switch (now.error!) {
-          case LiveError.cameraDenied:
-            _show(LocaleKeys.cameraDenied, settings: true);
-          case LiveError.cameraUnavailable:
-            _show(LocaleKeys.authErrorTitle);
-        }
+        _showError(now.error!);
       case LiveStatus.starting:
-        break;
+        // Trying again.
+        ScaffoldMessenger.of(context).removeCurrentSnackBar();
     }
+  }
+
+  /// Stays until the camera works: its button is the only way to get there.
+  void _showError(LiveError error) => switch (error) {
+        LiveError.cameraDenied => _show(
+            LocaleKeys.cameraDenied,
+            action: LocaleKeys.requestPersonSettings,
+            onAction: _openSettings,
+          ),
+        LiveError.cameraUnavailable => _show(
+            LocaleKeys.cameraUnavailable,
+            action: LocaleKeys.endTripRetry,
+            onAction: () => _cubit.doIntent(intent: RetryCameraIntent()),
+          ),
+      };
+
+  /// Then back to the camera's message, if that is what it replaced.
+  Future<void> _showAskUnavailable() async {
+    final reason = await _show(LocaleKeys.liveAssistAskUnavailable).closed;
+    if (!mounted || reason == SnackBarClosedReason.remove) return;
+    if (_cubit.state.error case final error?) _showError(error);
   }
 
   /// A message above the buttons, never over them. Screen readers read it out
   /// when it appears.
-  void _show(String key, {bool settings = false}) {
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> _show(
+    String key, {
+    String? action,
+    VoidCallback? onAction,
+  }) {
     final box = _controlsKey.currentContext?.findRenderObject() as RenderBox?;
-    ScaffoldMessenger.of(context)
-      ..removeCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.fromLTRB(
-            TcSpacing.screenMargin,
-            0,
-            TcSpacing.screenMargin,
-            box?.size.height ?? 0,
-          ),
-          content: Text(key.tr()),
-          action: settings
-              ? SnackBarAction(
-                  label: LocaleKeys.requestPersonSettings.tr(),
-                  onPressed: () =>
-                      _cubit.doIntent(intent: OpenSettingsIntent()),
-                )
-              : null,
+    final messenger = ScaffoldMessenger.of(context)..removeCurrentSnackBar();
+    return messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.fromLTRB(
+          TcSpacing.screenMargin,
+          0,
+          TcSpacing.screenMargin,
+          box?.size.height ?? 0,
         ),
-      );
+        content: Text(key.tr()),
+        persist: action != null,
+        dismissDirection:
+            action == null ? DismissDirection.down : DismissDirection.none,
+        action: action == null
+            ? null
+            : SnackBarAction(
+                label: action.tr(),
+                onPressed: onAction!,
+              ),
+      ),
+    );
   }
 
   @override
@@ -156,7 +196,7 @@ class _LiveAssistBodyState extends State<_LiveAssistBody> {
         ),
         BlocListener<LiveAssistCubit, LiveAssistState>(
           listenWhen: (before, now) => before.askRefusals != now.askRefusals,
-          listener: (_, _) => _show(LocaleKeys.liveAssistAskUnavailable),
+          listener: (_, _) => _showAskUnavailable(),
         ),
       ],
       child: PopScope(

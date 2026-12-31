@@ -9,6 +9,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../views_model/live_assist_state.dart';
 import 'live_colors.dart';
+import 'live_icon.dart';
 
 /// Shades that keep the controls readable on any picture. The picture itself
 /// is never darkened.
@@ -129,7 +130,7 @@ class LiveTopControls extends StatelessWidget {
             _ButtonSemantics(
               label: LocaleKeys.commonBack.tr(),
               onTap: onBack,
-              child: button(AppIcons.chevronLeft, onBack, mirror: true),
+              child: button(AppIcons.liveBack, onBack, mirror: true),
             ),
             if (hasTorch)
               _ButtonSemantics(
@@ -251,7 +252,7 @@ class LiveBottomControls extends StatelessWidget {
                     alignment: AlignmentDirectional.topEnd,
                     child: control(
                       label: LocaleKeys.liveAssistAsk.tr(),
-                      icon: AppIcons.mic,
+                      icon: AppIcons.liveMic,
                       size: _side,
                       fill: colors.ask,
                       iconColor: colors.onAsk,
@@ -432,12 +433,11 @@ class _RoundButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Center(
-            child: TcIcon(
+            child: LiveIcon(
               icon,
-              // TcIcon multiplies by the full "Text & button size".
-              size: size / 2 * scale / context.tcScale,
+              size: size / 2 * scale,
               color: iconColor,
-              matchTextDirection: mirror,
+              mirror: mirror,
             ),
           ),
         ),

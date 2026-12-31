@@ -7,6 +7,7 @@ import 'package:tut_care/api/subscription/subscription_plan.dart';
 import 'package:tut_care/api/subscription/usage.dart';
 import 'package:tut_care/core/billing/billing_service.dart';
 import 'package:tut_care/core/camera/live_camera.dart';
+import 'package:tut_care/core/device/screen_awake.dart';
 import 'package:tut_care/core/live_assist/live_assistant.dart';
 import 'package:tut_care/core/location/location_service.dart';
 import 'package:tut_care/core/map/map_tile_source.dart';
@@ -257,6 +258,15 @@ class FakeLiveCamera implements LiveCamera {
   Widget buildPreview() => const SizedBox.expand(key: previewKey);
 }
 
+/// A [ScreenAwake] that remembers what it was told, in order.
+class FakeScreenAwake implements ScreenAwake {
+  final log = <bool>[];
+  bool get isOn => log.isNotEmpty && log.last;
+
+  @override
+  Future<void> keepOn({required bool on}) async => log.add(on);
+}
+
 /// A [LiveAssistant] that counts the questions.
 class FakeLiveAssistant implements LiveAssistant {
   @override
@@ -399,8 +409,9 @@ class FakeSubscriptionBackend implements SubscriptionBackend {
     verified.add(receipt);
     if (gate != null) await gate!.future;
     if (fail) throw const VerificationFailed('fake');
-    final pack = SubscriptionCatalogue.topUps
-        .firstWhere((p) => receipt.productId.endsWith(p.id));
+    final pack = SubscriptionCatalogue.topUps.firstWhere(
+      (p) => receipt.productId.endsWith(p.id),
+    );
     return ExtraBalance(
       images: pack.kind == TopUpKind.images ? pack.amount : 0,
       speechMinutes: pack.kind == TopUpKind.speech ? pack.amount : 0,

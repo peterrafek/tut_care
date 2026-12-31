@@ -768,6 +768,7 @@
     "ended": "Live session ended"
   },
   "camera": {
-    "denied": "Camera access is off. Turn it on in Settings."
+    "denied": "Camera access is off. Turn it on in Settings.",
+    "unavailable": "The camera didn't open. Try again."
   }
 }
