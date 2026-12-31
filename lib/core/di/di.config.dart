@@ -128,12 +128,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i9205.SubscriptionBackend>(
       () => _kUseRealBilling
           ? const _i9205.UnavailableSubscriptionBackend()
-          : _i9206.LocalSubscriptionBackend(),
+          : _i9206.LocalSubscriptionBackend(
+              userData: gh<_i9107.LocalUserData>(),
+            ),
     );
     gh.lazySingleton<_i9203.SubscriptionRepository>(
       () => _i9203.SubscriptionRepository(
         gh<_i9201.BillingService>(),
         gh<_i9205.SubscriptionBackend>(),
+        userData: gh<_i9107.LocalUserData>(),
       ),
     );
     gh.lazySingleton<_i85.LocationService>(
@@ -220,7 +223,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i9118.AccountDeletion>(),
         gh<_i9101.SessionStore>(),
         gh<_i9107.LocalUserData>(),
-        gh<_i9203.SubscriptionRepository>(),
         gh<_i9117.CachedFiles>(),
       ),
     );
@@ -279,7 +281,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i22.SuggestionStore>(
       () => _i22.SuggestionStore(gh<_i686.SharedPreferencesHelper>()),
     );
-    gh.lazySingleton<_i9003.PaymentService>(() => _i9002.MockPaymentService());
+    gh.lazySingleton<_i9003.PaymentService>(
+      () => _i9002.MockPaymentService(userData: gh<_i9107.LocalUserData>()),
+    );
     gh.factory<_i9001.PaymentCubit>(
       () => _i9001.PaymentCubit(gh<_i9003.PaymentService>()),
     );

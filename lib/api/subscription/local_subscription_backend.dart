@@ -1,5 +1,6 @@
 import '../../core/billing/billing_service.dart';
 import '../../core/billing/store_products.dart';
+import '../../core/cache/local_user_data.dart';
 import 'subscription_backend.dart';
 import 'subscription_change.dart';
 import 'subscription_plan.dart';
@@ -9,8 +10,15 @@ import 'usage.dart';
 /// purchases of the local product ids and works the renewal date out itself.
 /// A release build uses [UnavailableSubscriptionBackend] (see `di.config.dart`).
 class LocalSubscriptionBackend implements SubscriptionBackend {
-  LocalSubscriptionBackend({DateTime Function()? now})
-      : _now = now ?? DateTime.now;
+  LocalSubscriptionBackend({LocalUserData? userData, DateTime Function()? now})
+      : _now = now ?? DateTime.now {
+    // It knows one user only: whoever is signed in.
+    userData?.onClear(() {
+      _current = null;
+      _images = 0;
+      _minutes = 0;
+    });
+  }
 
   final DateTime Function() _now;
 

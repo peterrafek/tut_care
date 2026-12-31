@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../core/billing/billing_service.dart';
 import '../../core/billing/store_products.dart';
+import '../../core/cache/local_user_data.dart';
 import 'local_subscription_backend.dart';
 import 'subscription_backend.dart';
 import 'subscription_change.dart';
@@ -82,8 +83,11 @@ class SubscriptionRepository {
   SubscriptionRepository(
     this._billing,
     this._backend, {
+    LocalUserData? userData,
     @visibleForTesting bool? useLocal,
-  }) : _useLocal = useLocal ?? !kReleaseMode;
+  }) : _useLocal = useLocal ?? !kReleaseMode {
+    userData?.onClear(_forgetUser);
+  }
 
   final BillingService _billing;
   final SubscriptionBackend _backend;
@@ -172,9 +176,14 @@ class SubscriptionRepository {
         null => null,
       };
 
-  /// Forgets the user's plan and balance: they belong to a deleted account.
-  /// The subscription in the store is not touched.
-  void forgetUser() {
+  /// Changes when the user does. A purchase that is still being checked then
+  /// must not give its plan to the next person.
+  Object _user = Object();
+
+  /// Forgets the user's plan, balance and trial. The subscription in the store
+  /// is not touched.
+  void _forgetUser() {
+    _user = Object();
     _active = null;
     _extra = null;
     trialEndsOn = null;
@@ -263,13 +272,14 @@ class SubscriptionRepository {
   Stream<PurchaseProgress> subscribe(PlanId plan, BillingPeriod period) {
     final productId = productFor(plan, period);
     final change = changeFor(plan, period);
+    final user = _user;
     return _purchase(
       productId,
       open: (id) => _billing.buySubscription(id, change: change),
       verify: (receipt) async {
         final subscription = await _backend.verifyPurchase(receipt);
         await _billing.completePurchase(receipt);
-        _active = subscription;
+        if (identical(user, _user)) _active = subscription;
         return PurchaseSubscribed(subscription, restored: receipt.restored);
       },
     );
@@ -282,16 +292,19 @@ class SubscriptionRepository {
 
   /// Buys a top-up pack, like [subscribe]. The balance is credited by the
   /// backend; the store is told it is delivered only after that.
-  Stream<PurchaseProgress> topUp(TopUpPack pack) => _purchase(
-        topUpProductFor(pack),
-        open: _billing.buyConsumable,
-        verify: (receipt) async {
-          final balance = await _backend.verifyTopUp(receipt);
-          await _billing.completePurchase(receipt);
-          _extra = balance;
-          return PurchaseToppedUp(balance);
-        },
-      );
+  Stream<PurchaseProgress> topUp(TopUpPack pack) {
+    final user = _user;
+    return _purchase(
+      topUpProductFor(pack),
+      open: _billing.buyConsumable,
+      verify: (receipt) async {
+        final balance = await _backend.verifyTopUp(receipt);
+        await _billing.completePurchase(receipt);
+        if (identical(user, _user)) _extra = balance;
+        return PurchaseToppedUp(balance);
+      },
+    );
+  }
 
   Stream<PurchaseProgress> _purchase(
     String? productId, {

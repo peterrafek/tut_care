@@ -490,7 +490,6 @@ void main() {
           accountDeletionForThisBuild(),
           getIt<SessionStore>(),
           getIt<LocalUserData>(),
-          getIt<SubscriptionRepository>(),
           CachedFiles(folders: () async => const []),
         ),
         getIt<SubscriptionRepository>(),

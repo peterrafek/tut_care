@@ -4,9 +4,10 @@ import '../constans/const_key.dart';
 import 'profile_store.dart';
 import 'shared_preferences_helper.dart';
 
-/// Everything this device keeps about the signed-in person. It is emptied
-/// when the session ends, so someone else signing in on the same phone never
-/// sees the previous person's name, requests or suggestions.
+/// Everything this device keeps about the signed-in person, on disk and in
+/// memory (see [onClear]). It is emptied when the session ends, so someone else
+/// signing in on the same phone never sees the previous person's name, plan,
+/// requests or suggestions.
 ///
 /// Kept on purpose: the device id (SessionStore), the app language, and the
 /// accessibility, appearance, AI and notification settings, which belong to
@@ -30,7 +31,18 @@ class LocalUserData {
     ConstKeys.termsAcceptedAt,
   ];
 
+  final List<void Function()> _memory = [];
+
+  /// For a service that keeps something about the signed-in person in memory:
+  /// [forget] drops it whenever the data on the device is cleared (log out, an
+  /// ended session, a deleted account, or another person signing in).
+  void onClear(void Function() forget) => _memory.add(forget);
+
   Future<void> clear() async {
+    // First, and without waiting: nobody may see it from here on.
+    for (final forget in _memory) {
+      forget();
+    }
     for (final key in _keys) {
       await _preferences.removeData(key: key);
     }

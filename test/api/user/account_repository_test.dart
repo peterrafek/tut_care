@@ -53,6 +53,7 @@ class _Signed {
         ],
       ),
       FakeSubscriptionBackend(),
+      userData: fixture.userData,
       useLocal: true,
     );
     await subscriptions.subscribe(PlanId.plus, BillingPeriod.monthly).toList();
@@ -69,7 +70,6 @@ class _Signed {
         deletion,
         fixture.session,
         fixture.userData,
-        subscriptions,
         files ?? CachedFiles(folders: () async => [folder]),
       );
 

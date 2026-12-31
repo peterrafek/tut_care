@@ -7,7 +7,6 @@ import '../../core/exceptions/response_exceptions.dart';
 import '../client/api_error.dart';
 import '../client/api_result.dart';
 import '../client/session_store.dart';
-import '../subscription/subscription_repository.dart';
 import 'account_deletion.dart';
 
 /// Deletes the account and, once the backend confirmed it, everything this
@@ -18,14 +17,12 @@ class AccountRepository {
     this._deletion,
     this._session,
     this._userData,
-    this._subscriptions,
     this._files,
   );
 
   final AccountDeletion _deletion;
   final SessionStore _session;
   final LocalUserData _userData;
-  final SubscriptionRepository _subscriptions;
   final CachedFiles _files;
 
   /// On a [Failure] nothing on the phone changes: the user is still signed in.
@@ -58,6 +55,5 @@ class AccountRepository {
         debugPrint('Clean-up after account deletion failed: ${e.runtimeType}');
       }
     }
-    _subscriptions.forgetUser();
   }
 }

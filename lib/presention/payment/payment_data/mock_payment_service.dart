@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../core/cache/local_user_data.dart';
 import 'payment_models.dart';
 import 'payment_service.dart';
 
@@ -13,7 +14,12 @@ import 'payment_service.dart';
 /// the real service.
 @LazySingleton(as: PaymentService)
 class MockPaymentService implements PaymentService {
-  MockPaymentService({this.latency = const Duration(milliseconds: 900)});
+  MockPaymentService({
+    LocalUserData? userData,
+    this.latency = const Duration(milliseconds: 900),
+  }) {
+    userData?.onClear(() => _cards = [_sampleCard]);
+  }
 
   /// How long a payment takes. Tests pass [Duration.zero].
   final Duration latency;
@@ -21,9 +27,9 @@ class MockPaymentService implements PaymentService {
   /// Debug only: make the next payment fail. Switched off again after use.
   final ValueNotifier<bool> failNext = ValueNotifier(false);
 
-  final List<SavedCard> _cards = [
-    const SavedCard(id: 'card-4421', last4: '4421'),
-  ];
+  static const _sampleCard = SavedCard(id: 'card-4421', last4: '4421');
+
+  List<SavedCard> _cards = [_sampleCard];
   var _nextCardNumber = 1;
 
   @override

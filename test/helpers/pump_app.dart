@@ -189,6 +189,7 @@ void registerAuthServices(SharedPreferences preferences, ProfileStore profile) {
       SubscriptionRepository(
         FakeBillingService(),
         FakeSubscriptionBackend(),
+        userData: userData,
         useLocal: true,
       ),
     );
@@ -294,7 +295,6 @@ Future<TestHarness> setUpServices(
         deletion,
         getIt<SessionStore>(),
         getIt<LocalUserData>(),
-        getIt<SubscriptionRepository>(),
         // Never the computer's own temporary folder.
         CachedFiles(folders: () async => const []),
       ),
