@@ -9,7 +9,7 @@ proposal: use the names and shapes that suit you, and tell us.
 |---|---|---|---|
 | 1 | Account deletion | Publishing in either store | No endpoint for the user |
 | 2 | Terms and consent | Release: sign-up shows terms and records consent | Placeholder text; consent recorded only at sign-in |
-| 3 | Subscriptions and usage | Selling any plan or top-up | API has one plan (Pro) and no store purchases |
+| 3 | Subscriptions and usage | Selling any plan | API has one plan (Pro) and no store purchases |
 | 4 | AI session for Ask | Live Assist (off in release builds) | Endpoint exists; the details to connect are missing |
 | 5 | Screen sharing | Share Screen (off in release builds) | Needs 4 first, plus a screen mode |
 
@@ -110,9 +110,16 @@ so a release build cannot unlock anything.
 | Speech minutes a month (Live Camera and Screen Share) | - | 15 | 40 | 90 |
 | Voice commands a day | 10 | 20 | 30 | 50 |
 
-**Top-ups**, for paid plans only: 50 images (35 EGP), 100 images (65), 15 speech
-minutes (29), 45 speech minutes (79). They are used after the plan's own limit
-runs out, and are valid for three months.
+**Rules**
+
+- Daily limits restart at 12:00 AM Cairo time, monthly limits on the renewal
+  day. Unused amounts do not carry over.
+- A speech minute is time the AI actually speaks, not time the camera is open.
+  The camera and Screen Share use the same balance.
+- **Trial:** new users get Basic limits for three days without a payment, then
+  move to Free if they have not subscribed.
+- **Upgrade:** starts now, and what was already used this period still counts.
+- **Downgrade:** starts at the next renewal.
 
 **Please add**
 
@@ -120,8 +127,7 @@ runs out, and are valid for three months.
       Check it with
       [Google](https://developer.android.com/google/play/billing/security) and
       return the plan, period, price, renewal date, whether it renews, and the
-      plan that takes over next, if any. For a top-up, return the new balance
-      and its end date.
+      plan that takes over next, if any.
   - The same token again from the same user returns the same result. The app
     repeats the call after a lost connection or a restore.
   - A token that belongs to another account is refused.
@@ -134,21 +140,27 @@ runs out, and are valid for three months.
       was pending. A refund ends the paid features (clause 9.5).
 - [ ] **My subscription**, read at sign-in: the fields above for all four plans,
       plus the trial's end date.
-- [ ] **My usage:** images left today and this month, speech minutes left, voice
-      commands left today, top-up balance and end date, and the renewal date.
-- [ ] **Count and enforce limits on the server.** Daily limits restart at
-      12:00 AM Cairo time.
+- [ ] **Count and enforce limits on the server.**
 - [ ] **A "limit reached" error** that says which limit (images today, images
       this month, speech this month, commands today) and when it restarts. The
       current `AI_LIMIT_REACHED` carries neither.
-- [ ] **The trial:** three days with Basic limits, without a payment.
+
+**Can wait**, because the app has no screen for them today
+
+- [ ] **Usage:** images left today and this month, speech minutes left, voice
+      commands left today, and the renewal date.
+- [ ] **Top-ups**, for paid plans only: 50 images (35 EGP), 100 images (65), 15
+      speech minutes (29), 45 speech minutes (79). They are used after the plan's
+      own limit runs out, and are valid for three months.
 
 **Please answer**
 
-1. When do monthly limits restart for weekly, yearly and Free users?
-2. Is a speech minute the time the AI speaks, or the whole session?
-3. When does the trial start, and how do you stop a second one?
-4. Clause 9.2 allows one full refund in 12 months. Who checks and records it?
+1. "Monthly limits restart on the renewal day" is clear for monthly plans only.
+   What do you suggest for weekly and yearly plans, and for Free? A weekly plan
+   should not get a full month's limit every week.
+2. When exactly does the trial start, and how do you stop a second one for the
+   same person?
+3. Clause 9.2 allows one full refund in 12 months. Who checks and records it?
 
 **Not ready on our side:** the store product ids and the app's final package
 name. We will send both. You will also need access to the Google Play developer
@@ -197,5 +209,3 @@ connection as topic 4, so those answers come first.
       including how to renew the token in the background.
 - [ ] A written rule on whether screen images are stored. Both stores ask what
       we collect, and a screen can show private messages.
-
-Shared screen time uses the same speech minutes as the camera (topic 3).
