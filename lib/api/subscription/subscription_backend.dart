@@ -10,6 +10,8 @@ class ActiveSubscription {
     required this.period,
     required this.priceEgp,
     required this.renewsOn,
+    this.willRenew = true,
+    this.next,
   });
 
   final PlanId plan;
@@ -18,6 +20,24 @@ class ActiveSubscription {
 
   /// The next renewal, as the backend says (never worked out in the app).
   final DateTime renewsOn;
+
+  /// False once the user cancelled: the plan stays active until [renewsOn],
+  /// then ends.
+  final bool willRenew;
+
+  /// The lower plan (or shorter period) that takes over on [renewsOn], if the
+  /// user picked one. Until then this subscription goes on.
+  final (PlanId, BillingPeriod)? next;
+
+  ActiveSubscription withRenewal({required bool willRenew}) =>
+      ActiveSubscription(
+        plan: plan,
+        period: period,
+        priceEgp: priceEgp,
+        renewsOn: renewsOn,
+        willRenew: willRenew,
+        next: next,
+      );
 }
 
 /// The backend refused the purchase, or can't verify purchases yet.

@@ -12,29 +12,27 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../core/l10n/count_text.dart';
 import '../../checkout/views/checkout_parts.dart';
-import '../../checkout/views_model/checkout_args.dart';
-import '../../checkout/views_model/checkout_state.dart' show PurchaseStatus;
 import '../../checkout/views_model/subscribed_args.dart';
 import '../../profile/views/back_to_profile.dart';
+import '../views_model/purchase_status.dart';
 import '../views_model/subscription_cubit.dart';
 import '../views_model/subscription_intent.dart';
 import '../views_model/subscription_plan.dart';
 import '../views_model/subscription_state.dart';
 import 'billing_toggle.dart';
 import 'plan_card.dart';
-import 'top_up_section.dart';
 
 /// S12 · Subscription / Plans.
 ///
 /// Four plans in one scrolling list (Free, Basic, Plus, Pro) under a billing
-/// period toggle, then the top-up packs and the payment footer. Plus is the
-/// most popular one. Prices and buttons follow the
-/// toggle; Pro isn't sold weekly.
+/// period toggle, then the payment footer. Plus is the most popular one.
+/// Prices and buttons follow the toggle; Pro isn't sold weekly.
 ///
 /// A paid plan's button opens Google Play's own sheet. The subscribed screen
-/// opens once the backend verified the purchase; if it was cancelled or failed
-/// the user is back here, with a message pinned at the bottom. A subscriber
-/// who picks another plan sees the upgrade / downgrade screen first.
+/// opens once the backend verified the purchase. If the payment failed the user
+/// is back here, with a message pinned at the bottom; closing the sheet says
+/// nothing. A subscriber's new plan or period replaces the current one; the one
+/// they already have opens the subscribed screen.
 class SubscriptionView extends StatelessWidget {
   const SubscriptionView({super.key});
 
@@ -98,22 +96,13 @@ class _SubscriptionBody extends StatelessWidget {
     SubscriptionPlan plan,
     BillingPeriod period,
   ) {
-    final change = getIt<SubscriptionRepository>().changeFor(plan.id);
-    if (change == null) {
-      context
-          .read<SubscriptionCubit>()
-          .doIntent(intent: BuyPlanIntent(plan: plan.id));
+    if (getIt<SubscriptionRepository>().alreadyHas(plan.id, period)) {
+      Navigator.of(context).pushNamed(RouteNames.subscribed);
       return;
     }
-    Navigator.of(context).pushNamed(
-      RouteNames.checkout,
-      arguments: CheckoutArgs(
-        plan: plan.id,
-        period: period,
-        priceEgp: plan.priceFor(period)!,
-        change: change,
-      ),
-    );
+    context
+        .read<SubscriptionCubit>()
+        .doIntent(intent: BuyPlanIntent(plan: plan.id));
   }
 
   /// The purchase message, if there is one.
@@ -251,8 +240,6 @@ class _SubscriptionBody extends StatelessWidget {
                                   : () => _choose(context, plan, period),
                             ),
                           ],
-                          SizedBox(height: TcSpacing.s24 * scale),
-                          TopUpSection(packs: catalogue.topUps),
                           SizedBox(height: TcSpacing.s24 * scale),
                           Text(
                             LocaleKeys.subscriptionFooter.tr(),

@@ -26,14 +26,23 @@ abstract interface class BillingService {
   /// Opens the store's own purchase sheet for [productId]. The outcome comes
   /// on [events]. Throws a [BillingUnavailable] when the sheet can't open.
   ///
-  /// With [change], the purchase replaces the user's current subscription:
-  /// an upgrade starts now (the store charges the difference), a downgrade
-  /// starts when the current period ends.
+  /// With [change], the purchase replaces the user's current subscription (see
+  /// [SubscriptionChange]). The store never ends up with two subscriptions.
   Future<void> buySubscription(String productId, {SubscriptionChange? change});
 
   /// Opens the store's sheet for a top-up pack (a consumable). The outcome
   /// comes on [events], like [buySubscription].
   Future<void> buyConsumable(String productId);
+
+  /// Opens the store's own page for the user's subscription to [productId],
+  /// where they cancel it. The app can't cancel it itself. Throws a
+  /// [BillingUnavailable] when the page can't open.
+  Future<void> openSubscriptionPage(String productId);
+
+  /// Whether the user's subscription to [productId] renews: false once it is
+  /// cancelled, though it stays active until its end date. Null when the store
+  /// can't say.
+  Future<bool?> willRenew(String productId);
 
   /// Asks the store for purchases the user already owns. They come on
   /// [events] with `restored: true`.
@@ -60,7 +69,17 @@ class BillingUnavailable implements Exception {
 }
 
 /// How a new subscription replaces the current one.
-enum SubscriptionChange { upgrade, downgrade }
+enum SubscriptionChange {
+  /// A higher plan: starts now, the store charges the difference.
+  upgrade,
+
+  /// A lower plan, or a shorter period: starts when the current period ends.
+  downgrade,
+
+  /// The same plan for a longer period: starts now, at the full price; the
+  /// store adds the time that was left.
+  longerPeriod,
+}
 
 /// What the store hands over for a purchase; the backend verifies it.
 class PurchaseReceipt {

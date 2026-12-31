@@ -224,13 +224,13 @@ class _ProfileViewState extends State<ProfileView> {
                               subtitle: LocaleKeys.profileSubscriptionSubtitle
                                   .tr(args: [_currentPlanName()]),
                               leadingIcon: AppIcons.star,
-                              // Subscribers see their plan and what is left;
-                              // Free users go straight to the plans.
+                              // Subscribers see their subscription; Free users
+                              // go straight to the plans.
                               onTap: () => Navigator.of(context).pushNamed(
                                 getIt<SubscriptionRepository>().currentPlan ==
                                         PlanId.free
                                     ? RouteNames.subscription
-                                    : RouteNames.mySubscription,
+                                    : RouteNames.subscribed,
                               ),
                             ),
                             TcListRow(

@@ -7,6 +7,7 @@ import '../../core/billing/billing_service.dart';
 import '../../core/billing/store_products.dart';
 import 'local_subscription_backend.dart';
 import 'subscription_backend.dart';
+import 'subscription_change.dart';
 import 'subscription_plan.dart';
 import 'usage.dart';
 
@@ -184,18 +185,48 @@ class SubscriptionRepository {
 
   ExtraBalance? _extra;
 
-  /// Whether buying [target] replaces the current subscription with a higher
-  /// plan (upgrade) or a lower one (downgrade). Null for a first subscription
-  /// and for the same plan.
-  SubscriptionChange? changeFor(PlanId target) {
-    final current = _active?.plan;
-    if (current == null || current == PlanId.free || current == target) {
-      return null;
-    }
-    return target.index > current.index
-        ? SubscriptionChange.upgrade
-        : SubscriptionChange.downgrade;
+  /// How buying [plan] for [period] replaces the current subscription. Null
+  /// for a first subscription, and for the one the user already has.
+  SubscriptionChange? changeFor(PlanId plan, BillingPeriod period) {
+    final current = _active;
+    return current == null
+        ? null
+        : changeBetween((current.plan, current.period), (plan, period));
   }
+
+  /// Whether the user already has [plan] for [period], or it takes over at the
+  /// renewal: there is nothing to buy. A cancelled one can be bought again.
+  bool alreadyHas(PlanId plan, BillingPeriod period) {
+    final current = _active;
+    if (current == null || !current.willRenew) return false;
+    return (current.next ?? (current.plan, current.period)) == (plan, period);
+  }
+
+  /// Opens the store's page for the current subscription, where the user
+  /// cancels it. Call [refresh] when they come back.
+  Future<void> openSubscriptionPage() async {
+    final productId = _activeProduct;
+    if (productId != null) await _billing.openSubscriptionPage(productId);
+  }
+
+  /// Asks the store whether the subscription still renews, and returns it. If
+  /// the store can't say, nothing changes. This never makes a plan active:
+  /// only a verified purchase does.
+  Future<ActiveSubscription?> refresh() async {
+    final current = _active;
+    final productId = _activeProduct;
+    if (current == null || productId == null) return current;
+    final willRenew = await _billing.willRenew(productId);
+    if (willRenew != null && identical(_active, current)) {
+      _active = current.withRenewal(willRenew: willRenew);
+    }
+    return _active;
+  }
+
+  String? get _activeProduct => switch (_active) {
+        final current? => productFor(current.plan, current.period),
+        null => null,
+      };
 
   /// The store product to buy for [plan] and [period]. Debug builds fall back
   /// to local ids; a release build with no product defined returns null.
@@ -204,15 +235,12 @@ class SubscriptionRepository {
       (_useLocal ? LocalSubscriptionBackend.productId(plan, period) : null);
 
   /// Buys [plan] for [period]: opens the store's sheet and follows the
-  /// purchase to the end. The plan is only active once the backend verified
-  /// it; the store is told the purchase is delivered after that, never
-  /// before.
-  Stream<PurchaseProgress> subscribe(
-    PlanId plan,
-    BillingPeriod period, {
-    SubscriptionChange? change,
-  }) {
+  /// purchase to the end. It replaces the current subscription, if there is
+  /// one. The plan is only active once the backend verified it; the store is
+  /// told the purchase is delivered after that, never before.
+  Stream<PurchaseProgress> subscribe(PlanId plan, BillingPeriod period) {
     final productId = productFor(plan, period);
+    final change = changeFor(plan, period);
     return _purchase(
       productId,
       open: (id) => _billing.buySubscription(id, change: change),

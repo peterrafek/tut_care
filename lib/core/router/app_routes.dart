@@ -45,19 +45,14 @@ import 'package:tut_care/core/di/di.dart';
 import 'package:tut_care/presention/auth/account_unavailable/views/account_unavailable_view.dart';
 import 'package:tut_care/core/app_info/app_info.dart';
 import 'package:tut_care/core/config/store_links.dart';
+import 'package:tut_care/api/subscription/subscription_repository.dart';
 import 'package:tut_care/core/router/launch_destination.dart';
 import 'package:tut_care/presention/auth/terms/views/terms_view.dart';
 import 'package:tut_care/presention/auth/verification_code/views_model/verification_cubit.dart';
 import 'package:tut_care/presention/update_required/views/update_required_view.dart';
 import 'package:tut_care/presention/splash/views/splash_view.dart';
-import 'package:tut_care/presention/checkout/views/checkout_view.dart';
 import 'package:tut_care/presention/checkout/views/subscribed_view.dart';
-import 'package:tut_care/presention/my_subscription/views/my_subscription_view.dart';
-import 'package:tut_care/presention/limit_reached/views/limit_reached_view.dart';
-import 'package:tut_care/presention/limit_reached/views_model/limit_reached_args.dart';
-import 'package:tut_care/presention/top_up/views/top_up_view.dart';
 import 'package:tut_care/presention/checkout/views_model/subscribed_args.dart';
-import 'package:tut_care/presention/checkout/views_model/checkout_args.dart';
 import 'package:tut_care/presention/subscription/views/subscription_view.dart';
 import 'package:tut_care/presention/in_trip/views/in_trip_view.dart';
 import 'package:tut_care/presention/to_pickup/views/to_pickup_view.dart';
@@ -198,42 +193,20 @@ abstract class AppRoutes {
           settings: settings,
           builder: (_) => const SubscriptionView(),
         );
-      case RouteNames.checkout:
-        // Upgrade / downgrade. It needs the plan; without it, the plans.
-        final checkoutArgs = settings.arguments;
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => checkoutArgs is CheckoutArgs
-              ? CheckoutView(args: checkoutArgs)
-              : const SubscriptionView(),
-        );
       case RouteNames.subscribed:
-        // Only reachable after a verified purchase; without it, the plans.
-        final subscribedArgs = settings.arguments;
+        // After a verified purchase, with its arguments; or from the app, for
+        // a subscriber. Anyone else gets the plans.
+        final active = getIt<SubscriptionRepository>().activeSubscription;
+        final subscribedArgs = switch (settings.arguments) {
+          final SubscribedArgs args => args,
+          _ when active != null => SubscribedArgs(active, manage: true),
+          _ => null,
+        };
         return MaterialPageRoute(
           settings: settings,
-          builder: (_) => subscribedArgs is SubscribedArgs
-              ? SubscribedView(args: subscribedArgs)
-              : const SubscriptionView(),
-        );
-      case RouteNames.mySubscription:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => const MySubscriptionView(),
-        );
-      case RouteNames.topUp:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => const TopUpView(),
-        );
-      case RouteNames.limitReached:
-        // Opened with the limit the backend reported; without it, the plans.
-        final limitArgs = settings.arguments;
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => limitArgs is LimitReachedArgs
-              ? LimitReachedView(args: limitArgs)
-              : const SubscriptionView(),
+          builder: (_) => subscribedArgs == null
+              ? const SubscriptionView()
+              : SubscribedView(args: subscribedArgs),
         );
       case RouteNames.toPickup:
         return MaterialPageRoute(

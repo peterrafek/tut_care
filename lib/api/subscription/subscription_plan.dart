@@ -175,7 +175,6 @@ class SubscriptionPlan {
           numbers: [voiceCommandsPerDay],
         ),
         const PlanFeature(LocaleKeys.subscriptionReadInFull),
-        if (canTopUp) const PlanFeature(LocaleKeys.subscriptionTopUpFeature),
         if (includesTrialInfo)
           const PlanFeature(
             LocaleKeys.subscriptionTrial,

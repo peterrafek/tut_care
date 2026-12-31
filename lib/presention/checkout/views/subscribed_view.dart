@@ -2,8 +2,12 @@ import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../api/subscription/subscription_backend.dart';
+import '../../../api/subscription/subscription_repository.dart';
 import '../../../core/constans/app_icons.dart';
+import '../../../core/di/di.dart';
 import '../../../core/l10n/locale_keys.dart';
 import '../../../core/l10n/tc_digits.dart';
 import '../../../core/router/route_names.dart';
@@ -11,17 +15,76 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../subscription/views_model/subscription_plan.dart';
 import '../views_model/subscribed_args.dart';
+import '../views_model/subscribed_cubit.dart';
+import '../views_model/subscribed_intent.dart';
+import 'cancel_subscription_sheet.dart';
 
-/// "You're subscribed to {plan}": the full screen after the backend verified
-/// the purchase. A check in a ring, the title and a line under it, the plan,
-/// the amount and the next renewal (all from the backend's answer), how to
-/// manage it, then "Start using the app".
+/// "You're subscribed to {plan}": a check in a ring, the title and a line under
+/// it, the plan, the amount and the next renewal (all from the backend's
+/// answer), and how to manage it.
 ///
-/// The sizes below are the design's own where no token has that value.
+/// After a purchase it ends with "Start using the app" and there is no way
+/// back. A subscriber who opens it from the app gets a back arrow, "See plans"
+/// and "Cancel subscription"; once cancelled, the date is when the plan ends
+/// and there is nothing left to cancel.
 class SubscribedView extends StatelessWidget {
   const SubscribedView({super.key, required this.args});
 
   final SubscribedArgs args;
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+        create: (_) => SubscribedCubit(
+          getIt<SubscriptionRepository>(),
+          args.subscription,
+        ),
+        child: args.manage
+            ? const _RefreshOnReturn(child: _SubscribedBody(manage: true))
+            : _SubscribedBody(restored: args.restored),
+      );
+}
+
+/// Asks for the subscription's status when the screen opens and whenever the
+/// user comes back to the app, which is how they return from Google Play.
+class _RefreshOnReturn extends StatefulWidget {
+  const _RefreshOnReturn({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_RefreshOnReturn> createState() => _RefreshOnReturnState();
+}
+
+class _RefreshOnReturnState extends State<_RefreshOnReturn> {
+  late final AppLifecycleListener _lifecycle;
+
+  void _refresh() => context
+      .read<SubscribedCubit>()
+      .doIntent(intent: const RefreshSubscriptionIntent());
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// The sizes below are the design's own where no token has that value.
+class _SubscribedBody extends StatelessWidget {
+  const _SubscribedBody({this.manage = false, this.restored = false});
+
+  final bool manage;
+  final bool restored;
 
   static const double _barHeight = 64;
   static const double _margin = 22;
@@ -44,26 +107,61 @@ class SubscribedView extends StatelessWidget {
       }
           .tr();
 
+  static String _date(BuildContext context, DateTime date) =>
+      context.localDigits(
+        DateFormat.yMMMMd(context.locale.toString()).format(date),
+      );
+
+  /// "Pro, monthly".
+  static String _planAndPeriod(PlanId id, BillingPeriod period) =>
+      LocaleKeys.subscribedPlanValue.tr(
+        args: [_plan(id).nameKey.tr(), _periodName(period)],
+      );
+
+  static SubscriptionPlan _plan(PlanId id) =>
+      SubscriptionCatalogue.plans.firstWhere((p) => p.id == id);
+
+  String _subtitle(BuildContext context, ActiveSubscription sub) {
+    if (sub.next case (final plan, final period) when sub.willRenew) {
+      return LocaleKeys.subscribedChangesLater.tr(
+        args: [_date(context, sub.renewsOn), _planAndPeriod(plan, period)],
+      );
+    }
+    return restored
+        ? LocaleKeys.checkoutRestored.tr()
+        : LocaleKeys.subscribedActive.tr();
+  }
+
+  static Future<void> _cancel(
+    BuildContext context,
+    ActiveSubscription sub,
+  ) async {
+    final cubit = context.read<SubscribedCubit>();
+    final confirmed = await showCancelSubscriptionSheet(
+      context,
+      planName: _plan(sub.plan).nameKey.tr(),
+      endDate: _date(context, sub.renewsOn),
+    );
+    if (confirmed) {
+      await cubit.doIntent(intent: const CancelSubscriptionIntent());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
     final text = context.tcText;
     final scale = context.tcScale;
-    final sub = args.subscription;
-    final plan =
-        SubscriptionCatalogue.plans.firstWhere((p) => p.id == sub.plan);
-    final planName = plan.nameKey.tr();
+    final sub = context.watch<SubscribedCubit>().state;
+    final planName = _plan(sub.plan).nameKey.tr();
     final price = _priceLine(sub.period).tr(
       args: [context.localDigits('${sub.priceEgp}')],
-    );
-    final date = context.localDigits(
-      DateFormat.yMMMMd(context.locale.toString()).format(sub.renewsOn),
     );
 
     return TcSystemUiRegion(
       child: PopScope(
         // The purchase is done: back doesn't return to the plans.
-        canPop: false,
+        canPop: manage,
         child: Scaffold(
           backgroundColor: colors.bgCanvas,
           body: Column(
@@ -73,26 +171,31 @@ class SubscribedView extends StatelessWidget {
                   bottom: false,
                   child: Column(
                     children: [
-                      // An app bar without a back button: there is nothing to
-                      // go back to.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: _barHeight * scale,
-                        ),
-                        child: Center(
-                          heightFactor: 1,
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              LocaleKeys.subscriptionAppBarTitle.tr(),
-                              textAlign: TextAlign.center,
-                              style: text.titleMedium.copyWith(
-                                color: colors.textPrimary,
+                      if (manage)
+                        TcAppBar(
+                          title: LocaleKeys.subscriptionAppBarTitle.tr(),
+                        )
+                      else
+                        // An app bar without a back button: there is nothing
+                        // to go back to.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: _barHeight * scale,
+                          ),
+                          child: Center(
+                            heightFactor: 1,
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                LocaleKeys.subscriptionAppBarTitle.tr(),
+                                textAlign: TextAlign.center,
+                                style: text.titleMedium.copyWith(
+                                  color: colors.textPrimary,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
                       Expanded(
                         child: SingleChildScrollView(
                           padding: EdgeInsetsDirectional.fromSTEB(
@@ -145,9 +248,7 @@ class SubscribedView extends StatelessWidget {
                                 ),
                                 SizedBox(height: TcSpacing.s8 * scale),
                                 Text(
-                                  args.restored
-                                      ? LocaleKeys.checkoutRestored.tr()
-                                      : LocaleKeys.subscribedActive.tr(),
+                                  _subtitle(context, sub),
                                   textAlign: TextAlign.center,
                                   style: text.bodyMedium.copyWith(
                                     color: colors.textSecondary,
@@ -158,17 +259,15 @@ class SubscribedView extends StatelessWidget {
                                   rows: [
                                     (
                                       LocaleKeys.subscribedPlanLabel.tr(),
-                                      LocaleKeys.subscribedPlanValue.tr(
-                                        args: [
-                                          planName,
-                                          _periodName(sub.period),
-                                        ],
-                                      ),
+                                      _planAndPeriod(sub.plan, sub.period),
                                     ),
                                     (LocaleKeys.subscribedAmount.tr(), price),
                                     (
-                                      LocaleKeys.subscribedNextRenewal.tr(),
-                                      date,
+                                      sub.willRenew
+                                          ? LocaleKeys.subscribedNextRenewal
+                                              .tr()
+                                          : LocaleKeys.subscribedEndsOn.tr(),
+                                      _date(context, sub.renewsOn),
                                     ),
                                   ],
                                 ),
@@ -196,11 +295,36 @@ class SubscribedView extends StatelessWidget {
                   ),
                 ),
                 child: TcContentWidth(
-                  child: TcButton(
-                    label: LocaleKeys.subscribedStart.tr(),
-                    onPressed: () => Navigator.of(context)
-                        .pushNamedAndRemoveUntil(RouteNames.home, (_) => false),
-                  ),
+                  child: manage
+                      ? Column(
+                          spacing: TcSpacing.s12 * scale,
+                          children: [
+                            TcButton(
+                              label: LocaleKeys.subscribedSeePlans.tr(),
+                              variant: TcButtonVariant.tertiary,
+                              minHeight: TcSizes.touchMin,
+                              labelStyle: text.labelMedium,
+                              onPressed: () => Navigator.of(context)
+                                  .pushNamed(RouteNames.subscription),
+                            ),
+                            if (sub.willRenew)
+                              TcButton(
+                                label: LocaleKeys.subscribedCancel.tr(),
+                                variant: TcButtonVariant.secondary,
+                                labelStyle: text.labelMedium,
+                                onPressed: () => _cancel(context, sub),
+                              ),
+                          ],
+                        )
+                      : TcButton(
+                          label: LocaleKeys.subscribedStart.tr(),
+                          labelStyle: text.labelMedium,
+                          onPressed: () =>
+                              Navigator.of(context).pushNamedAndRemoveUntil(
+                            RouteNames.home,
+                            (_) => false,
+                          ),
+                        ),
                 ),
               ),
             ],

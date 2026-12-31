@@ -63,6 +63,9 @@ import '../../api/subscription/subscription_repository.dart' as _i9203;
 import '../billing/debug_billing_service.dart' as _i9204;
 import '../../api/subscription/subscription_backend.dart' as _i9205;
 import '../../api/subscription/local_subscription_backend.dart' as _i9206;
+import '../../presention/subscription/demo_store/demo_payment_sheet.dart'
+    as _i9207;
+import '../../tut_care_app.dart' as _i9208;
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import '../secure_storage/secure_storage.dart' as _i23;
 import '../speech/speech_service.dart' as _i926;
@@ -93,7 +96,14 @@ extension GetItInjectableX on _i174.GetIt {
     // Release: Google Play and the (not yet available) backend verification.
     // Debug: a pretend store and backend, unless REAL_BILLING is defined.
     gh.lazySingleton<_i9201.BillingService>(
-      () => _kUseRealBilling ? _i9202.PlayBillingService() : _i9204.DebugBillingService(),
+      () => _kUseRealBilling
+          ? _i9202.PlayBillingService()
+          : _i9204.DebugBillingService(
+              askToPay: (productId) => _i9207.showDemoPaymentSheet(
+                _i9208.TutCareApp.navigatorKey.currentContext!,
+                productId,
+              ),
+            ),
     );
     gh.lazySingleton<_i9205.SubscriptionBackend>(
       () => _kUseRealBilling

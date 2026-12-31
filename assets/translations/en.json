@@ -597,18 +597,10 @@
     "voiceCommands": "{} voice commands a day",
     "voiceCommandsMany": "{} voice commands a day",
     "readInFull": "Money, medicine and warnings are read in full",
-    "topUpFeature": "Top up when your plan runs out",
     "trial": "First {} days: free trial with Basic limits",
-    "topUpTitle": "Top up when your plan runs out",
-    "topUpImages": "{} images",
-    "topUpSpeech": "{} minutes of speech",
-    "topUpPrice": "{} EGP",
     "footer": "Yearly = 2 months free · Cancel anytime"
   },
   "checkout": {
-    "planLabel": "Plan",
-    "priceLabel": "Price",
-    "renewalLabel": "Renewal date",
     "subscribe": "Subscribe",
     "confirming": "Confirming your subscription, one moment",
     "pending": "Your payment is pending. We'll activate your plan once it's confirmed.",
@@ -626,7 +618,34 @@
     "amount": "Amount",
     "nextRenewal": "Next renewal",
     "manage": "You can manage or cancel anytime in Subscriptions on Google Play.",
-    "start": "Start using the app"
+    "start": "Start using the app",
+    "endsOn": "Ends on",
+    "changesLater": "You keep your current plan until {}, then {} starts. No refund.",
+    "cancel": "Cancel subscription",
+    "seePlans": "See plans"
+  },
+  "cancelSubscription": {
+    "title": "Cancel your {} subscription?",
+    "message": "Google Play will open so you can finish cancelling. {} stays on until {}, and you won't be charged again.",
+    "confirm": "Yes, cancel subscription",
+    "keep": "No, keep my plan"
+  },
+  "demoStore": {
+    "name": "Google Play",
+    "planTitle": "{} subscription",
+    "app": "Tut Care",
+    "starts": "Starting today",
+    "tax": "+ tax",
+    "cancelAnytime": "Cancel anytime in Subscriptions on Google Play",
+    "card": "Visa •••• {}",
+    "charge": "You'll be charged {} EGP + tax automatically every {} until you cancel.",
+    "everyWeek": "week",
+    "everyMonth": "month",
+    "everyYear": "year",
+    "learnToCancel": "Learn how to cancel",
+    "numberHint": "0000 0000 0000 0000",
+    "nameHint": "As written on the card",
+    "cvvHint": "123"
   },
   "toPickup": {
     "eta": "6 min",
@@ -720,25 +739,9 @@
       "many": "{} days"
     }
   },
-  "mySubscription": {
-    "title": "My subscription",
-    "renewsOn": "Renews on {}",
-    "leftToday": "{} left today",
-    "leftMonth": "{} left this month",
-    "extraBalance": "Extra balance: {}, valid until {}",
-    "addBalance": "Add balance",
-    "seePlans": "See plans"
-  },
-  "topUp": {
-    "title": "Add extra balance",
-    "freePrompt": "Top-ups are for subscribers. Choose a plan first.",
-    "seePlans": "See plans"
-  },
   "limit": {
     "title": "You've used all your {}",
     "renews": "Renews {}",
-    "addBalance": "Add balance",
-    "seePlans": "See plans",
     "imagesToday": "image descriptions today",
     "imagesMonth": "image descriptions this month",
     "speechMonth": "speech minutes this month",
@@ -748,13 +751,5 @@
   },
   "trial": {
     "left": "{} left in your free trial"
-  },
-  "upgrade": {
-    "title": "Upgrade to {}",
-    "note": "Your new plan starts right away. Google Play shows the amount before you confirm."
-  },
-  "downgrade": {
-    "title": "Change to {}",
-    "note": "You keep your current plan until {}, then {} starts. No refund."
   }
 }

@@ -13,7 +13,6 @@ import 'package:tut_care/presention/profile/views/profile_view.dart';
 import 'package:tut_care/presention/subscription/views/billing_toggle.dart';
 import 'package:tut_care/presention/subscription/views/plan_card.dart';
 import 'package:tut_care/presention/subscription/views/subscription_view.dart';
-import 'package:tut_care/presention/subscription/views/top_up_section.dart';
 import 'package:tut_care/core/constans/app_icons.dart';
 
 import '../../helpers/pump_app.dart';
@@ -30,8 +29,6 @@ class _Copy {
     required this.prices,
     required this.buttons,
     required this.features,
-    required this.topUpTitle,
-    required this.topUps,
     required this.footer,
   });
 
@@ -52,10 +49,6 @@ class _Copy {
   /// Button label per plan, per period.
   final List<List<String>> buttons;
   final List<List<String>> features;
-  final String topUpTitle;
-
-  /// Pack and price of each top-up.
-  final List<List<String>> topUps;
   final String footer;
 }
 
@@ -106,7 +99,6 @@ const _en = _Copy(
       '15 minutes of speech a month in Live Camera & Screen Share (about 4 hours of walking)',
       '20 voice commands a day',
       'Money, medicine and warnings are read in full',
-      'Top up when your plan runs out',
     ],
     [
       '8 image descriptions a day (up to 240/month)',
@@ -114,7 +106,6 @@ const _en = _Copy(
       '40 minutes of speech a month in Live Camera & Screen Share (about 10 hours of walking)',
       '30 voice commands a day',
       'Money, medicine and warnings are read in full',
-      'Top up when your plan runs out',
     ],
     [
       '12 image descriptions a day (up to 360/month)',
@@ -122,15 +113,7 @@ const _en = _Copy(
       '90 minutes of speech a month in Live Camera & Screen Share (about 22 hours of walking)',
       '50 voice commands a day',
       'Money, medicine and warnings are read in full',
-      'Top up when your plan runs out',
     ],
-  ],
-  topUpTitle: 'Top up when your plan runs out',
-  topUps: [
-    ['50 images', '35 EGP'],
-    ['100 images', '65 EGP'],
-    ['15 minutes of speech', '29 EGP'],
-    ['45 minutes of speech', '79 EGP'],
   ],
   footer: 'Yearly = 2 months free · Cancel anytime',
 );
@@ -186,7 +169,6 @@ const _ar = _Copy(
       '١٥ دقيقة كلام في الشهر في الكاميرا الحية ومشاركة الشاشة (حوالي ٤ ساعات مشي)',
       '٢٠ أمر صوتي في اليوم',
       'الفلوس والدوا والتحذيرات بتتقال كاملة',
-      'تقدر تشحن لما الباقة تخلص',
     ],
     [
       '٨ أوصاف صور في اليوم (لحد ٢٤٠ في الشهر)',
@@ -194,7 +176,6 @@ const _ar = _Copy(
       '٤٠ دقيقة كلام في الشهر في الكاميرا الحية ومشاركة الشاشة (حوالي ١٠ ساعات مشي)',
       '٣٠ أمر صوتي في اليوم',
       'الفلوس والدوا والتحذيرات بتتقال كاملة',
-      'تقدر تشحن لما الباقة تخلص',
     ],
     [
       '١٢ وصف صورة في اليوم (لحد ٣٦٠ في الشهر)',
@@ -202,15 +183,7 @@ const _ar = _Copy(
       '٩٠ دقيقة كلام في الشهر في الكاميرا الحية ومشاركة الشاشة (حوالي ٢٢ ساعة مشي)',
       '٥٠ أمر صوتي في اليوم',
       'الفلوس والدوا والتحذيرات بتتقال كاملة',
-      'تقدر تشحن لما الباقة تخلص',
     ],
-  ],
-  topUpTitle: 'الشحن لما الباقة تخلص',
-  topUps: [
-    ['٥٠ صورة', '٣٥ ج'],
-    ['١٠٠ صورة', '٦٥ ج'],
-    ['١٥ دقيقة كلام', '٢٩ ج'],
-    ['٤٥ دقيقة كلام', '٧٩ ج'],
   ],
   footer: 'السنوي = شهرين ببلاش · إلغاء في أي وقت',
 );
@@ -617,77 +590,13 @@ void main() {
         }
       });
 
-      testWidgets('shows the top-up section below the plans', (tester) async {
-        await _open(tester, locale: locale);
-        await _scrollTo(tester, find.text(copy.topUpTitle).last);
-        final section = find.byType(TopUpSection);
-        expect(section, findsOneWidget);
-        expect(
-          find.descendant(of: section, matching: find.text(copy.topUpTitle)),
-          findsOneWidget,
-        );
-        for (final pack in copy.topUps) {
-          for (final text in pack) {
-            expect(
-              find.descendant(of: section, matching: find.text(text)),
-              findsOneWidget,
-              reason: text,
-            );
-          }
-        }
-        // Below the last plan.
-        expect(
-          tester.getRect(section).top,
-          greaterThan(tester.getRect(_card(copy.names[_pro])).bottom),
-        );
-      });
-
-      testWidgets('each pack has its price on the end side, same row', (
-        tester,
-      ) async {
-        await _open(tester, locale: locale);
-        await _scrollTo(tester, find.byType(TopUpSection));
-        for (final pack in copy.topUps) {
-          final label = tester.getRect(find.text(pack[0]));
-          final price = tester.getRect(find.text(pack[1]));
-          expect(label.center.dy, closeTo(price.center.dy, 4));
-          if (arabic) {
-            expect(price.right, lessThan(label.left + label.width));
-            expect(price.center.dx, lessThan(label.center.dx));
-          } else {
-            expect(price.center.dx, greaterThan(label.center.dx));
-          }
-        }
-      });
-
-      testWidgets('a pack is read as one thing: pack, price', (tester) async {
-        final handle = tester.ensureSemantics();
-        await _open(tester, locale: locale);
-        await _scrollTo(tester, find.byType(TopUpSection));
-        for (final pack in copy.topUps) {
-          expect(
-            find.bySemanticsLabel('${pack[0]}, ${pack[1]}'),
-            findsOneWidget,
-          );
-        }
-        expect(
-          tester.getSemantics(find.text(copy.topUpTitle).last),
-          matchesSemantics(
-            label: copy.topUpTitle,
-            isHeader: true,
-            textDirection: arabic ? ui.TextDirection.rtl : ui.TextDirection.ltr,
-          ),
-        );
-        handle.dispose();
-      });
-
       testWidgets('the footer is at the very end', (tester) async {
         await _open(tester, locale: locale);
         await _scrollTo(tester, find.text(copy.footer));
         expect(find.text(copy.footer), findsOneWidget);
         expect(
           tester.getRect(find.text(copy.footer)).top,
-          greaterThan(tester.getRect(find.byType(TopUpSection)).bottom),
+          greaterThan(tester.getRect(_card(copy.names[_pro])).bottom),
         );
       });
 
@@ -697,7 +606,9 @@ void main() {
           'Try Plus free for 7 days',
           'Recommended',
           '100 voice commands',
-          'Top up anytime',
+          'Top up',
+          'تشحن',
+          'الشحن',
           'Live Camera & Screen Share a month',
           '٧ أيام',
           'موصى بها',

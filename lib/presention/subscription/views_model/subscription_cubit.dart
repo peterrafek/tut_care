@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../api/subscription/subscription_repository.dart';
-import '../../checkout/views_model/checkout_state.dart' show PurchaseStatus;
+import 'purchase_status.dart';
 import 'subscription_intent.dart';
 import 'subscription_plan.dart';
 import 'subscription_state.dart';
@@ -51,9 +51,11 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
             break; // A top-up never comes from this screen.
           case PurchasePending():
             emit(state.copyWith(purchase: PurchaseStatus.pending));
-          case PurchaseFailed() || PurchaseClosed():
-            // Cancelled or failed: the same message, on the plans.
+          case PurchaseFailed():
             emit(state.copyWith(purchase: PurchaseStatus.failed));
+          case PurchaseClosed():
+            // The user closed the store's sheet: back to the plans, quietly.
+            emit(state.copyWith(purchase: PurchaseStatus.idle));
         }
       },
       onDone: () => _purchase = null,

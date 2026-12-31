@@ -64,6 +64,9 @@ abstract final class AppIcons {
   static const String pause = "assets/icons/pause.svg";
   static const String volume = "assets/icons/volume.svg";
   static const String star = "assets/icons/star.svg";
+
+  /// Four-point sparkle: a subscription (demo payment sheet).
+  static const String sparkle = "assets/icons/sparkle.svg";
   static const String starFilled = "assets/icons/star_filled.svg";
   static const String check = "assets/icons/check.svg";
   static const String wrongCheck = "assets/icons/wrong_check.svg";

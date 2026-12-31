@@ -1,10 +1,15 @@
 import 'dart:async';
 
 import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:in_app_purchase_android/billing_client_wrappers.dart' show ReplacementMode;
+import 'package:in_app_purchase_android/billing_client_wrappers.dart'
+    show ReplacementMode;
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../api/subscription/subscription_change.dart';
 import 'billing_service.dart';
+import 'store_products.dart';
 
 /// Google Play Billing through `in_app_purchase`.
 ///
@@ -62,34 +67,84 @@ class PlayBillingService implements BillingService {
       throw BillingUnavailable('unknown product $productId');
     }
     final product = response.productDetails.first;
+    // Google Play is asked even when the app knows of no subscription (it was
+    // just installed, for example): a second one is never bought beside it.
+    final current = await _currentSubscription();
+    if (current == null && change != null) {
+      throw const BillingUnavailable('no subscription to change');
+    }
     final started = await _store.buyNonConsumable(
-      purchaseParam: change == null
+      // Buying the same product again brings a cancelled subscription back.
+      purchaseParam: current == null || current.productID == productId
           ? PurchaseParam(productDetails: product)
           : GooglePlayPurchaseParam(
               productDetails: product,
-              changeSubscriptionParam: await _replacing(change),
+              changeSubscriptionParam: ChangeSubscriptionParam(
+                oldPurchaseDetails: current,
+                replacementMode: replacementModeFor(
+                  change ?? _changeFrom(current.productID, productId),
+                ),
+              ),
             ),
     );
     if (!started) throw const BillingUnavailable('purchase did not start');
   }
 
-  /// The user's current Play subscription and how it is replaced: an upgrade
-  /// charges the difference now, a downgrade waits for the period's end.
+  /// The subscription this Google account has for the app, if any.
   /// Not exercised on a device yet (needs Play Console products).
-  Future<ChangeSubscriptionParam> _replacing(SubscriptionChange change) async {
+  Future<GooglePlayPurchaseDetails?> _currentSubscription() async {
     final addition =
         _store.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
     final past = await addition.queryPastPurchases();
-    final old = past.pastPurchases.whereType<GooglePlayPurchaseDetails>();
-    if (old.isEmpty) {
-      throw const BillingUnavailable('no subscription to change');
-    }
-    return ChangeSubscriptionParam(
-      oldPurchaseDetails: old.first,
-      replacementMode: change == SubscriptionChange.upgrade
-          ? ReplacementMode.chargeProratedPrice
-          : ReplacementMode.deferred,
+    if (past.error != null) throw BillingUnavailable(past.error!.message);
+    return past.pastPurchases
+        .where((p) => !StoreProducts.topUps.containsValue(p.productID))
+        .firstOrNull;
+  }
+
+  /// How the purchase replaces a subscription only Google Play knew about. A
+  /// product that isn't ours to compare waits for the renewal: nothing the
+  /// user paid for is lost.
+  static SubscriptionChange _changeFrom(String oldId, String newId) {
+    final from = StoreProducts.planOf(oldId);
+    final to = StoreProducts.planOf(newId);
+    return (from == null || to == null ? null : changeBetween(from, to)) ??
+        SubscriptionChange.downgrade;
+  }
+
+  /// Google's recommended mode for each change. The prorated price is only
+  /// allowed when the price per day goes up, which a longer period of the same
+  /// plan doesn't do.
+  static ReplacementMode replacementModeFor(SubscriptionChange change) =>
+      switch (change) {
+        SubscriptionChange.upgrade => ReplacementMode.chargeProratedPrice,
+        SubscriptionChange.downgrade => ReplacementMode.deferred,
+        SubscriptionChange.longerPeriod => ReplacementMode.chargeFullPrice,
+      };
+
+  @override
+  Future<void> openSubscriptionPage(String productId) async {
+    final app = await PackageInfo.fromPlatform();
+    final page = Uri.https(
+      'play.google.com',
+      '/store/account/subscriptions',
+      {'sku': productId, 'package': app.packageName},
     );
+    if (!await launchUrl(page, mode: LaunchMode.externalApplication)) {
+      throw const BillingUnavailable('subscription page did not open');
+    }
+  }
+
+  @override
+  Future<bool?> willRenew(String productId) async {
+    try {
+      final current = await _currentSubscription();
+      return current?.productID == productId
+          ? current!.billingClientPurchase.isAutoRenewing
+          : null;
+    } on Object {
+      return null;
+    }
   }
 
   @override

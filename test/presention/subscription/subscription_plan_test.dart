@@ -52,12 +52,12 @@ void main() {
       ]);
     });
 
-    test('has 6 lines on every card', () {
+    test('has 6 lines on Free and 5 on the paid cards', () {
       expect(SubscriptionCatalogue.plans.map((p) => p.features.length), [
         6,
-        6,
-        6,
-        6,
+        5,
+        5,
+        5,
       ]);
     });
   });
@@ -100,7 +100,7 @@ void main() {
     List<String> keys(PlanId id) =>
         _plan(id).features.map((f) => f.key).toList();
 
-    test('Free: speech is not included, no top-up, shows the trial', () {
+    test('Free: speech is not included, shows the trial', () {
       final lines = _plan(PlanId.free).features;
       expect(keys(PlanId.free), [
         'subscription.imagesPerDay',
@@ -116,11 +116,11 @@ void main() {
       expect(lines.last.numbers, [3]);
     });
 
-    test('paid plans: speech minutes, top-up, no trial', () {
+    test('paid plans: speech minutes, no top-up line, no trial', () {
       for (final id in [PlanId.basic, PlanId.plus, PlanId.pro]) {
         expect(
           keys(id),
-          contains('subscription.topUpFeature'),
+          isNot(contains('subscription.topUpFeature')),
           reason: id.name,
         );
         expect(keys(id), isNot(contains('subscription.trial')));

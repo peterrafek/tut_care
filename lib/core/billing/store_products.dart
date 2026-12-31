@@ -13,5 +13,12 @@ abstract final class StoreProducts {
   /// Top-up packs by `TopUpPack.id`.
   static const Map<String, String> topUps = {};
 
+  /// The plan and period [productId] sells, or null when it isn't one of ours.
+  static (PlanId, BillingPeriod)? planOf(String productId) =>
+      subscriptions.entries
+          .where((entry) => entry.value == productId)
+          .firstOrNull
+          ?.key;
+
   static Set<String> get allIds => {...subscriptions.values, ...topUps.values};
 }

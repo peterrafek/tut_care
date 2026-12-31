@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,28 +7,20 @@ import 'package:tut_care/api/subscription/subscription_plan.dart';
 import 'package:tut_care/api/subscription/subscription_repository.dart';
 import 'package:tut_care/core/billing/billing_service.dart';
 import 'package:tut_care/core/di/di.dart';
+import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
-import 'package:tut_care/presention/checkout/views/checkout_view.dart';
+import 'package:tut_care/presention/checkout/views/cancel_subscription_sheet.dart';
 import 'package:tut_care/presention/checkout/views/subscribed_view.dart';
-import 'package:tut_care/presention/checkout/views_model/checkout_args.dart';
 import 'package:tut_care/presention/checkout/views_model/subscribed_args.dart';
+import 'package:tut_care/presention/subscription/views/subscription_view.dart';
 
 import '../../helpers/fake_services.dart';
 import '../../helpers/pump_app.dart';
-
-const _args = CheckoutArgs(
-  plan: PlanId.pro,
-  period: BillingPeriod.monthly,
-  priceEgp: 399,
-  change: SubscriptionChange.upgrade,
-);
+import '../../helpers/subscription_setup.dart';
 
 class _Words {
   const _Words({
-    required this.confirming,
-    required this.pending,
-    required this.failed,
     required this.restored,
     required this.title,
     required this.plan,
@@ -43,9 +33,6 @@ class _Words {
     required this.date,
   });
 
-  final String confirming;
-  final String pending;
-  final String failed;
   final String restored;
   final String title;
   final String plan;
@@ -59,10 +46,6 @@ class _Words {
 }
 
 const _en = _Words(
-  confirming: 'Confirming your subscription, one moment',
-  pending:
-      "Your payment is pending. We'll activate your plan once it's confirmed.",
-  failed: "Payment didn't go through. Try again.",
   restored: 'Your subscription is restored',
   title: "You're subscribed to Pro",
   plan: 'Pro, monthly',
@@ -76,9 +59,6 @@ const _en = _Words(
 );
 
 const _ar = _Words(
-  confirming: 'بنأكد اشتراكك، استنى لحظة',
-  pending: 'الدفع لسه معلق. هنفعّل باقتك أول ما يتأكد.',
-  failed: 'الدفع ماتمش. جرب تاني.',
   restored: 'رجعنا اشتراكك',
   title: 'اشتركت في برو',
   plan: 'برو، شهري',
@@ -91,51 +71,6 @@ const _ar = _Words(
   date: '١٤ مارس ٢٠٢٧',
 );
 
-List<BillingEvent> _bought(String id, {bool restored = false}) => [
-      BillingPurchased(
-        PurchaseReceipt(productId: id, token: 't', restored: restored),
-      ),
-    ];
-
-Future<void> _open(
-  WidgetTester tester, {
-  required FakeBillingService billing,
-  FakeSubscriptionBackend? backend,
-  Locale locale = const Locale('en'),
-  ThemeMode themeMode = ThemeMode.light,
-  Size size = const Size(390, 844),
-}) async {
-  if (getIt.isRegistered<SubscriptionRepository>()) {
-    getIt.unregister<SubscriptionRepository>();
-  }
-  getIt.registerSingleton<SubscriptionRepository>(
-    SubscriptionRepository(
-      billing,
-      backend ?? FakeSubscriptionBackend(),
-      useLocal: true,
-    ),
-  );
-  addTearDown(() {
-    if (getIt.isRegistered<SubscriptionRepository>()) {
-      getIt.unregister<SubscriptionRepository>();
-    }
-  });
-  setScreenSize(tester, size);
-  await pumpApp(
-    tester,
-    locale: locale,
-    themeMode: themeMode,
-    home: const CheckoutView(args: _args),
-  );
-  await settle(tester);
-}
-
-Future<void> _tapSubscribe(WidgetTester tester, String label) async {
-  await tester.tap(find.widgetWithText(TcButton, label));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 50));
-}
-
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
@@ -145,105 +80,6 @@ void main() {
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final w = locale.languageCode == 'ar' ? _ar : _en;
-    final subscribe = locale.languageCode == 'ar' ? 'اشترك' : 'Subscribe';
-
-    group('Purchase from the upgrade screen (${locale.languageCode})', () {
-      testWidgets('closing the Google Play sheet says nothing', (tester) async {
-        final billing = FakeBillingService(
-          onBuy: (_) => [const BillingCancelled()],
-        );
-        await _open(tester, billing: billing, locale: locale);
-        await _tapSubscribe(tester, subscribe);
-        await settle(tester);
-        for (final text in [w.confirming, w.pending, w.failed]) {
-          expect(find.text(text), findsNothing);
-        }
-        expect(find.byType(CheckoutView), findsOneWidget);
-        expect(billing.bought, hasLength(1));
-        // The button works again.
-        expect(
-          tester.widget<TcButton>(find.byType(TcButton)).loading,
-          isFalse,
-        );
-      });
-
-      testWidgets(
-          'shows "confirming" while the backend checks, then opens '
-          'the subscribed screen', (tester) async {
-        final gate = Completer<void>();
-        await _open(
-          tester,
-          billing: FakeBillingService(onBuy: _bought),
-          backend: FakeSubscriptionBackend(gate: gate),
-          locale: locale,
-        );
-        await _tapSubscribe(tester, subscribe);
-        expect(find.text(w.confirming), findsOneWidget);
-        expect(tester.widget<TcButton>(find.byType(TcButton)).loading, isTrue);
-
-        gate.complete();
-        await settle(tester);
-        expect(find.byType(SubscribedView), findsOneWidget);
-        expect(find.byType(CheckoutView), findsNothing);
-        expect(find.text(w.title), findsOneWidget);
-      });
-
-      testWidgets('a refused purchase shows the failure and stays here',
-          (tester) async {
-        await _open(
-          tester,
-          billing: FakeBillingService(onBuy: _bought),
-          backend: FakeSubscriptionBackend(fail: true),
-          locale: locale,
-        );
-        await _tapSubscribe(tester, subscribe);
-        await settle(tester);
-        expect(find.text(w.failed), findsOneWidget);
-        expect(find.byType(SubscribedView), findsNothing);
-      });
-
-      testWidgets('a pending payment shows the pending message',
-          (tester) async {
-        await _open(
-          tester,
-          billing: FakeBillingService(onBuy: (_) => [const BillingPending()]),
-          locale: locale,
-        );
-        await _tapSubscribe(tester, subscribe);
-        await settle(tester);
-        expect(find.text(w.pending), findsOneWidget);
-        expect(find.byType(SubscribedView), findsNothing);
-      });
-
-      testWidgets('a store error shows the failure', (tester) async {
-        await _open(
-          tester,
-          billing: FakeBillingService(onBuy: (_) => [const BillingError()]),
-          locale: locale,
-        );
-        await _tapSubscribe(tester, subscribe);
-        await settle(tester);
-        expect(find.text(w.failed), findsOneWidget);
-      });
-
-      testWidgets('messages are live regions a screen reader announces',
-          (tester) async {
-        await _open(
-          tester,
-          billing: FakeBillingService(onBuy: (_) => [const BillingError()]),
-          locale: locale,
-        );
-        await _tapSubscribe(tester, subscribe);
-        await settle(tester);
-        final handle = tester.ensureSemantics();
-        expect(
-          tester.getSemantics(find.text(w.failed)),
-          matchesSemantics(label: w.failed, isLiveRegion: true),
-        );
-        handle.dispose();
-      });
-    });
-
     group('Subscribed screen (${locale.languageCode})', () {
       Future<void> openSubscribed(
         WidgetTester tester, {
@@ -252,6 +88,7 @@ void main() {
         Size size = const Size(390, 844),
       }) async {
         setScreenSize(tester, size);
+        await registerRepository(tester);
         await pumpApp(
           tester,
           locale: locale,
@@ -388,4 +225,199 @@ void main() {
       });
     });
   }
+
+  group('A subscriber who opens it from the app', () {
+    late FakeBillingService billing;
+
+    Future<void> openManaged(
+      WidgetTester tester, {
+      Locale locale = const Locale('en'),
+      ThemeMode mode = ThemeMode.light,
+      Size size = const Size(390, 844),
+      bool? renews,
+    }) async {
+      billing = FakeBillingService(
+        onBuy: (id) => [
+          BillingPurchased(PurchaseReceipt(productId: id, token: 't')),
+        ],
+      )..renews = renews;
+      await registerRepository(tester, plan: PlanId.pro, billing: billing);
+      setScreenSize(tester, size);
+      await pumpApp(
+        tester,
+        locale: locale,
+        themeMode: mode,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(RouteNames.subscribed),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await settle(tester);
+    }
+
+    for (final (locale, cancel, plans, start) in const [
+      (
+        Locale('en'),
+        'Cancel subscription',
+        'See plans',
+        'Start using the app',
+      ),
+      (
+        Locale('ar'),
+        'إلغاء الاشتراك',
+        'شوف الباقات',
+        'ابدأ استخدام التطبيق',
+      ),
+    ]) {
+      for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+        testWidgets(
+            'gets a back arrow, Cancel and See plans, not Start '
+            '(${locale.languageCode}, ${mode.name})', (tester) async {
+          await openManaged(tester, locale: locale, mode: mode);
+          expect(find.byType(SubscribedView), findsOneWidget);
+          expect(find.text(plans), findsOneWidget);
+          expect(find.text(start), findsNothing);
+          expect(
+            tester.widget<TcButton>(find.widgetWithText(TcButton, cancel)),
+            isA<TcButton>().having(
+              (b) => b.variant,
+              'outlined',
+              TcButtonVariant.secondary,
+            ),
+          );
+          for (final button in find.byType(TcButton).evaluate()) {
+            expect(button.size!.height, greaterThanOrEqualTo(48));
+          }
+          await tester.tap(find.byType(IconButton));
+          await settle(tester);
+          expect(find.text('open'), findsOneWidget);
+          expect(find.byType(SubscribedView), findsNothing);
+        });
+      }
+    }
+
+    testWidgets('See plans opens the plans', (tester) async {
+      await openManaged(tester);
+      await tester.tap(find.text('See plans'));
+      await settle(tester);
+      expect(find.byType(SubscriptionView), findsOneWidget);
+    });
+
+    testWidgets('"No, keep my plan" closes the sheet and changes nothing',
+        (tester) async {
+      await openManaged(tester);
+      await tester.tap(find.text('Cancel subscription'));
+      await settle(tester);
+      expect(find.text('Cancel your Pro subscription?'), findsOneWidget);
+      expect(
+        find.text(
+          'Google Play will open so you can finish cancelling. Pro stays on '
+          "until March 14, 2027, and you won't be charged again.",
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('No, keep my plan'));
+      await settle(tester);
+      expect(find.byType(CancelSubscriptionSheet), findsNothing);
+      expect(billing.pagesOpened, isEmpty);
+      expect(find.text('Next renewal'), findsOneWidget);
+    });
+
+    testWidgets(
+        '"Yes" opens Google Play; back in the app the date becomes "Ends on" '
+        'and there is nothing left to cancel', (tester) async {
+      await openManaged(tester, renews: true);
+      await tester.tap(find.text('Cancel subscription'));
+      await settle(tester);
+      await tester.tap(find.text('Yes, cancel subscription'));
+      await settle(tester);
+      expect(billing.pagesOpened, ['local.pro.monthly']);
+      // Nothing changes until the store says it is cancelled.
+      expect(find.text('Next renewal'), findsOneWidget);
+
+      billing.renews = false;
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
+      expect(find.text('Ends on'), findsOneWidget);
+      expect(find.text('Next renewal'), findsNothing);
+      expect(find.text('March 14, 2027'), findsOneWidget);
+      expect(find.text('Cancel subscription'), findsNothing);
+      expect(find.text('See plans'), findsOneWidget);
+      // Still active.
+      expect(getIt<SubscriptionRepository>().currentPlan, PlanId.pro);
+    });
+
+    testWidgets('an already cancelled one opens as cancelled (Arabic)',
+        (tester) async {
+      await openManaged(tester, locale: const Locale('ar'), renews: false);
+      expect(find.text('ينتهي يوم'), findsOneWidget);
+      expect(find.text('إلغاء الاشتراك'), findsNothing);
+    });
+
+    testWidgets('fits at 200% text on a small screen, sheet included',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final locale in const [Locale('en'), Locale('ar')]) {
+        await openManaged(tester, locale: locale, size: const Size(320, 640));
+        expect(tester.takeException(), isNull);
+        await tester.tap(
+          find.text(
+            locale.languageCode == 'ar'
+                ? 'إلغاء الاشتراك'
+                : 'Cancel subscription',
+          ),
+        );
+        await settle(tester);
+        expect(find.byType(CancelSubscriptionSheet), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    });
+  });
+
+  testWidgets('a lower plan that starts later is said, not "all features on"',
+      (tester) async {
+    setScreenSize(tester, const Size(390, 844));
+    await registerRepository(tester);
+    await pumpApp(
+      tester,
+      home: SubscribedView(
+        args: SubscribedArgs(
+          ActiveSubscription(
+            plan: PlanId.pro,
+            period: BillingPeriod.monthly,
+            priceEgp: 399,
+            renewsOn: DateTime(2027, 3, 14),
+            next: (PlanId.basic, BillingPeriod.monthly),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    expect(find.text("You're subscribed to Pro"), findsOneWidget);
+    expect(
+      find.text(
+        'You keep your current plan until March 14, 2027, then Basic, monthly '
+        'starts. No refund.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(_en.active), findsNothing);
+  });
+
+  testWidgets('without a subscription the route shows the plans',
+      (tester) async {
+    await registerRepository(tester);
+    setScreenSize(tester, const Size(390, 844));
+    await pumpApp(tester, initialRoute: RouteNames.subscribed);
+    expect(find.byType(SubscriptionView), findsOneWidget);
+  });
 }

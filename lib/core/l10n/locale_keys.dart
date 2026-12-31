@@ -726,12 +726,7 @@ abstract final class LocaleKeys {
   static const String subscriptionVoiceCommandsMany =
       'subscription.voiceCommandsMany';
   static const String subscriptionReadInFull = 'subscription.readInFull';
-  static const String subscriptionTopUpFeature = 'subscription.topUpFeature';
   static const String subscriptionTrial = 'subscription.trial';
-  static const String subscriptionTopUpTitle = 'subscription.topUpTitle';
-  static const String subscriptionTopUpImages = 'subscription.topUpImages';
-  static const String subscriptionTopUpSpeech = 'subscription.topUpSpeech';
-  static const String subscriptionTopUpPrice = 'subscription.topUpPrice';
   static const String subscriptionFooter = 'subscription.footer';
   static const String toPickupEta = 'toPickup.eta';
   static const String toPickupDistance = 'toPickup.distance';
@@ -811,9 +806,6 @@ abstract final class LocaleKeys {
   static const String authErrorTitle = 'authError.title';
 
   // Upgrade / downgrade screen, and the purchase messages.
-  static const String checkoutPlanLabel = 'checkout.planLabel';
-  static const String checkoutPriceLabel = 'checkout.priceLabel';
-  static const String checkoutRenewalLabel = 'checkout.renewalLabel';
   static const String checkoutSubscribe = 'checkout.subscribe';
   static const String checkoutConfirming = 'checkout.confirming';
   static const String checkoutPending = 'checkout.pending';
@@ -830,6 +822,31 @@ abstract final class LocaleKeys {
   static const String subscribedManage = 'subscribed.manage';
   static const String subscribedNextRenewal = 'subscribed.nextRenewal';
   static const String subscribedStart = 'subscribed.start';
+  static const String subscribedEndsOn = 'subscribed.endsOn';
+  static const String subscribedChangesLater = 'subscribed.changesLater';
+  static const String subscribedCancel = 'subscribed.cancel';
+  static const String subscribedSeePlans = 'subscribed.seePlans';
+  static const String cancelSubscriptionTitle = 'cancelSubscription.title';
+  static const String cancelSubscriptionMessage = 'cancelSubscription.message';
+  static const String cancelSubscriptionConfirm = 'cancelSubscription.confirm';
+  static const String cancelSubscriptionKeep = 'cancelSubscription.keep';
+
+  // demoStore: the debug-only stand-in for Google Play's sheet
+  static const String demoStoreName = 'demoStore.name';
+  static const String demoStorePlanTitle = 'demoStore.planTitle';
+  static const String demoStoreApp = 'demoStore.app';
+  static const String demoStoreStarts = 'demoStore.starts';
+  static const String demoStoreTax = 'demoStore.tax';
+  static const String demoStoreCancelAnytime = 'demoStore.cancelAnytime';
+  static const String demoStoreCard = 'demoStore.card';
+  static const String demoStoreCharge = 'demoStore.charge';
+  static const String demoStoreEveryWeek = 'demoStore.everyWeek';
+  static const String demoStoreEveryMonth = 'demoStore.everyMonth';
+  static const String demoStoreEveryYear = 'demoStore.everyYear';
+  static const String demoStoreLearnToCancel = 'demoStore.learnToCancel';
+  static const String demoStoreNumberHint = 'demoStore.numberHint';
+  static const String demoStoreNameHint = 'demoStore.nameHint';
+  static const String demoStoreCvvHint = 'demoStore.cvvHint';
   static const String unitsImageOne = 'units.image.one';
   static const String unitsImageTwo = 'units.image.two';
   static const String unitsImageFew = 'units.image.few';
@@ -846,20 +863,8 @@ abstract final class LocaleKeys {
   static const String unitsDayTwo = 'units.day.two';
   static const String unitsDayFew = 'units.day.few';
   static const String unitsDayMany = 'units.day.many';
-  static const String mySubscriptionTitle = 'mySubscription.title';
-  static const String mySubscriptionRenewsOn = 'mySubscription.renewsOn';
-  static const String mySubscriptionLeftToday = 'mySubscription.leftToday';
-  static const String mySubscriptionLeftMonth = 'mySubscription.leftMonth';
-  static const String mySubscriptionExtraBalance = 'mySubscription.extraBalance';
-  static const String mySubscriptionAddBalance = 'mySubscription.addBalance';
-  static const String mySubscriptionSeePlans = 'mySubscription.seePlans';
-  static const String topUpTitle = 'topUp.title';
-  static const String topUpFreePrompt = 'topUp.freePrompt';
-  static const String topUpSeePlans = 'topUp.seePlans';
   static const String limitTitle = 'limit.title';
   static const String limitRenews = 'limit.renews';
-  static const String limitAddBalance = 'limit.addBalance';
-  static const String limitSeePlans = 'limit.seePlans';
   static const String limitImagesToday = 'limit.imagesToday';
   static const String limitImagesMonth = 'limit.imagesMonth';
   static const String limitSpeechMonth = 'limit.speechMonth';
@@ -867,8 +872,4 @@ abstract final class LocaleKeys {
   static const String limitRenewsTomorrow = 'limit.renewsTomorrow';
   static const String limitRenewsOn = 'limit.renewsOn';
   static const String trialLeft = 'trial.left';
-  static const String upgradeTitle = 'upgrade.title';
-  static const String upgradeNote = 'upgrade.note';
-  static const String downgradeTitle = 'downgrade.title';
-  static const String downgradeNote = 'downgrade.note';
 }

@@ -11,13 +11,11 @@ import 'package:tut_care/presention/auth/account_unavailable/views/account_unava
 import 'package:tut_care/presention/auth/verification_code/views/verification_code_view.dart';
 import 'package:tut_care/presention/auth/verification_code/views_model/verification_cubit.dart';
 import 'package:tut_care/api/subscription/subscription_backend.dart';
-import 'package:tut_care/core/billing/billing_service.dart';
-import 'package:tut_care/presention/checkout/views/checkout_view.dart';
-import 'package:tut_care/presention/my_subscription/views/my_subscription_view.dart';
-import 'package:tut_care/presention/top_up/views/top_up_view.dart';
+import 'package:tut_care/presention/checkout/views/cancel_subscription_sheet.dart';
 import 'package:tut_care/presention/checkout/views/subscribed_view.dart';
+import 'package:tut_care/presention/subscription/demo_store/demo_card_form.dart';
+import 'package:tut_care/presention/subscription/demo_store/demo_payment_sheet.dart';
 import 'package:tut_care/presention/checkout/views_model/subscribed_args.dart';
-import 'package:tut_care/presention/checkout/views_model/checkout_args.dart';
 import 'package:tut_care/presention/subscription/views_model/subscription_plan.dart';
 import 'package:tut_care/presention/update_required/views/update_required_view.dart';
 import 'package:tut_care/core/router/route_names.dart';
@@ -132,16 +130,16 @@ void main() {
         ),
         const UpdateRequiredView(),
         for (final period in BillingPeriod.values)
-          CheckoutView(
-            args: CheckoutArgs(
-              plan: PlanId.basic,
-              period: period,
-              priceEgp: 109,
-              change: SubscriptionChange.downgrade,
-            ),
+          DemoPaymentSheet(
+            plan: SubscriptionCatalogue.plans[1],
+            period: period,
+            priceEgp: 109,
           ),
-        const MySubscriptionView(),
-        const TopUpView(),
+        DemoCardForm(onDone: () {}),
+        const CancelSubscriptionSheet(
+          planName: 'Basic',
+          endDate: 'December 30, 2027',
+        ),
         SubscribedView(
           args: SubscribedArgs(
             ActiveSubscription(

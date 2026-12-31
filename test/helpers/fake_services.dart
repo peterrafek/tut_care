@@ -269,6 +269,23 @@ class FakeBillingService implements BillingService {
     });
   }
 
+  /// What the store says when asked whether the subscription renews.
+  bool? renews;
+  final pagesOpened = <String>[];
+
+  /// Runs when the store's subscription page opens, e.g. to cancel there.
+  void Function()? onPage;
+
+  @override
+  Future<void> openSubscriptionPage(String productId) async {
+    if (cannotOpenSheet) throw const BillingUnavailable('no page');
+    pagesOpened.add(productId);
+    onPage?.call();
+  }
+
+  @override
+  Future<bool?> willRenew(String productId) async => renews;
+
   @override
   Future<void> buyConsumable(String productId) => buySubscription(productId);
 

@@ -10,7 +10,7 @@ import 'package:tut_care/api/subscription/subscription_repository.dart';
 import 'package:tut_care/core/billing/billing_service.dart';
 import 'package:tut_care/core/di/di.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
-import 'package:tut_care/presention/checkout/views/checkout_view.dart';
+import 'package:tut_care/presention/checkout/views/checkout_parts.dart';
 import 'package:tut_care/presention/checkout/views/subscribed_view.dart';
 import 'package:tut_care/presention/subscription/views/plan_card.dart';
 import 'package:tut_care/presention/subscription/views/subscription_view.dart';
@@ -79,7 +79,6 @@ void main() {
         billing.bought,
         [LocalSubscriptionBackend.productId(plan, BillingPeriod.yearly)],
       );
-      expect(find.byType(CheckoutView), findsNothing);
       expect(find.byType(PlanCard), findsNWidgets(4));
       // A second tap while the sheet is open doesn't buy twice.
       await _get(tester, plan);
@@ -112,37 +111,90 @@ void main() {
     (Locale('en'), "Payment didn't go through. Try again."),
     (Locale('ar'), 'الدفع ماتمش. جرب تاني.'),
   ]) {
-    for (final (name, events) in <(String, List<BillingEvent>)>[
-      ('cancelling', const [BillingCancelled()]),
-      ('a failed payment', const [BillingError()]),
+    Future<void> tryAgain(WidgetTester tester, FakeBillingService store) async {
+      // The billing stream's cancel completes outside the test's fake clock.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+      await _get(tester, PlanId.basic);
+      await settle(tester);
+      expect(store.bought, hasLength(2));
+    }
+
+    testWidgets(
+        'a failed payment stays on the plans with the notice in view, and can '
+        'be tried again (${locale.languageCode})', (tester) async {
+      final billing = FakeBillingService(onBuy: (_) => const [BillingError()]);
+      await _open(tester, billing: billing, locale: locale);
+      await _get(tester, PlanId.pro);
+      await settle(tester);
+      expect(find.byType(SubscriptionView), findsOneWidget);
+      expect(find.byType(SubscribedView), findsNothing);
+      expect(find.text(message).hitTestable(), findsOneWidget);
+      final handle = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.text(message)),
+        matchesSemantics(label: message, isLiveRegion: true),
+      );
+      handle.dispose();
+      await tryAgain(tester, billing);
+    });
+
+    testWidgets(
+        'closing the store says nothing, and can be tried again '
+        '(${locale.languageCode})', (tester) async {
+      final billing =
+          FakeBillingService(onBuy: (_) => const [BillingCancelled()]);
+      await _open(tester, billing: billing, locale: locale);
+      await _get(tester, PlanId.pro);
+      await settle(tester);
+      expect(find.byType(SubscriptionView), findsOneWidget);
+      expect(find.byType(CheckoutNotice), findsNothing);
+      await tryAgain(tester, billing);
+    });
+  }
+
+  group('a subscriber', () {
+    Future<FakeBillingService> openAsPlusMonthly(WidgetTester tester) async {
+      final billing = FakeBillingService(onBuy: _paid);
+      await _open(tester, billing: billing);
+      await tester.runAsync(
+        () => getIt<SubscriptionRepository>()
+            .subscribe(PlanId.plus, BillingPeriod.monthly)
+            .toList(),
+      );
+      return billing;
+    }
+
+    for (final (plan, period, change) in [
+      (PlanId.pro, 'Monthly', SubscriptionChange.upgrade),
+      (PlanId.basic, 'Monthly', SubscriptionChange.downgrade),
+      (PlanId.plus, 'Yearly', SubscriptionChange.longerPeriod),
+      (PlanId.plus, 'Weekly', SubscriptionChange.downgrade),
     ]) {
-      testWidgets(
-          '$name stays on the plans with the notice in view, and can '
-          'be tried again (${locale.languageCode})', (tester) async {
-        final billing = FakeBillingService(onBuy: (_) => events);
-        await _open(tester, billing: billing, locale: locale);
-        await _get(tester, PlanId.pro);
-        await settle(tester);
-        expect(find.byType(SubscriptionView), findsOneWidget);
-        expect(find.byType(SubscribedView), findsNothing);
-        expect(find.text(message).hitTestable(), findsOneWidget);
-        final handle = tester.ensureSemantics();
-        expect(
-          tester.getSemantics(find.text(message)),
-          matchesSemantics(label: message, isLiveRegion: true),
-        );
-        handle.dispose();
-        // The billing stream's cancel completes outside the test's fake clock.
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
+      testWidgets('choosing ${plan.name} $period replaces the subscription',
+          (tester) async {
+        final billing = await openAsPlusMonthly(tester);
+        await tester.tap(find.text(period));
         await tester.pump();
-        await _get(tester, PlanId.basic);
+        await _get(tester, plan);
         await settle(tester);
-        expect(billing.bought, hasLength(2));
+        expect(billing.changes, [null, change]);
+        expect(find.byType(SubscribedView), findsOneWidget);
       });
     }
-  }
+
+    testWidgets('choosing the plan they have buys nothing and shows it',
+        (tester) async {
+      final billing = await openAsPlusMonthly(tester);
+      await _get(tester, PlanId.plus);
+      await settle(tester);
+      expect(billing.bought, hasLength(1));
+      expect(find.byType(SubscribedView), findsOneWidget);
+      expect(find.text('Cancel subscription'), findsOneWidget);
+    });
+  });
 
   testWidgets('a purchase the backend refuses unlocks nothing', (tester) async {
     await _open(

@@ -1,6 +1,6 @@
 import '../../../api/subscription/subscription_repository.dart';
 import '../../../api/subscription/subscription_backend.dart';
-import '../../checkout/views_model/checkout_state.dart' show PurchaseStatus;
+import 'purchase_status.dart';
 import 'subscription_plan.dart';
 
 final class SubscriptionState {
