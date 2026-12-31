@@ -66,7 +66,7 @@ import '../../api/subscription/local_subscription_backend.dart' as _i9206;
 import '../../presention/subscription/demo_store/demo_payment_sheet.dart'
     as _i9207;
 import '../../tut_care_app.dart' as _i9208;
-import '../camera/device_live_camera.dart' as _i9301;
+import '../camera/camera_module.dart' as _i9301;
 import '../camera/live_camera.dart' as _i9302;
 import '../device/screen_awake.dart' as _i9305;
 import '../live_assist/live_assistant.dart' as _i9303;
@@ -87,6 +87,7 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final sharedPreferencesModule = _$SharedPreferencesModule();
     final apiModule = _$ApiModule();
+    final cameraModule = _$CameraModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => sharedPreferencesModule.prefs,
       preResolve: true,
@@ -148,7 +149,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i995.PermissionStatusService>(),
       ),
     );
-    gh.factory<_i9302.LiveCamera>(() => _i9301.DeviceLiveCamera());
+    gh.factory<_i9302.LiveCamera>(() => cameraModule.liveCamera());
     gh.factory<_i9305.ScreenAwake>(() => _i9305.DeviceScreenAwake());
     gh.lazySingleton<_i9303.LiveAssistant>(
       () => const _i9303.UnavailableLiveAssistant(),
@@ -265,6 +266,8 @@ extension GetItInjectableX on _i174.GetIt {
 class _$SharedPreferencesModule extends _i912.SharedPreferencesModule {}
 
 class _$ApiModule extends _i272.ApiModule {}
+
+class _$CameraModule extends _i9301.CameraModule {}
 
 /// Release builds always use Google Play; a debug build does only when run
 /// with `--dart-define=REAL_BILLING=true`.

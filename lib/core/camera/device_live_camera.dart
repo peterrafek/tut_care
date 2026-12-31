@@ -1,13 +1,11 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:injectable/injectable.dart';
 
 import 'live_camera.dart';
 
 /// The phone's back camera, through the `camera` plugin. Without sound: the
-/// microphone is never opened here.
-@Injectable(as: LiveCamera)
+/// microphone is never opened here. Provided by `CameraModule`.
 class DeviceLiveCamera implements LiveCamera {
   /// Answered by MainActivity / AppDelegate: the plugin can't tell.
   static const MethodChannel _torch = MethodChannel('tut_care/torch');
