@@ -26,6 +26,8 @@ class LocalUserData {
     ConstKeys.helpSuggestions,
     ConstKeys.completed,
     ConstKeys.canceled,
+    ConstKeys.termsAcceptedVersion,
+    ConstKeys.termsAcceptedAt,
   ];
 
   Future<void> clear() async {

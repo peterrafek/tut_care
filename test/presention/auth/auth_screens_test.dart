@@ -218,17 +218,9 @@ void main() {
       );
     });
 
-    testWidgets('the terms can be read before the code is sent',
+    testWidgets('the terms can be read and accepted before the code is sent',
         (tester) async {
-      final f = await _useServer(
-        tester,
-        (o) => o.path == '/config/terms'
-            ? FakeReply.json(
-                200,
-                ok({'termsVersion': '1.0.0', 'content': 'Our terms text.'}),
-              )
-            : _config('1.0.0'),
-      );
+      final f = await _useServer(tester, (_) => _config('1.0.0'));
       setScreenSize(tester, const Size(390, 844));
       await pumpApp(tester, initialRoute: RouteNames.phone);
       expect(
@@ -238,60 +230,18 @@ void main() {
       await tester.tap(find.text('Read the terms'));
       await _flush(tester);
       expect(find.byType(TermsView), findsOneWidget);
-      expect(find.text('Our terms text.'), findsOneWidget);
-      expect(
-          f.requests('/config/terms').single.queryParameters, {'lang': 'en'});
+      // The approved text is in the app: the server isn't asked for it.
+      expect(f.requests('/config/terms'), isEmpty);
+
+      final consent = find.textContaining('I have read and agree');
+      await tester.ensureVisible(consent);
+      await tester.tap(consent);
+      await _flush(tester);
+      await tester.tap(find.text('Agree & continue'));
+      await _flush(tester);
+      expect(find.byType(TermsView), findsNothing);
+      expect(find.byType(PhoneView), findsOneWidget);
       expect(f.requests('/auth/otp/request'), isEmpty);
-    });
-
-    testWidgets('the terms are asked for in Arabic when the app is Arabic', (
-      tester,
-    ) async {
-      final f = await _useServer(
-        tester,
-        (_) => FakeReply.json(200, ok({'content': 'الشروط'})),
-      );
-      setScreenSize(tester, const Size(390, 844));
-      await pumpApp(
-        tester,
-        locale: const Locale('ar'),
-        initialRoute: RouteNames.terms,
-      );
-      await _flush(tester);
-      expect(find.text('الشروط'), findsOneWidget);
-      expect(
-          f.requests('/config/terms').single.queryParameters, {'lang': 'ar'});
-    });
-
-    testWidgets('terms failing shows an error and Try again loads them', (
-      tester,
-    ) async {
-      var up = false;
-      await _useServer(
-        tester,
-        (_) => up
-            ? FakeReply.json(200, ok({'content': 'Loaded now.'}))
-            : FakeReply.fail(connectionError()),
-      );
-      setScreenSize(tester, const Size(390, 844));
-      await pumpApp(tester, initialRoute: RouteNames.terms);
-      await _flush(tester);
-      expect(find.textContaining('No internet connection'), findsOneWidget);
-      up = true;
-      await tester.tap(find.text('Try again'));
-      await _flush(tester);
-      expect(find.text('Loaded now.'), findsOneWidget);
-    });
-
-    testWidgets('empty terms say so', (tester) async {
-      await _useServer(
-        tester,
-        (_) => FakeReply.json(200, ok({'termsVersion': '1.0.0'})),
-      );
-      setScreenSize(tester, const Size(390, 844));
-      await pumpApp(tester, initialRoute: RouteNames.terms);
-      await _flush(tester);
-      expect(find.text('The terms aren’t available right now.'), findsWidgets);
     });
   });
 

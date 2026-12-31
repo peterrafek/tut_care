@@ -5,6 +5,7 @@ import 'package:tut_care/presention/payment/payment_method/views_model/payment_c
 import 'package:tut_care/presention/auth/services_card/views_model/services_card_cubit.dart';
 import 'package:tut_care/presention/auth/services_card/views_model/services_card_picker.dart';
 import 'package:tut_care/core/cache/suggestion_store.dart';
+import 'package:tut_care/core/cache/terms_consent_store.dart';
 import 'package:tut_care/presention/profile/help_support/views_model/help_support_cubit.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -23,6 +24,7 @@ import 'package:tut_care/api/client/api_module.dart';
 import 'package:tut_care/api/user/user_repository.dart';
 import 'package:tut_care/core/cache/local_user_data.dart';
 import 'package:tut_care/presention/auth/phone/views_model/phone_cubit.dart';
+import 'package:tut_care/presention/auth/terms/terms_data/terms_document.dart';
 import 'package:tut_care/presention/auth/terms/views_model/terms_cubit.dart';
 import 'package:tut_care/presention/auth/your_name/views_model/your_name_cubit.dart';
 import 'package:tut_care/api/client/session_store.dart';
@@ -91,6 +93,17 @@ class _FileAssetLoader extends AssetLoader {
       jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
     );
   }
+}
+
+/// Reads the legal text from disk, for the same reason.
+Future<TermsDocument> _loadTerms(String languageCode) {
+  final language = languageCode == 'ar' ? 'ar' : 'en';
+  final file = File('assets/legal/terms_$language.json');
+  return Future.value(
+    TermsDocument.fromJson(
+      jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
+    ),
+  );
 }
 
 /// Everything a screen test can look at or drive.
@@ -183,7 +196,13 @@ void registerAuthServices(SharedPreferences preferences, ProfileStore profile) {
     ..registerFactory<PhoneCubit>(
       () => PhoneCubit(getIt<AuthRepository>(), getIt<ConfigRepository>()),
     )
-    ..registerFactory<TermsCubit>(() => TermsCubit(getIt<AuthRepository>()))
+    ..registerFactory<TermsCubit>(
+      () => TermsCubit(
+        TermsConsentStore(SharedPreferencesHelper(preferences)),
+        null,
+        _loadTerms,
+      ),
+    )
     ..registerFactory<YourNameCubit>(
       () => YourNameCubit(getIt<UserRepository>(), profile, userData),
     );

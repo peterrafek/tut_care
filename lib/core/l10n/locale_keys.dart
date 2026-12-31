@@ -778,9 +778,16 @@ abstract final class LocaleKeys {
   static const String phoneErrorEmpty = 'phone.errorEmpty';
   static const String phoneErrorInvalid = 'phone.errorInvalid';
   static const String termsTitle = 'terms.title';
-  static const String termsLoading = 'terms.loading';
-  static const String termsEmpty = 'terms.empty';
-  static const String termsRetry = 'terms.retry';
+  static const String termsVersion = 'terms.version';
+  static const String termsKeyPointsTitle = 'terms.keyPointsTitle';
+
+  /// The key points at the top of the terms, 1 to 6.
+  static String termsKeyPoint(int number) => 'terms.keyPoints.$number';
+
+  /// The title on a section's row, 1 to 22 ("1. Interpretation…").
+  static String termsSection(int number) => 'terms.sections.$number';
+  static const String termsConsent = 'terms.consent';
+  static const String termsAgree = 'terms.agree';
   static const String authErrorNoNetwork = 'authError.noNetwork';
   static const String authErrorTimeout = 'authError.timeout';
   static const String authErrorTermsUnavailable = 'authError.termsUnavailable';

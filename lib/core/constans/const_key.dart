@@ -10,6 +10,9 @@ abstract final class ConstKeys {
   // Who the local data belongs to, and whether they skipped "Your name".
   static const String lastUserId = "api_last_user_id";
   static const String nameSkipped = "api_name_skipped";
+  // Which version of the terms the person accepted, and when (UTC)
+  static const String termsAcceptedVersion = "termsAcceptedVersion";
+  static const String termsAcceptedAt = "termsAcceptedAt";
   static const String isArLanguage = "isArLanguage";
   static const String email = "email";
   static const String password = "password";

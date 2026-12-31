@@ -62,7 +62,8 @@ const _englishArabicOnly = [
   'subscription.',
   'toPickup.',
   'inTrip.',
-  'endTrip.'
+  'endTrip.',
+  'terms.',
 ];
 
 bool _untranslated(String code, String key) =>

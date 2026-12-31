@@ -400,7 +400,7 @@
     "subscriptionSubtitle": "Current plan: {}",
     "help": "Help & support",
     "helpSubtitle": "FAQ, contact, complaints",
-    "terms": "Terms & privacy",
+    "terms": "Terms & conditions",
     "logOut": "Log out"
   },
   "smartScan": {
@@ -694,10 +694,43 @@
     "action": "Update"
   },
   "terms": {
-    "title": "Terms and conditions",
-    "loading": "Loading the terms…",
-    "empty": "The terms aren’t available right now.",
-    "retry": "Try again"
+    "title": "Terms & conditions",
+    "version": "Version 1.0 · Last updated December 2026",
+    "keyPointsTitle": "Key points",
+    "keyPoints": {
+      "1": "The app helps you access information. It is not a medical device or an emergency service.",
+      "2": "AI answers may be wrong — check important information.",
+      "3": "Camera alerts don't replace your white cane, guide dog or companion.",
+      "4": "In an emergency, call 123 (ambulance) or 122 (police).",
+      "5": "Paid plans renew automatically until you cancel in your store account.",
+      "6": "You can request a full refund within 30 days of a payment, once every 12 months."
+    },
+    "sections": {
+      "1": "1. Interpretation & definitions",
+      "2": "2. Acceptance of the terms",
+      "3": "3. Eligibility",
+      "4": "4. Nature of the service",
+      "5": "5. AI features disclaimer",
+      "6": "6. Camera alerts while moving",
+      "7": "7. Emergencies",
+      "8": "8. Subscriptions & prices",
+      "9": "9. Cancellation & refunds",
+      "10": "10. Fair use policy",
+      "11": "11. Accounts & no sharing",
+      "12": "12. Your content",
+      "13": "13. Data security",
+      "14": "14. Third-party services & external links",
+      "15": "15. Prohibited uses",
+      "16": "16. Account suspension & termination",
+      "17": "17. Intellectual property",
+      "18": "18. Disclaimer & limitation of liability",
+      "19": "19. Changes to the terms",
+      "20": "20. Governing law & disputes",
+      "21": "21. General provisions",
+      "22": "22. Contact us"
+    },
+    "consent": "I have read and agree to the Terms and Privacy Policy",
+    "agree": "Agree & continue"
   },
   "authError": {
     "noNetwork": "No internet connection. Check Wi-Fi or mobile data and try again.",

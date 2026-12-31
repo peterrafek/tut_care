@@ -501,12 +501,6 @@
     "message": "This version of the app is no longer supported. Update it to keep using Tut Care.",
     "action": "Update"
   },
-  "terms": {
-    "title": "Terms and conditions",
-    "loading": "Loading the terms…",
-    "empty": "The terms aren’t available right now.",
-    "retry": "Try again"
-  },
   "authError": {
     "noNetwork": "No internet connection. Check Wi-Fi or mobile data and try again.",
     "timeout": "The server took too long to answer. Try again.",

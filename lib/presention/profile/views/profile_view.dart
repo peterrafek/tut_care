@@ -244,7 +244,9 @@ class _ProfileViewState extends State<ProfileView> {
                             TcListRow(
                               title: LocaleKeys.profileTerms.tr(),
                               leadingIcon: AppIcons.file,
-                              onTap: () {},
+                              onTap: () => Navigator.of(
+                                context,
+                              ).pushNamed(RouteNames.terms),
                             ),
                           ],
                         ),

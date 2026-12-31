@@ -17,6 +17,7 @@ import '../../api/auth/auth_repository.dart' as _i9106;
 import '../cache/local_user_data.dart' as _i9107;
 import '../../presention/auth/phone/views_model/phone_cubit.dart' as _i9108;
 import '../../presention/auth/terms/views_model/terms_cubit.dart' as _i9109;
+import '../cache/terms_consent_store.dart' as _i9116;
 import '../../presention/auth/your_name/views_model/your_name_cubit.dart'
     as _i9110;
 import '../../api/user/user_repository.dart' as _i9104;
@@ -203,8 +204,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i9103.ConfigRepository>(),
       ),
     );
+    gh.lazySingleton<_i9116.TermsConsentStore>(
+      () => _i9116.TermsConsentStore(gh<_i686.SharedPreferencesHelper>()),
+    );
     gh.factory<_i9109.TermsCubit>(
-      () => _i9109.TermsCubit(gh<_i9106.AuthRepository>()),
+      () => _i9109.TermsCubit(gh<_i9116.TermsConsentStore>()),
     );
     gh.factory<_i9110.YourNameCubit>(
       () => _i9110.YourNameCubit(

@@ -38,7 +38,7 @@ const _en = [
   'Current plan: Free',
   'Help & support',
   'FAQ, contact, complaints',
-  'Terms & privacy',
+  'Terms & conditions',
   'Log out',
 ];
 
@@ -67,7 +67,7 @@ const _ar = [
   'باقتك الحالية: مجاني',
   'المساعدة والدعم',
   'أسئلة شائعة، تواصل، شكاوى',
-  'الشروط والخصوصية',
+  'الشروط والأحكام',
   'تسجيل الخروج',
 ];
 
