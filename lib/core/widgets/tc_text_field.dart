@@ -167,11 +167,12 @@ class TcTextField extends StatelessWidget {
             // also keeps 3px free for the caret on the right of the text, which
             // in RTL is the side the text starts from.
             contentPadding: EdgeInsetsDirectional.fromSTEB(
-              TcSpacing.s16 * (tight ? 1 : scale) +
+              TcSpacing.s16 * (tight ? math.min(1, scale) : scale) +
                   TcBorders.regular -
                   (context.isRtl ? 3 : 0),
               verticalPadding,
-              TcSpacing.s8 * (tight ? 1 : scale) + TcBorders.regular,
+              TcSpacing.s8 * (tight ? math.min(1, scale) : scale) +
+                  TcBorders.regular,
               verticalPadding,
             ),
             enabledBorder: idleBorder,
@@ -180,13 +181,14 @@ class TcTextField extends StatelessWidget {
             suffixIcon: onMicTap == null
                 ? null
                 : TcUiScale(
-                    factor: tight ? 1 : scale,
+                    factor: tight ? math.min(1, scale) : scale,
                     child: Builder(builder: _micButton),
                   ),
             suffixIconConstraints: BoxConstraints(
               minWidth: (TcSizes.fieldVoiceButton + TcSpacing.s8) *
-                  (tight ? 1 : scale),
-              minHeight: TcSizes.fieldVoiceButton * (tight ? 1 : scale),
+                  (tight ? math.min(1, scale) : scale),
+              minHeight: TcSizes.fieldVoiceButton *
+                  (tight ? math.min(1, scale) : scale),
             ),
           ),
         );
@@ -210,8 +212,7 @@ class TcTextField extends StatelessWidget {
           label: label,
           child: LayoutBuilder(
             builder: (context, constraints) => field(
-              tight: isLargeText(context) &&
-                  _isTight(context, constraints.maxWidth, bodyStyle),
+              tight: _isTight(context, constraints.maxWidth, bodyStyle),
             ),
           ),
         ),

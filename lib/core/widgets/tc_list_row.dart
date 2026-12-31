@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../constans/app_icons.dart';
 import '../theme/theme.dart';
 import 'tc_icon.dart';
 import 'tc_switch.dart';
+import 'tc_whole_words.dart';
+import 'tc_word_row.dart';
 
 /// What sits at the end of a [TcListRow] (Figma "Trailing" property).
 enum TcListRowTrailing { chevron, toggle, value, none }
@@ -14,6 +18,9 @@ enum TcListRowTrailing { chevron, toggle, value, none }
 /// vertical padding, 16px gap, 40px circular leading tile, Label/Large title
 /// and Body/Medium subtitle. Toggle rows are announced as one element:
 /// "Setting, switch, on".
+///
+/// When a word doesn't fit (large text, a small phone) the value goes under
+/// the title, and then the text goes under the icon and the trailing part.
 class TcListRow extends StatelessWidget {
   const TcListRow({
     super.key,
@@ -60,50 +67,64 @@ class TcListRow extends StatelessWidget {
         ? (onToggle == null ? null : () => onToggle!(!toggleValue))
         : onTap;
 
-    final content = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: TcSizes.listRowMin * scale),
-      child: Padding(
-        padding: EdgeInsetsDirectional.symmetric(
-          horizontal: TcSpacing.s16 * scale,
-          vertical: TcSpacing.s12 * scale,
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) => Row(
-            spacing: TcSpacing.s16 * scale,
-            children: [
-              if (leadingIcon != null && _roomForLeading(context, constraints))
-                Container(
-                  width: TcSizes.listLeading * scale,
-                  height: TcSizes.listLeading * scale,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: c.bgBrandSubtle,
-                    shape: BoxShape.circle,
-                  ),
-                  child: TcIcon(leadingIcon!, color: c.textBrand),
-                ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2 * scale,
-                  children: [
-                    Text(
-                      title,
-                      style: t.labelLarge.copyWith(color: c.textPrimary),
-                    ),
-                    if (subtitle != null)
-                      Text(
-                        subtitle!,
-                        style: t.bodyMedium.copyWith(color: c.textSecondary),
-                      ),
-                  ],
-                ),
+    final leading = leadingIcon == null
+        ? null
+        : Container(
+            width: TcSizes.listLeading * scale,
+            height: TcSizes.listLeading * scale,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: c.bgBrandSubtle,
+              shape: BoxShape.circle,
+            ),
+            child: TcIcon(leadingIcon!, color: c.textBrand),
+          );
+
+    final content = LayoutBuilder(
+      builder: (context, constraints) {
+        final valueBelow = _valueBelow(context, constraints.maxWidth);
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: TcSizes.listRowMin * scale),
+          child: Padding(
+            padding: EdgeInsetsDirectional.symmetric(
+              vertical: TcSpacing.s12 * scale,
+            ),
+            child: TcWordRow(
+              leading: leading,
+              trailing: _trailing(
+                context,
+                constraints.maxWidth,
+                valueBelow: valueBelow,
               ),
-              ..._trailing(context, constraints.maxWidth),
-            ],
+              gap: TcSpacing.s16 * scale,
+              padding: TcSpacing.s16 * scale,
+              stackedPadding: TcSpacing.s16,
+              stackedGap: TcSpacing.s8 * scale,
+              minTextWidth: isLargeText(context) ? _minTextWidth : 0,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2 * scale,
+                children: [
+                  Text(
+                    title,
+                    style: t.labelLarge.copyWith(color: c.textPrimary),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      style: t.bodyMedium.copyWith(color: c.textSecondary),
+                    ),
+                  if (valueBelow)
+                    Text(
+                      value!,
+                      style: t.bodyMedium.copyWith(color: c.textBrand),
+                    ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
 
     final row = Material(
@@ -121,33 +142,39 @@ class TcListRow extends StatelessWidget {
     );
   }
 
-  /// Text needs at least this much width next to the icon and the switch.
+  /// Large text goes under the icon when it would get less than this beside
+  /// it.
   static const double _minTextWidth = 96;
-
-  /// At very large sizes (e.g. 200% on a phone) the decorative leading icon
-  /// gives way so the title keeps enough room.
-  bool _roomForLeading(BuildContext context, BoxConstraints constraints) {
-    final scale = context.tcScale;
-    final gap = TcSpacing.s16 * scale;
-    final trailingWidth = switch (trailing) {
-      TcListRowTrailing.toggle => TcSwitch.width * scale + gap,
-      TcListRowTrailing.chevron ||
-      TcListRowTrailing.value =>
-        TcSizes.icon * scale + gap,
-      TcListRowTrailing.none => 0.0,
-    };
-    final rest = constraints.maxWidth -
-        TcSizes.listLeading * scale -
-        gap -
-        trailingWidth;
-    return rest >= _minTextWidth;
-  }
 
   /// A value may take up to this share of the row before it wraps.
   static const double _maxValueShare = 0.45;
 
-  List<Widget> _trailing(BuildContext context, double rowWidth) {
+  /// Whether the value goes under the title: beside it, a word of the title
+  /// or of the value would not fit.
+  bool _valueBelow(BuildContext context, double width) {
+    if (trailing != TcListRowTrailing.value || value == null) return false;
+    final t = context.tcText;
+    final scale = context.tcScale;
+    final gap = TcSpacing.s16 * scale;
+    final row = width - gap * 2;
+    final valueRoom = row * _maxValueShare;
+    final valueSize = measureText(context, value!, t.bodyMedium);
+    final titleRoom = row -
+        (leadingIcon == null ? 0 : TcSizes.listLeading * scale + gap) -
+        math.min(valueSize.line, valueRoom) -
+        TcSizes.icon * scale -
+        gap * 2;
+    return valueSize.word > valueRoom ||
+        measureText(context, title, t.labelLarge).word > titleRoom;
+  }
+
+  Widget? _trailing(
+    BuildContext context,
+    double width, {
+    required bool valueBelow,
+  }) {
     final c = context.tcColors;
+    final gap = TcSpacing.s16 * context.tcScale;
     final chevron = TcIcon(
       AppIcons.chevronRight,
       color: c.textSecondary,
@@ -155,33 +182,37 @@ class TcListRow extends StatelessWidget {
     );
     switch (trailing) {
       case TcListRowTrailing.chevron:
-        return [chevron];
+        return chevron;
       case TcListRowTrailing.value:
-        return [
-          // A long value (e.g. a translated status) wraps within its share
-          // instead of pushing the row past the screen edge.
-          if (value != null)
+        if (value == null || valueBelow) return chevron;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: gap,
+          children: [
+            // A long value (e.g. a translated status) wraps within its share
+            // instead of pushing the row past the screen edge.
             ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: rowWidth * _maxValueShare),
+              constraints: BoxConstraints(
+                maxWidth: (width - gap * 2) * _maxValueShare,
+              ),
               child: Text(
                 value!,
                 textAlign: TextAlign.end,
                 style: context.tcText.bodyMedium.copyWith(color: c.textBrand),
               ),
             ),
-          chevron,
-        ];
+            chevron,
+          ],
+        );
       case TcListRowTrailing.toggle:
         // The row handles taps and semantics; the switch is visual only.
-        return [
-          ExcludeSemantics(
-            child: IgnorePointer(
-              child: TcSwitch(value: toggleValue, onChanged: onToggle),
-            ),
+        return ExcludeSemantics(
+          child: IgnorePointer(
+            child: TcSwitch(value: toggleValue, onChanged: onToggle),
           ),
-        ];
+        );
       case TcListRowTrailing.none:
-        return const [];
+        return null;
     }
   }
 }

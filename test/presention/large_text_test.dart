@@ -48,6 +48,15 @@ Future<TestHarness> _open(
   return harness;
 }
 
+/// Screens that once broke a word at 100% on a phone 320 wide.
+const _wholeAt100 = [
+  RouteNames.requestPerson,
+  RouteNames.profile,
+  RouteNames.notificationSettings,
+  RouteNames.privacy,
+  RouteNames.tripMap,
+];
+
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
@@ -89,6 +98,16 @@ void main() {
         expect(brokenTexts(tester), isEmpty);
       });
     }
+
+    testWidgets('$locale: whole words at 100% on the smallest phone', (
+      tester,
+    ) async {
+      for (final route in _wholeAt100) {
+        await _open(tester, route, locale: locale, width: 320, uiScale: 1);
+        expect(tester.takeException(), isNull, reason: route);
+        expect(brokenTexts(tester), isEmpty, reason: route);
+      }
+    });
 
     testWidgets('$locale: Request a Person while it listens and searches', (
       tester,

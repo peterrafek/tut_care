@@ -274,13 +274,17 @@ class _CarRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        trip.plate,
-                        style: t.display.copyWith(
-                          color: ink,
-                          fontSize: _plateSize,
-                          height: _plateLine / _plateSize,
-                          letterSpacing: 0,
+                      // A plate number is never split.
+                      TcWholeWords(
+                        oneLine: true,
+                        child: Text(
+                          trip.plate,
+                          style: t.display.copyWith(
+                            color: ink,
+                            fontSize: _plateSize,
+                            height: _plateLine / _plateSize,
+                            letterSpacing: 0,
+                          ),
                         ),
                       ),
                       Text(
