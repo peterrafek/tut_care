@@ -271,24 +271,22 @@ void main() {
 
   group('config at launch never blocks it', () {
     test('a slow /config does not delay the redirect', () async {
+      // Long enough that a busy computer can't be mistaken for waiting for it.
+      const delay = Duration(seconds: 3);
       final (f, _) = await _make(
         _server(
-          config: FakeReply.json(
-            200,
-            ok(_config),
-            delay: const Duration(milliseconds: 600),
-          ),
+          config: FakeReply.json(200, ok(_config), delay: delay),
           rest: (_) => FakeReply.json(200, _me('seeker')),
         ),
       );
       final watch = Stopwatch()..start();
       expect(await _launch(f), RouteNames.home);
-      expect(watch.elapsedMilliseconds, lessThan(400));
+      expect(watch.elapsed, lessThan(delay));
       expect(f.config.current, isNull); // not arrived yet, not invented
       // When it does arrive it is used.
       await f.cubit.stream
           .firstWhere((s) => s.runtimeType.toString() == 'ConfigLoadedState')
-          .timeout(const Duration(seconds: 3));
+          .timeout(delay * 3);
       expect(f.config.current?.proPrice, 100);
     });
 
