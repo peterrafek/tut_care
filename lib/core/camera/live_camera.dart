@@ -18,8 +18,8 @@ class CameraUnavailable implements Exception {
 /// A live view of the back camera, behind an interface so screens can be
 /// tested without one.
 abstract interface class LiveCamera {
-  /// Opens the back camera, asking for the camera permission the first time.
-  /// Returns whether it has a torch.
+  /// Opens the back camera and returns whether it has a torch. The phone asks
+  /// for the camera permission if the app doesn't have it, so check that first.
   ///
   /// Throws [CameraPermissionDenied] or [CameraUnavailable]; the camera is
   /// then closed.

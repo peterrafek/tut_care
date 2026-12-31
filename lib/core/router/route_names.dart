@@ -38,6 +38,8 @@ abstract class RouteNames {
   static const String smartScan = "/smartScanView";
   static const String liveAssist = "/liveAssistView";
   static const String shareScreen = "/shareScreenView";
+  static const String cameraPermission = "/cameraPermissionView";
+  static const String cameraOff = "/cameraOffView";
   static const String assistantProfile = "/assistantProfileView";
   static const String bookingStatus = "/bookingStatusView";
   static const String notifications = "/notificationsView";

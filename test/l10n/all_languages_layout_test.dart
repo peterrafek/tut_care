@@ -46,6 +46,8 @@ const _routes = [
   RouteNames.followUp,
   RouteNames.home,
   RouteNames.smartScan,
+  RouteNames.cameraPermission,
+  RouteNames.cameraOff,
   RouteNames.liveAssist,
   RouteNames.shareScreen,
   RouteNames.profile,

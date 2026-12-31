@@ -54,6 +54,9 @@ abstract final class AppIcons {
   static const String message = "assets/icons/message.svg";
   static const String calendar = "assets/icons/calendar.svg";
   static const String camera = "assets/icons/camera.svg";
+
+  /// [camera] for 44: the same shape with a line that stays 2 thick.
+  static const String cameraLarge = "assets/icons/camera_large.svg";
   static const String home = "assets/icons/home.svg";
   static const String eye = "assets/icons/eye.svg";
   static const String replay = "assets/icons/replay.svg";

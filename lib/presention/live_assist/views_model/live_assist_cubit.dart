@@ -101,6 +101,15 @@ class LiveAssistCubit extends Cubit<LiveAssistState> {
         await _camera.stop();
         continue;
       }
+      // Opening the camera would ask for the permission, and that belongs to
+      // the screens before this one (openLiveAssist).
+      final allowed = await _permissions.status(AppPermission.camera) ==
+          AppPermissionState.allowed;
+      if (!_wantsCamera) continue;
+      if (!allowed) {
+        _fail(LiveError.cameraDenied);
+        continue;
+      }
       try {
         final hasTorch = await _camera.start();
         _cameraOn = true;

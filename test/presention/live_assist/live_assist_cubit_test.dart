@@ -279,6 +279,24 @@ void main() {
       expect(cubit.state.cameraOpen, isTrue);
     });
 
+    test('without the permission it never opens the camera', () async {
+      permissions.camera = CameraAccess.canAsk;
+      await send(StartLiveIntent());
+      expect(cubit.state.error, LiveError.cameraDenied);
+      expect(camera.log, isEmpty);
+      expect(permissions.askCalls, 0);
+    });
+
+    test('the permission removed during a session: the message', () async {
+      await send(StartLiveIntent());
+      await send(AppHiddenIntent());
+      permissions.camera = CameraAccess.refused;
+      await send(AppShownIntent());
+      expect(cubit.state.error, LiveError.cameraDenied);
+      expect(camera.log, ['start', 'stop']);
+      expect(permissions.askCalls, 0);
+    });
+
     test('the permission dialog going away does not ask again', () async {
       camera.failure = const CameraPermissionDenied();
       await send(StartLiveIntent());
@@ -295,7 +313,7 @@ void main() {
       await send(AppHiddenIntent());
       await send(AppShownIntent());
       expect(cubit.state.status, LiveStatus.error);
-      expect(camera.log, ['start']);
+      expect(camera.log, isEmpty, reason: 'opening it would ask');
 
       permissions.states[AppPermission.camera] = AppPermissionState.allowed;
       camera.failure = null;

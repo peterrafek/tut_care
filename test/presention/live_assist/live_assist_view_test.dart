@@ -175,7 +175,11 @@ Future<TestHarness> _open(
       ),
     ),
   );
-  if (scale == 1) openLiveAssist(tester.element(find.byType(HomeView)));
+  if (scale == 1) {
+    openLiveAssist(tester.element(find.byType(HomeView)));
+    // It looks at the camera permission first.
+    await tester.pump();
+  }
   await settle(tester);
   expect(find.byType(LiveAssistView), findsOneWidget);
   return services;
@@ -804,7 +808,7 @@ void main() {
     }
     await settle(tester);
     expect(message, findsOneWidget);
-    expect(services.camera.log, ['start'], reason: 'not asked again');
+    expect(services.camera.log, ['start'], reason: 'not opened again');
   });
 
   testWidgets('back from Settings with the camera allowed starts it', (

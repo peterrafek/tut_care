@@ -76,6 +76,8 @@ import '../../presention/live_assist/views_model/live_assist_cubit.dart'
     as _i9304;
 import '../../presention/share_screen/views_model/share_screen_cubit.dart'
     as _i9307;
+import '../../presention/camera_access/views_model/camera_access_cubit.dart'
+    as _i9308;
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import '../secure_storage/secure_storage.dart' as _i23;
 import '../speech/speech_service.dart' as _i926;
@@ -166,6 +168,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i995.PermissionStatusService>(),
         gh<_i9305.ScreenAwake>(),
       ),
+    );
+    gh.factory<_i9308.CameraAccessCubit>(
+      () => _i9308.CameraAccessCubit(gh<_i995.PermissionStatusService>()),
     );
     gh.factory<_i9306.Torch>(() => torchModule.torch());
     gh.factory<_i9307.ShareScreenCubit>(

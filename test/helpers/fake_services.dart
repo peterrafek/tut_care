@@ -153,10 +153,49 @@ class FakePermissionStatusService implements PermissionStatusService {
   int statusCalls = 0;
   int openSettingsCalls = 0;
 
+  /// Looks at the camera permission, and the phone's dialogs shown for it.
+  int accessCalls = 0;
+  int askCalls = 0;
+
+  /// What the person answers in the phone's camera dialog.
+  CameraAccess answer = CameraAccess.allowed;
+
+  /// While set, the phone's answers about the camera wait for it.
+  Completer<void>? hold;
+
+  CameraAccess _notAllowed = CameraAccess.canAsk;
+
+  /// The camera permission, in step with [states].
+  CameraAccess get camera =>
+      states[AppPermission.camera] == AppPermissionState.allowed
+          ? CameraAccess.allowed
+          : _notAllowed;
+
+  set camera(CameraAccess access) {
+    final allowed = access == CameraAccess.allowed;
+    states[AppPermission.camera] =
+        allowed ? AppPermissionState.allowed : AppPermissionState.notAllowed;
+    if (!allowed) _notAllowed = access;
+  }
+
   @override
   Future<AppPermissionState> status(AppPermission permission) async {
     statusCalls++;
     return states[permission]!;
+  }
+
+  @override
+  Future<CameraAccess> cameraAccess() async {
+    accessCalls++;
+    await hold?.future;
+    return camera;
+  }
+
+  @override
+  Future<CameraAccess> askForCamera() async {
+    askCalls++;
+    await hold?.future;
+    return camera = answer;
   }
 
   @override

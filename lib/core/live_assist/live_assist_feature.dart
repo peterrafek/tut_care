@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../di/di.dart';
+import '../permissions/permission_status_service.dart';
 import '../router/route_names.dart';
 
 /// The switch for Live Assist and Share Screen: on in debug, off in release until the AI is
@@ -17,24 +21,61 @@ abstract final class LiveAssistFeature {
 /// Opens Live Assist on top of the current screen, so that leaving it returns
 /// there. Every entry point uses this: the Live tab and Home's "Ask AI Live".
 ///
-/// Does nothing while the feature is off, or when Live Assist is already the
-/// top screen (a double tap).
+/// Without the camera permission it opens the screen that gets it instead, and
+/// Live Assist then takes that screen's place.
+///
+/// Does nothing while the feature is off, or when one of these screens is
+/// already open or opening (a double tap).
 void openLiveAssist(BuildContext context) =>
-    _openOnce(context, RouteNames.liveAssist);
+    unawaited(_openLiveAssist(context));
 
-/// Opens Share Screen, in the same way, from Home's "Share Screen".
-void openShareScreen(BuildContext context) =>
-    _openOnce(context, RouteNames.shareScreen);
+/// Where Live Assist starts, given what the phone says about the camera.
+@visibleForTesting
+String liveAssistRoute(CameraAccess camera) => switch (camera) {
+      CameraAccess.allowed => RouteNames.liveAssist,
+      CameraAccess.canAsk => RouteNames.cameraPermission,
+      CameraAccess.refused => RouteNames.cameraOff,
+    };
 
-void _openOnce(BuildContext context, String name) {
+/// The navigator that is waiting for the phone's answer about the camera.
+NavigatorState? _opening;
+
+Future<void> _openLiveAssist(BuildContext context) async {
   if (!LiveAssistFeature.isEnabled) return;
   final navigator = Navigator.of(context);
-  String? top;
-  // Looks at the top route without closing anything.
+  if (_opening == navigator) return;
+  final from = _topRoute(navigator);
+  if (CameraAccess.values.map(liveAssistRoute).contains(from?.settings.name)) {
+    return;
+  }
+
+  _opening = navigator;
+  final CameraAccess camera;
+  try {
+    camera = await getIt<PermissionStatusService>().cameraAccess();
+  } finally {
+    _opening = null;
+  }
+  // The person may have gone elsewhere meanwhile.
+  if (!navigator.mounted || _topRoute(navigator) != from) return;
+  unawaited(navigator.pushNamed(liveAssistRoute(camera)));
+}
+
+/// Opens Share Screen, in the same way, from Home's "Share Screen". It never
+/// needs the camera permission.
+void openShareScreen(BuildContext context) {
+  if (!LiveAssistFeature.isEnabled) return;
+  final navigator = Navigator.of(context);
+  if (_topRoute(navigator)?.settings.name == RouteNames.shareScreen) return;
+  navigator.pushNamed(RouteNames.shareScreen);
+}
+
+/// Looks at the top route without closing anything.
+Route<dynamic>? _topRoute(NavigatorState navigator) {
+  Route<dynamic>? top;
   navigator.popUntil((route) {
-    top = route.settings.name;
+    top = route;
     return true;
   });
-  if (top == name) return;
-  navigator.pushNamed(name);
+  return top;
 }

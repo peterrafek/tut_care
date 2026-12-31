@@ -20,6 +20,8 @@ import 'package:tut_care/presention/profile/accessibility/views/accessibility_vi
 import 'package:tut_care/presention/profile/edit_profile/views/edit_profile_view.dart';
 import 'package:tut_care/presention/smart_scan/views/smart_scan_view.dart';
 import 'package:tut_care/core/live_assist/live_assist_feature.dart';
+import 'package:tut_care/presention/camera_access/views/camera_off_view.dart';
+import 'package:tut_care/presention/camera_access/views/camera_permission_view.dart';
 import 'package:tut_care/presention/live_assist/views/live_assist_view.dart';
 import 'package:tut_care/presention/share_screen/views/share_screen_view.dart';
 import 'package:tut_care/presention/onboarding/role/views/role_view.dart';
@@ -250,6 +252,16 @@ abstract class AppRoutes {
       case RouteNames.liveAssist when LiveAssistFeature.isEnabled:
         return MaterialPageRoute(
           builder: (_) => const LiveAssistView(),
+          settings: settings,
+        );
+      case RouteNames.cameraPermission when LiveAssistFeature.isEnabled:
+        return MaterialPageRoute(
+          builder: (_) => const CameraPermissionView(),
+          settings: settings,
+        );
+      case RouteNames.cameraOff when LiveAssistFeature.isEnabled:
+        return MaterialPageRoute(
+          builder: (_) => const CameraOffView(),
           settings: settings,
         );
       case RouteNames.shareScreen when LiveAssistFeature.isEnabled:

@@ -895,4 +895,12 @@ abstract final class LocaleKeys {
   static const String liveAssistEnded = 'liveAssist.ended';
   static const String cameraDenied = 'camera.denied';
   static const String cameraUnavailable = 'camera.unavailable';
+  static const String cameraAccessAllowTitle = 'cameraAccess.allowTitle';
+  static const String cameraAccessAllowMessage = 'cameraAccess.allowMessage';
+  static const String cameraAccessAllow = 'cameraAccess.allow';
+  static const String cameraAccessNotNow = 'cameraAccess.notNow';
+  static const String cameraAccessUploadPhoto = 'cameraAccess.uploadPhoto';
+  static const String cameraAccessOffTitle = 'cameraAccess.offTitle';
+  static const String cameraAccessOffMessage = 'cameraAccess.offMessage';
+  static const String cameraAccessOpenSettings = 'cameraAccess.openSettings';
 }

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../accessibility/tc_focus_on_open.dart';
 import '../theme/theme.dart';
 import 'tc_content_width.dart';
 import 'tc_icon.dart';
@@ -21,6 +22,8 @@ class TcStatusMessage extends StatelessWidget {
     required this.circleColor,
     required this.title,
     required this.message,
+    this.messageSemantics,
+    this.focusTitle = false,
     this.badge,
   });
 
@@ -32,6 +35,12 @@ class TcStatusMessage extends StatelessWidget {
   final Color circleColor;
   final String title;
   final String message;
+
+  /// What a screen reader says instead of [message].
+  final String? messageSemantics;
+
+  /// Moves the screen reader to [title] when the screen opens.
+  final bool focusTitle;
 
   /// Optional pill above the circle, e.g. a status chip.
   final Widget? badge;
@@ -45,6 +54,13 @@ class TcStatusMessage extends StatelessWidget {
     final text = context.tcText;
     final scale = context.tcScale;
     final pad = TcSpacing.s16 * scale;
+    final heading = TcWholeWords(
+      child: Text(
+        title,
+        textAlign: TextAlign.center,
+        style: text.titleLarge.copyWith(color: colors.textPrimary),
+      ),
+    );
 
     return LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
@@ -79,21 +95,14 @@ class TcStatusMessage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Semantics(
-                    header: true,
-                    child: TcWholeWords(
-                      child: Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: text.titleLarge.copyWith(
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
+                  if (focusTitle)
+                    TcFocusOnOpen(child: heading)
+                  else
+                    Semantics(header: true, child: heading),
                   TcWholeWords(
                     child: Text(
                       message,
+                      semanticsLabel: messageSemantics,
                       textAlign: TextAlign.center,
                       style:
                           text.bodyLarge.copyWith(color: colors.textSecondary),

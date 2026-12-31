@@ -49,6 +49,7 @@ import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/speech/speech_service.dart';
 import 'package:tut_care/core/trips/trip_ending_service.dart';
 import 'package:tut_care/presention/in_trip/views_model/end_trip_cubit.dart';
+import 'package:tut_care/presention/camera_access/views_model/camera_access_cubit.dart';
 import 'package:tut_care/presention/live_assist/views_model/live_assist_cubit.dart';
 import 'package:tut_care/presention/share_screen/views_model/share_screen_cubit.dart';
 import 'package:tut_care/core/theme/theme.dart';
@@ -260,6 +261,7 @@ Future<TestHarness> setUpServices(
     ..registerFactory<ServicesCardCubit>(
       () => ServicesCardCubit(servicesCards, permissions),
     )
+    ..registerFactory<CameraAccessCubit>(() => CameraAccessCubit(permissions))
     // The assistant is the real one: no AI is connected.
     ..registerFactory<LiveAssistCubit>(
       () => LiveAssistCubit(

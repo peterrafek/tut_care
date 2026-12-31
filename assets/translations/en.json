@@ -804,5 +804,15 @@
   "camera": {
     "denied": "Camera access is off. Turn it on in Settings.",
     "unavailable": "The camera didn't open. Try again."
+  },
+  "cameraAccess": {
+    "allowTitle": "Allow camera access",
+    "allowMessage": "Tut Care uses the camera only while this screen is open, to read text and describe what’s in front of you.",
+    "allow": "Allow camera",
+    "notNow": "Not now",
+    "uploadPhoto": "Upload a photo instead",
+    "offTitle": "Camera access is off",
+    "offMessage": "To read with the camera, turn it on in your phone settings: Settings → Tut Care → Camera.",
+    "openSettings": "Open phone settings"
   }
 }

@@ -167,6 +167,8 @@ const _wholeAtAnySize = [
   RouteNames.followUp,
   RouteNames.home,
   RouteNames.smartScan,
+  RouteNames.cameraPermission,
+  RouteNames.cameraOff,
   RouteNames.liveAssist,
   RouteNames.shareScreen,
   RouteNames.profile,
