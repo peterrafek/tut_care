@@ -66,6 +66,11 @@ import '../../api/subscription/local_subscription_backend.dart' as _i9206;
 import '../../presention/subscription/demo_store/demo_payment_sheet.dart'
     as _i9207;
 import '../../tut_care_app.dart' as _i9208;
+import '../camera/device_live_camera.dart' as _i9301;
+import '../camera/live_camera.dart' as _i9302;
+import '../live_assist/live_assistant.dart' as _i9303;
+import '../../presention/live_assist/views_model/live_assist_cubit.dart'
+    as _i9304;
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import '../secure_storage/secure_storage.dart' as _i23;
 import '../speech/speech_service.dart' as _i926;
@@ -137,7 +142,21 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i686.SharedPreferencesHelper(gh<_i460.SharedPreferences>()),
     );
     gh.factory<_i13.ServicesCardCubit>(
-      () => _i13.ServicesCardCubit(gh<_i661.ServicesCardPicker>()),
+      () => _i13.ServicesCardCubit(
+        gh<_i661.ServicesCardPicker>(),
+        gh<_i995.PermissionStatusService>(),
+      ),
+    );
+    gh.factory<_i9302.LiveCamera>(() => _i9301.DeviceLiveCamera());
+    gh.lazySingleton<_i9303.LiveAssistant>(
+      () => const _i9303.UnavailableLiveAssistant(),
+    );
+    gh.factory<_i9304.LiveAssistCubit>(
+      () => _i9304.LiveAssistCubit(
+        gh<_i9302.LiveCamera>(),
+        gh<_i9303.LiveAssistant>(),
+        gh<_i995.PermissionStatusService>(),
+      ),
     );
     gh.lazySingleton<_i9105.AppInfo>(() => _i9105.AppInfo());
     gh.lazySingleton<_i9104.UserRepository>(

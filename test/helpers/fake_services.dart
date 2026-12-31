@@ -6,6 +6,8 @@ import 'package:tut_care/api/subscription/subscription_backend.dart';
 import 'package:tut_care/api/subscription/subscription_plan.dart';
 import 'package:tut_care/api/subscription/usage.dart';
 import 'package:tut_care/core/billing/billing_service.dart';
+import 'package:tut_care/core/camera/live_camera.dart';
+import 'package:tut_care/core/live_assist/live_assistant.dart';
 import 'package:tut_care/core/location/location_service.dart';
 import 'package:tut_care/core/map/map_tile_source.dart';
 import 'package:tut_care/core/media/photo_picker.dart';
@@ -165,6 +167,9 @@ class FakeServicesCardPicker implements ServicesCardPicker {
   Uint8List? uploadResult;
   Uint8List? scanResult;
 
+  /// The person refuses the camera.
+  bool cameraDenied = false;
+
   int uploadCalls = 0;
   int scanCalls = 0;
 
@@ -182,8 +187,86 @@ class FakeServicesCardPicker implements ServicesCardPicker {
   Future<Uint8List?> scan() async {
     scanCalls++;
     await hold?.future;
+    if (cameraDenied) throw const CameraPermissionDenied();
     return scanResult;
   }
+}
+
+/// A [LiveCamera] without a camera. [log] has what was asked of it, in order.
+class FakeLiveCamera implements LiveCamera {
+  bool hasTorch = true;
+
+  /// The torch doesn't do what it is told.
+  bool torchFails = false;
+
+  /// What [start] throws, if anything.
+  Exception? failure;
+
+  /// While set, [start] waits for it (the permission dialog is open).
+  Completer<void>? hold;
+
+  /// While set, [pause] waits for it.
+  Completer<void>? holdPause;
+
+  final log = <String>[];
+  bool isOpen = false;
+  bool isFrozen = false;
+  bool torchOn = false;
+
+  @override
+  Future<bool> start() async {
+    log.add('start');
+    await hold?.future;
+    if (failure case final e?) throw e;
+    isOpen = true;
+    isFrozen = false;
+    return hasTorch;
+  }
+
+  @override
+  Future<void> pause() async {
+    log.add('pause');
+    await holdPause?.future;
+    isFrozen = true;
+  }
+
+  @override
+  Future<void> resume() async {
+    log.add('resume');
+    isFrozen = false;
+  }
+
+  @override
+  Future<bool> setTorch({required bool on}) async {
+    log.add(on ? 'torch on' : 'torch off');
+    if (torchFails) return false;
+    torchOn = on;
+    return true;
+  }
+
+  @override
+  Future<void> stop() async {
+    log.add('stop');
+    isOpen = false;
+    torchOn = false;
+  }
+
+  static const previewKey = Key('camera picture');
+
+  @override
+  Widget buildPreview() => const SizedBox.expand(key: previewKey);
+}
+
+/// A [LiveAssistant] that counts the questions.
+class FakeLiveAssistant implements LiveAssistant {
+  @override
+  bool isAvailable = true;
+
+  final asked = <String>[];
+
+  @override
+  Future<void> ask({required String languageCode}) async =>
+      asked.add(languageCode);
 }
 
 /// A [TripEndingService] a test drives by hand: it can hold the request open,

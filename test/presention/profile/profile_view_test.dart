@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tut_care/core/live_assist/live_assist_feature.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
@@ -477,7 +478,9 @@ void main() {
   });
 
   group('Behaviour', () {
-    testWidgets('Live does nothing yet', (tester) async {
+    testWidgets('Live does nothing while it is switched off', (tester) async {
+      LiveAssistFeature.simulateRelease = true;
+      addTearDown(() => LiveAssistFeature.simulateRelease = false);
       await _open(tester);
       for (final t in ['Live', 'Profile']) {
         await tester.tap(find.text(t));

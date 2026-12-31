@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import UIKit
 
@@ -12,5 +13,20 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    // Whether the back camera has a torch (DeviceLiveCamera).
+    let torch = FlutterMethodChannel(
+      name: "tut_care/torch",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    torch.setMethodCallHandler { call, result in
+      guard call.method == "isAvailable" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let camera = AVCaptureDevice.default(
+        .builtInWideAngleCamera, for: .video, position: .back)
+      result(camera?.hasTorch ?? false)
+    }
   }
 }

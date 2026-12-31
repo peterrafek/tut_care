@@ -426,11 +426,11 @@ void main() {
   });
 
   group('Behaviour and accessibility', () {
-    testWidgets('the AI cards, bell and Live tab do nothing yet', (
+    testWidgets('Share Screen does nothing yet', (
       tester,
     ) async {
       await _open(tester);
-      for (final t in [_en[3], _en[4], 'Live']) {
+      for (final t in [_en[4]]) {
         await tester.tap(find.text(t));
         await settle(tester);
         expect(find.byType(HomeView), findsOneWidget, reason: t);

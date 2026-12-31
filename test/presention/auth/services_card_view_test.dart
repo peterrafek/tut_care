@@ -185,6 +185,41 @@ void main() {
       expect(BlocProviderReader.read(tester).state.card, [9]);
     });
 
+    for (final (locale, scan, message, settings) in [
+      (
+        const Locale('en'),
+        'Or scan services Card',
+        'Camera access is off. Turn it on in Settings.',
+        'Settings',
+      ),
+      (
+        const Locale('ar'),
+        'أو امسح بطاقة الخدمات',
+        'إذن الكاميرا مقفول. شغّله من الإعدادات.',
+        'الإعدادات',
+      ),
+    ]) {
+      testWidgets('refusing the camera says so, with Settings ($locale)', (
+        tester,
+      ) async {
+        final services = await _open(tester, locale: locale);
+        services.servicesCards.cameraDenied = true;
+        await tester.tap(find.text(scan));
+        await settle(tester);
+        expect(find.text(message), findsOneWidget);
+        await tester.tap(find.text(settings));
+        await settle(tester);
+        expect(services.permissions.openSettingsCalls, 1);
+        // The screen still works.
+        services.servicesCards
+          ..cameraDenied = false
+          ..scanResult = Uint8List.fromList([4]);
+        await tester.tap(find.text(scan));
+        await settle(tester);
+        expect(BlocProviderReader.read(tester).state.card, [4]);
+      });
+    }
+
     testWidgets('a picker already open blocks a second one', (tester) async {
       final services = await _open(tester);
       final hold = services.servicesCards.hold = Completer<void>();

@@ -37,6 +37,7 @@ import 'package:tut_care/core/cache/shared_preferences_helper.dart';
 import 'package:tut_care/core/di/di.dart';
 import 'package:tut_care/core/l10n/app_language.dart';
 import 'package:tut_care/core/l10n/tc_digits.dart';
+import 'package:tut_care/core/live_assist/live_assistant.dart';
 import 'package:tut_care/core/location/location_service.dart';
 import 'package:tut_care/core/map/map_tile_source.dart';
 import 'package:tut_care/core/media/photo_picker.dart';
@@ -46,6 +47,7 @@ import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/speech/speech_service.dart';
 import 'package:tut_care/core/trips/trip_ending_service.dart';
 import 'package:tut_care/presention/in_trip/views_model/end_trip_cubit.dart';
+import 'package:tut_care/presention/live_assist/views_model/live_assist_cubit.dart';
 import 'package:tut_care/core/theme/theme.dart';
 import 'fake_http.dart';
 import 'package:tut_care/presention/profile/edit_profile/views_model/edit_profile_cubit.dart';
@@ -103,6 +105,7 @@ class TestHarness {
     required this.suggestions,
     required this.servicesCards,
     required this.tripEnding,
+    required this.camera,
   });
 
   final FakeSpeechService speech;
@@ -115,6 +118,7 @@ class TestHarness {
   final SuggestionStore suggestions;
   final FakeServicesCardPicker servicesCards;
   final ScriptedTripEndingService tripEnding;
+  final FakeLiveCamera camera;
 }
 
 /// The language screen lists what the config offers. Most screen tests want
@@ -197,6 +201,7 @@ Future<TestHarness> setUpServices(
   final permissions = FakePermissionStatusService();
   final suggestions = SuggestionStore(SharedPreferencesHelper(preferences));
   final servicesCards = FakeServicesCardPicker();
+  final camera = FakeLiveCamera();
   final tripEnding = ScriptedTripEndingService();
 
   await getIt.reset();
@@ -227,7 +232,15 @@ Future<TestHarness> setUpServices(
       () => PaymentCubit(getIt<PaymentService>()),
     )
     ..registerFactory<ServicesCardCubit>(
-      () => ServicesCardCubit(servicesCards),
+      () => ServicesCardCubit(servicesCards, permissions),
+    )
+    // The assistant is the real one: no AI is connected.
+    ..registerFactory<LiveAssistCubit>(
+      () => LiveAssistCubit(
+        camera,
+        const UnavailableLiveAssistant(),
+        permissions,
+      ),
     )
     ..registerSingleton<AiSettingsStore>(
       AiSettingsStore(SharedPreferencesHelper(preferences)),
@@ -250,6 +263,7 @@ Future<TestHarness> setUpServices(
     suggestions: suggestions,
     servicesCards: servicesCards,
     tripEnding: tripEnding,
+    camera: camera,
   );
 }
 

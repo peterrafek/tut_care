@@ -50,6 +50,8 @@ const _englishArabicOnly = [
   'cancelSubscription.',
   'demoStore.',
   'limit.',
+  'liveAssist.',
+  'camera.',
   'trial.',
   'helpSupport.',
   'logOut.',

@@ -39,13 +39,30 @@ class _ServicesCardBody extends StatelessWidget {
   static const double _top = 16;
   static const double _scanGap = TcSpacing.s40;
 
+  /// The same message as on Live Assist.
+  static void _showCameraDenied(BuildContext context, ServicesCardCubit cubit) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(LocaleKeys.cameraDenied.tr()),
+          action: SnackBarAction(
+            label: LocaleKeys.requestPersonSettings.tr(),
+            onPressed: () => cubit.doIntent(intent: OpenSettingsIntent()),
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
     final scale = context.tcScale;
     final cubit = context.read<ServicesCardCubit>();
 
-    return BlocBuilder<ServicesCardCubit, ServicesCardState>(
+    return BlocConsumer<ServicesCardCubit, ServicesCardState>(
+      listenWhen: (before, now) => before.cameraDenials != now.cameraDenials,
+      listener: (context, _) => _showCameraDenied(context, cubit),
       builder: (context, state) {
         return TcSystemUiRegion(
           child: Scaffold(

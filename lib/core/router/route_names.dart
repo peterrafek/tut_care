@@ -36,6 +36,7 @@ abstract class RouteNames {
   static const String servicesCard = "/servicesCardView";
   static const String notificationSettings = "/notificationSettingsView";
   static const String smartScan = "/smartScanView";
+  static const String liveAssist = "/liveAssistView";
   static const String assistantProfile = "/assistantProfileView";
   static const String bookingStatus = "/bookingStatusView";
   static const String notifications = "/notificationsView";

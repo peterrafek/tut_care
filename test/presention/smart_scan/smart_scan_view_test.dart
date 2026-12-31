@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tut_care/core/live_assist/live_assist_feature.dart';
 import 'package:tut_care/core/accessibility/app_preferences.dart';
 import 'package:tut_care/core/accessibility/app_preferences_cubit.dart';
 import 'package:tut_care/core/accessibility/tc_accessibility_scope.dart';
@@ -324,7 +325,9 @@ void main() {
       });
     }
 
-    testWidgets('Live does nothing yet', (tester) async {
+    testWidgets('Live does nothing while it is switched off', (tester) async {
+      LiveAssistFeature.simulateRelease = true;
+      addTearDown(() => LiveAssistFeature.simulateRelease = false);
       await _open(tester);
       await tester.tap(find.text('Live'));
       await tester.tap(find.text('Smart Scan').last);

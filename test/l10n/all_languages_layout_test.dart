@@ -46,6 +46,7 @@ const _routes = [
   RouteNames.followUp,
   RouteNames.home,
   RouteNames.smartScan,
+  RouteNames.liveAssist,
   RouteNames.profile,
   RouteNames.editProfile,
   RouteNames.accessibility,

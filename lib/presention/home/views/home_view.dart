@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constans/app_icons.dart';
 import '../../../core/l10n/locale_keys.dart';
+import '../../../core/live_assist/live_assist_feature.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
@@ -85,8 +86,7 @@ class HomeView extends StatelessWidget {
                                   icon: AppIcons.camera,
                                   title: LocaleKeys.homeAskAi.tr(),
                                   style: HomeCardStyle.filled,
-                                  // The AI cards' screens aren't connected yet.
-                                  onTap: () {},
+                                  onTap: () => openLiveAssist(context),
                                 ),
                               ),
                               SizedBox(height: _cardGap * scale),
@@ -95,6 +95,7 @@ class HomeView extends StatelessWidget {
                                   icon: AppIcons.screenShare,
                                   title: LocaleKeys.homeShareScreen.tr(),
                                   style: HomeCardStyle.filled,
+                                  // Its screen isn't connected yet.
                                   onTap: () {},
                                 ),
                               ),

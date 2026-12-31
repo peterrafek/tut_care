@@ -872,4 +872,18 @@ abstract final class LocaleKeys {
   static const String limitRenewsTomorrow = 'limit.renewsTomorrow';
   static const String limitRenewsOn = 'limit.renewsOn';
   static const String trialLeft = 'trial.left';
+  static const String liveAssistEnd = 'liveAssist.end';
+  static const String liveAssistPause = 'liveAssist.pause';
+  static const String liveAssistResume = 'liveAssist.resume';
+  static const String liveAssistAsk = 'liveAssist.ask';
+  static const String liveAssistAskUnavailable = 'liveAssist.askUnavailable';
+  static const String liveAssistFlashlight = 'liveAssist.flashlight';
+  static const String liveAssistOn = 'liveAssist.on';
+  static const String liveAssistOff = 'liveAssist.off';
+  static const String liveAssistPausedState = 'liveAssist.pausedState';
+  static const String liveAssistStarted = 'liveAssist.started';
+  static const String liveAssistPaused = 'liveAssist.paused';
+  static const String liveAssistResumed = 'liveAssist.resumed';
+  static const String liveAssistEnded = 'liveAssist.ended';
+  static const String cameraDenied = 'camera.denied';
 }

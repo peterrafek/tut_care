@@ -751,5 +751,23 @@
   },
   "trial": {
     "left": "{} left in your free trial"
+  },
+  "liveAssist": {
+    "end": "End",
+    "pause": "Pause",
+    "resume": "Resume",
+    "ask": "Ask",
+    "askUnavailable": "Asking isn't available yet.",
+    "flashlight": "Flashlight",
+    "on": "On",
+    "off": "Off",
+    "pausedState": "Paused",
+    "started": "Live session started",
+    "paused": "Live session paused",
+    "resumed": "Live session resumed",
+    "ended": "Live session ended"
+  },
+  "camera": {
+    "denied": "Camera access is off. Turn it on in Settings."
   }
 }

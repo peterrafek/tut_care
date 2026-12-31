@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/constans/app_icons.dart';
 import '../../../core/l10n/locale_keys.dart';
+import '../../../core/live_assist/live_assist_feature.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/widgets/widgets.dart';
 import 'back_to_home.dart';
@@ -29,8 +30,8 @@ List<TcNavItem> clientNavItems() => [
 /// Opens [target] from the tab bar of the screen showing [current].
 ///
 /// Home stays at the bottom of the stack: other tabs open on top of it and
-/// replace each other, and Home returns to it. Live has no screen yet, so it
-/// does nothing.
+/// replace each other, and Home returns to it. Live opens on top of any tab,
+/// so that leaving it returns there.
 void openClientTab(
   BuildContext context, {
   required int current,
@@ -39,6 +40,10 @@ void openClientTab(
   if (target == current) return;
   if (target == ClientNavTab.home) {
     backToHome(context);
+    return;
+  }
+  if (target == ClientNavTab.live) {
+    openLiveAssist(context);
     return;
   }
   final navigator = Navigator.of(context);

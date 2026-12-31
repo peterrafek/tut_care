@@ -13,11 +13,13 @@ import '../../helpers/fake_services.dart';
 
 void main() {
   late FakeServicesCardPicker picker;
+  late FakePermissionStatusService permissions;
   late ServicesCardCubit cubit;
 
   setUp(() {
     picker = FakeServicesCardPicker();
-    cubit = ServicesCardCubit(picker);
+    permissions = FakePermissionStatusService();
+    cubit = ServicesCardCubit(picker, permissions);
   });
 
   tearDown(() => cubit.close());
@@ -43,6 +45,36 @@ void main() {
     expect(picker.scanCalls, 1);
     expect(picker.uploadCalls, 0);
     expect(cubit.state.card, [7]);
+  });
+
+  test('refusing the camera keeps the card and is reported each time',
+      () async {
+    picker.uploadResult = Uint8List.fromList([1]);
+    await cubit.doIntent(intent: UploadCardIntent());
+    picker.cameraDenied = true;
+    await cubit.doIntent(intent: ScanCardIntent());
+    expect(cubit.state.cameraDenials, 1);
+    expect(cubit.state.picking, isFalse);
+    expect(cubit.state.card, [1]);
+    await cubit.doIntent(intent: ScanCardIntent());
+    expect(cubit.state.cameraDenials, 2);
+    // Allowed after all.
+    picker
+      ..cameraDenied = false
+      ..scanResult = Uint8List.fromList([5]);
+    await cubit.doIntent(intent: ScanCardIntent());
+    expect(cubit.state.card, [5]);
+    expect(cubit.state.cameraDenials, 2);
+  });
+
+  test('cancelling the camera is not a refusal', () async {
+    await cubit.doIntent(intent: ScanCardIntent());
+    expect(cubit.state.cameraDenials, 0);
+  });
+
+  test('Settings opens the app settings', () async {
+    await cubit.doIntent(intent: OpenSettingsIntent());
+    expect(permissions.openSettingsCalls, 1);
   });
 
   test('a newer photo replaces the older one', () async {
