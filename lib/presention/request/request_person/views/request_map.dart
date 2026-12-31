@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
@@ -7,6 +8,8 @@ import 'package:latlong2/latlong.dart' show LatLng;
 
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/map/map_tile_source.dart';
+import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/tc_whole_words.dart';
 
 /// The interactive map of C20's "Where" card.
 ///
@@ -115,8 +118,27 @@ const Color _pickupPin = Color(0xFF007CFD);
 class _MapOverlay extends StatelessWidget {
   const _MapOverlay();
 
+  static const double _pickupLeft = 180;
+  static const double _pickupWidth = 130;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => _overlay(
+          // With large text the page's margins make the map narrower: the
+          // PICKUP card and its pin move in, so the card isn't cut off.
+          isLargeText(context)
+              ? math.max(
+                  0,
+                  _pickupLeft +
+                      _pickupWidth +
+                      TcSpacing.s8 -
+                      constraints.maxWidth,
+                )
+              : 0,
+        ),
+      );
+
+  Widget _overlay(double pickupShift) {
     // Positions are measured on the design's 338 × 196 map.
     return Directionality(
       textDirection: ui.TextDirection.ltr,
@@ -124,7 +146,11 @@ class _MapOverlay extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           const Positioned(left: 122, top: 52, child: _DropoffPin()),
-          const Positioned(left: 253, top: 66, child: _PickupPin()),
+          Positioned(
+            left: 253 - pickupShift,
+            top: 66,
+            child: const _PickupPin(),
+          ),
           Positioned(
             left: 25,
             top: -5,
@@ -147,7 +173,7 @@ class _MapOverlay extends StatelessWidget {
             ),
           ),
           Positioned(
-            left: 180,
+            left: _pickupLeft - pickupShift,
             top: 113,
             child: _MapCard(
               semanticLabel: '${LocaleKeys.requestPersonMapPickup.tr()} '
@@ -159,7 +185,7 @@ class _MapOverlay extends StatelessWidget {
               options: LocaleKeys.requestPersonMapOptions.tr(),
               accent: _pickupAccent,
               panel: _pickupPanel,
-              width: 130,
+              width: _pickupWidth,
               height: 49,
               leadingWidth: 57,
               topInset: 0,

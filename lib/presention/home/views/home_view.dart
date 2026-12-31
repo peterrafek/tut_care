@@ -51,12 +51,13 @@ class HomeView extends StatelessWidget {
                 bottom: false,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
+                    final width = math.min(
+                      constraints.maxWidth - TcSpacing.s24 * 2 * scale,
+                      TcSizes.contentMaxWidth * scale,
+                    );
                     final cards = HomeCardLayout.of(
                       context,
-                      width: math.min(
-                        constraints.maxWidth - TcSpacing.s24 * 2 * scale,
-                        TcSizes.contentMaxWidth * scale,
-                      ),
+                      width: width,
                       titles: [
                         LocaleKeys.homeRequestPerson.tr(),
                         LocaleKeys.homeAskAi.tr(),
@@ -80,9 +81,9 @@ class HomeView extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const _Header(),
+                                _Header(width: width),
                                 SizedBox(height: _gap * scale),
-                                const TcSizeControl(),
+                                TcSizeControl(width: width),
                                 SizedBox(height: _gap * scale),
                                 Expanded(
                                   child: HomeActionCard(
@@ -144,8 +145,13 @@ class HomeView extends StatelessWidget {
 }
 
 /// "Hi Ahmed", the question under it and the notifications bell.
+///
+/// With large text the bell goes above the text when a word no longer fits
+/// beside it.
 class _Header extends StatelessWidget {
-  const _Header();
+  const _Header({required this.width});
+
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -154,58 +160,78 @@ class _Header extends StatelessWidget {
     final scale = context.tcScale;
     final size = TcSizes.touchPrimary * scale;
 
-    return Row(
-      spacing: TcSpacing.s16 * scale,
+    final greeting = LocaleKeys.homeGreeting.tr(
+      args: [LocaleKeys.homeSampleName.tr()],
+    );
+    final question = LocaleKeys.homeSubtitle.tr();
+    final longestWord = math.max(
+      measureText(context, greeting, t.titleLarge).word,
+      measureText(context, question, t.bodyLarge).word,
+    );
+    final stacked = longestWord > width - TcSpacing.s16 * scale - size;
+
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  LocaleKeys.homeGreeting.tr(
-                    args: [LocaleKeys.homeSampleName.tr()],
-                  ),
-                  style: t.titleLarge.copyWith(color: c.textPrimary),
-                ),
-              ),
-              Text(
-                LocaleKeys.homeSubtitle.tr(),
-                style: t.bodyLarge.copyWith(color: c.textSecondary),
-              ),
-            ],
+        Semantics(
+          header: true,
+          child: TcWholeWords(
+            child: Text(
+              greeting,
+              style: t.titleLarge.copyWith(color: c.textPrimary),
+            ),
           ),
         ),
-        Semantics(
-          button: true,
-          label: LocaleKeys.notificationsAppBarTitle.tr(),
-          onTap: () {},
-          child: ExcludeSemantics(
-            child: Material(
-              color: Colors.transparent,
-              shape: CircleBorder(
-                side: BorderSide(
-                  color: c.borderDefault,
-                  width: TcBorders.regular,
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                // The notifications screen isn't linked from here yet.
-                onTap: () {},
-                child: SizedBox(
-                  width: size,
-                  height: size,
-                  child: Center(
-                    child: TcIcon(AppIcons.bell, color: c.textBrand),
-                  ),
-                ),
+        TcWholeWords(
+          child: Text(
+            question,
+            style: t.bodyLarge.copyWith(color: c.textSecondary),
+          ),
+        ),
+      ],
+    );
+    final bell = Semantics(
+      button: true,
+      label: LocaleKeys.notificationsAppBarTitle.tr(),
+      onTap: () {},
+      child: ExcludeSemantics(
+        child: Material(
+          color: Colors.transparent,
+          shape: CircleBorder(
+            side: BorderSide(
+              color: c.borderDefault,
+              width: TcBorders.regular,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            // The notifications screen isn't linked from here yet.
+            onTap: () {},
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Center(
+                child: TcIcon(AppIcons.bell, color: c.textBrand),
               ),
             ),
           ),
         ),
-      ],
+      ),
+    );
+
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: TcSpacing.s8 * scale,
+        children: [
+          Align(alignment: AlignmentDirectional.centerEnd, child: bell),
+          text,
+        ],
+      );
+    }
+    return Row(
+      spacing: TcSpacing.s16 * scale,
+      children: [Expanded(child: text), bell],
     );
   }
 }

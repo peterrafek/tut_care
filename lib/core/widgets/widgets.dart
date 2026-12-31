@@ -17,5 +17,6 @@ export 'tc_switch.dart';
 export 'tc_sticky_actions.dart';
 export 'tc_system_ui_region.dart';
 export 'tc_text_field.dart';
+export 'tc_whole_words.dart';
 export 'tc_status_chip.dart';
 export 'tc_status_message.dart';

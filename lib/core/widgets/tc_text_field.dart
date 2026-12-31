@@ -5,10 +5,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../accessibility/tc_ui_scale.dart';
 import '../constans/app_icons.dart';
 import '../l10n/locale_keys.dart';
 import '../theme/theme.dart';
 import 'tc_icon.dart';
+import 'tc_whole_words.dart';
 
 /// Figma component "Text Field" (node 218:293).
 ///
@@ -19,6 +21,9 @@ import 'tc_icon.dart';
 /// Field: min height 56, radius md, padding start 16 / end 8, Body/Large.
 /// Borders: default 1.5 `border/default`, focused 3 `border/focus`,
 /// error 2 `border/danger`.
+///
+/// When large text leaves too little room, the padding and the mic keep their
+/// 100% size and the hint goes over several lines instead of being cut off.
 class TcTextField extends StatelessWidget {
   const TcTextField({
     super.key,
@@ -123,51 +128,68 @@ class TcTextField extends StatelessWidget {
       (fieldMinHeight * scale - lineHeight) / 2,
     );
 
-    final field = TextField(
-      controller: controller,
-      focusNode: focusNode,
-      onChanged: onChanged,
-      onSubmitted: onSubmitted,
-      keyboardType: keyboardType,
-      textInputAction: textInputAction,
-      textCapitalization: textCapitalization,
-      autofillHints: autofillHints,
-      inputFormatters: inputFormatters,
-      maxLines: maxLines,
-      minLines: minLines,
-      enabled: enabled,
-      autofocus: autofocus,
-      textDirection: textDirection,
-      textAlign: textAlign,
-      // Reveals the whole box above the keyboard, not just the caret line.
-      scrollPadding: EdgeInsets.all(verticalPadding + TcSpacing.s8 * scale),
-      style: t.bodyLarge.copyWith(color: c.textPrimary),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: t.bodyLarge.copyWith(color: c.textSecondary),
-        filled: true,
-        fillColor: c.bgSurfaceRaised,
-        isDense: true,
-        constraints: BoxConstraints(minHeight: fieldMinHeight * scale),
-        // Figma measures the padding from inside the 1.5 border. Flutter
-        // also keeps 3px free for the caret on the right of the text, which
-        // in RTL is the side the text starts from.
-        contentPadding: EdgeInsetsDirectional.fromSTEB(
-          TcSpacing.s16 * scale + TcBorders.regular - (context.isRtl ? 3 : 0),
-          verticalPadding,
-          TcSpacing.s8 * scale + TcBorders.regular,
-          verticalPadding,
-        ),
-        enabledBorder: idleBorder,
-        disabledBorder: idleBorder,
-        focusedBorder: focusBorder,
-        suffixIcon: onMicTap == null ? null : _micButton(context),
-        suffixIconConstraints: BoxConstraints(
-          minWidth: (TcSizes.fieldVoiceButton + TcSpacing.s8) * scale,
-          minHeight: TcSizes.fieldVoiceButton * scale,
-        ),
-      ),
-    );
+    TextField field({required bool tight}) => TextField(
+          controller: controller,
+          focusNode: focusNode,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          textCapitalization: textCapitalization,
+          autofillHints: autofillHints,
+          inputFormatters: inputFormatters,
+          maxLines: maxLines,
+          minLines: minLines,
+          enabled: enabled,
+          autofocus: autofocus,
+          textDirection: textDirection,
+          textAlign: textAlign,
+          // Reveals the whole box above the keyboard, not just the caret line.
+          scrollPadding: EdgeInsets.all(verticalPadding + TcSpacing.s8 * scale),
+          style: t.bodyLarge.copyWith(color: c.textPrimary),
+          decoration: InputDecoration(
+            hintText: tight ? null : hint,
+            hintStyle: t.bodyLarge.copyWith(color: c.textSecondary),
+            hint: !tight || hint == null
+                ? null
+                : TcWholeWords(
+                    child: Text(
+                      hint!,
+                      textAlign: textAlign,
+                      style: t.bodyLarge.copyWith(color: c.textSecondary),
+                    ),
+                  ),
+            filled: true,
+            fillColor: c.bgSurfaceRaised,
+            isDense: true,
+            constraints: BoxConstraints(minHeight: fieldMinHeight * scale),
+            // Figma measures the padding from inside the 1.5 border. Flutter
+            // also keeps 3px free for the caret on the right of the text, which
+            // in RTL is the side the text starts from.
+            contentPadding: EdgeInsetsDirectional.fromSTEB(
+              TcSpacing.s16 * (tight ? 1 : scale) +
+                  TcBorders.regular -
+                  (context.isRtl ? 3 : 0),
+              verticalPadding,
+              TcSpacing.s8 * (tight ? 1 : scale) + TcBorders.regular,
+              verticalPadding,
+            ),
+            enabledBorder: idleBorder,
+            disabledBorder: idleBorder,
+            focusedBorder: focusBorder,
+            suffixIcon: onMicTap == null
+                ? null
+                : TcUiScale(
+                    factor: tight ? 1 : scale,
+                    child: Builder(builder: _micButton),
+                  ),
+            suffixIconConstraints: BoxConstraints(
+              minWidth: (TcSizes.fieldVoiceButton + TcSpacing.s8) *
+                  (tight ? 1 : scale),
+              minHeight: TcSizes.fieldVoiceButton * (tight ? 1 : scale),
+            ),
+          ),
+        );
 
     final message = _hasError ? errorText : helperText;
 
@@ -177,12 +199,22 @@ class TcTextField extends StatelessWidget {
       children: [
         // The label is read as part of the field, not as separate text.
         ExcludeSemantics(
-          child: Text(
-            label,
-            style: t.labelMedium.copyWith(color: c.textPrimary),
+          child: TcWholeWords(
+            child: Text(
+              label,
+              style: t.labelMedium.copyWith(color: c.textPrimary),
+            ),
           ),
         ),
-        Semantics(label: label, child: field),
+        Semantics(
+          label: label,
+          child: LayoutBuilder(
+            builder: (context, constraints) => field(
+              tight: isLargeText(context) &&
+                  _isTight(context, constraints.maxWidth, bodyStyle),
+            ),
+          ),
+        ),
         if (message != null && message.isNotEmpty)
           Semantics(
             liveRegion: _hasError,
@@ -200,10 +232,12 @@ class TcTextField extends StatelessWidget {
                     ),
                   ),
                 Expanded(
-                  child: Text(
-                    message,
-                    style: t.bodyMedium.copyWith(
-                      color: _hasError ? c.textDanger : c.textSecondary,
+                  child: TcWholeWords(
+                    child: Text(
+                      message,
+                      style: t.bodyMedium.copyWith(
+                        color: _hasError ? c.textDanger : c.textSecondary,
+                      ),
                     ),
                   ),
                 ),
@@ -212,6 +246,21 @@ class TcTextField extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// Whether the hint doesn't fit on one line, or there is hardly room to see
+  /// what is typed.
+  bool _isTight(BuildContext context, double width, TextStyle style) {
+    final scale = context.tcScale;
+    final mic = onMicTap == null
+        ? TcSpacing.s8 * scale
+        : (TcSizes.touchMin + TcSpacing.s8) * scale;
+    final room = width - (TcSpacing.s16 * scale + TcBorders.regular * 2) - mic;
+    final hintWidth =
+        hint == null ? 0.0 : measureText(context, hint!, style).line;
+    final fewLetters =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * 5;
+    return room < math.max(hintWidth, fewLetters);
   }
 
   Widget _micButton(BuildContext context) {

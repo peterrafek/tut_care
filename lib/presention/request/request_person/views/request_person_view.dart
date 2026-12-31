@@ -232,11 +232,13 @@ class _RequestPersonScreenState extends State<_RequestPersonScreen> {
                                 children: [
                                   Semantics(
                                     header: true,
-                                    child: Text(
-                                      title,
-                                      style: RequestPersonStyles.heading(
-                                        context,
-                                      ).copyWith(color: colors.textPrimary),
+                                    child: TcWholeWords(
+                                      child: Text(
+                                        title,
+                                        style: RequestPersonStyles.heading(
+                                          context,
+                                        ).copyWith(color: colors.textPrimary),
+                                      ),
                                     ),
                                   ),
                                   RequestDescriptionCard(

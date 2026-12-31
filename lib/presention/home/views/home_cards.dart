@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constans/app_icons.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/tc_icon.dart';
+import '../../../core/widgets/tc_whole_words.dart';
 
 /// The two looks of a [HomeActionCard].
 enum HomeCardStyle {
@@ -38,13 +39,10 @@ class HomeCardLayout {
     final scaler = MediaQuery.textScalerOf(context);
     var longest = 0.0;
     for (final title in titles) {
-      final painter = TextPainter(
-        text: TextSpan(text: title, style: context.tcText.titleMedium),
-        textDirection: Directionality.of(context),
-        textScaler: scaler,
-      )..layout();
-      longest = math.max(longest, painter.minIntrinsicWidth);
-      painter.dispose();
+      longest = math.max(
+        longest,
+        measureText(context, title, context.tcText.titleMedium).word,
+      );
     }
 
     const padding = HomeActionCard._padding;

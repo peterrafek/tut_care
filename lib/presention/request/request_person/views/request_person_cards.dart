@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart' show MapController;
 import 'package:latlong2/latlong.dart' show LatLng;
@@ -68,6 +70,10 @@ class _RequestCard extends StatelessWidget {
 }
 
 /// "What do you need help with?" — the request text and its Speak button.
+///
+/// When large text leaves too little room for the longest word of the request,
+/// the side padding stops growing with the size, and then the text gets a
+/// little smaller, but never smaller than at 100%.
 class RequestDescriptionCard extends StatelessWidget {
   const RequestDescriptionCard({
     super.key,
@@ -97,14 +103,47 @@ class RequestDescriptionCard extends StatelessWidget {
   static const double _textInset = 2;
   static const double _rtlCaretShift = 4;
 
+  /// Kept free by Flutter for the caret.
+  static const double _caretRoom = 4;
+
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => _card(context, constraints.maxWidth),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, double width) {
     final colors = context.tcColors;
     final scale = context.tcScale;
+    final style = RequestPersonStyles.description(context);
+    final scaler = MediaQuery.textScalerOf(context);
+
+    final longestWord = isLargeText(context)
+        ? measureText(context, controller.text, style).word
+        : 0.0;
+    double room(double padding) =>
+        width -
+        (TcBorders.medium + padding) * 2 -
+        _textInset * scale -
+        _caretRoom;
+    final fits = longestWord <= room(_padding * scale);
+    final side = fits ? _padding * scale : _padding;
+    final textScale = fits
+        ? scaler
+        : TextScaler.linear(
+            math.max(
+              1,
+              scaler.scale(1) * math.min(1, room(side) / longestWord),
+            ),
+          );
 
     return _RequestCard(
       padding: EdgeInsets.symmetric(
-        horizontal: _padding * scale,
+        horizontal: side,
         vertical: _paddingVertical * scale,
       ),
       child: Column(
@@ -121,22 +160,23 @@ class RequestDescriptionCard extends StatelessWidget {
               offset: Offset(context.isRtl ? _rtlCaretShift * scale : 0, 0),
               child: Padding(
                 padding: EdgeInsetsDirectional.only(start: _textInset * scale),
-                child: TextField(
-                  controller: controller,
-                  minLines: 1,
-                  maxLines: null,
-                  keyboardType: TextInputType.multiline,
-                  textCapitalization: TextCapitalization.sentences,
-                  style: RequestPersonStyles.description(
-                    context,
-                  ).copyWith(color: colors.textPrimary),
-                  cursorColor: colors.textBrand,
-                  decoration: const InputDecoration(
-                    isCollapsed: true,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: false,
+                child: MediaQuery(
+                  data: MediaQuery.of(context).copyWith(textScaler: textScale),
+                  child: TextField(
+                    controller: controller,
+                    minLines: 1,
+                    maxLines: null,
+                    keyboardType: TextInputType.multiline,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: style.copyWith(color: colors.textPrimary),
+                    cursorColor: colors.textBrand,
+                    decoration: const InputDecoration(
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                    ),
                   ),
                 ),
               ),
@@ -170,6 +210,9 @@ class RequestDescriptionCard extends StatelessWidget {
 }
 
 /// "Where" — the pickup place, the map and the address field.
+///
+/// When large text leaves too little room for a word beside the pin, the text
+/// goes under it and the side padding stops growing with the size.
 class RequestWhereCard extends StatelessWidget {
   const RequestWhereCard({
     super.key,
@@ -225,11 +268,53 @@ class RequestWhereCard extends StatelessWidget {
   static const double _fieldGap = 10;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => _card(context, constraints.maxWidth),
+      );
+
+  Widget _card(BuildContext context, double width) {
     final colors = context.tcColors;
     final text = context.tcText;
     final scale = context.tcScale;
-    final side = TcSpacing.s16 * scale;
+
+    final longestWord = math.max(
+      measureText(context, title, text.labelLarge).word,
+      measureText(context, location, text.bodyMedium).word,
+    );
+    final besidePin =
+        width - TcBorders.medium * 2 - (TcSpacing.s16 * 3 + _tileSize) * scale;
+    final stacked = longestWord > besidePin;
+    final side = TcSpacing.s16 * (stacked ? 1 : scale);
+
+    final pin = ExcludeSemantics(
+      child: Container(
+        width: _tileSize * scale,
+        height: _tileSize * scale,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: colors.bgBrandSubtle,
+          shape: BoxShape.circle,
+        ),
+        child: TcIcon(AppIcons.mapPin, color: colors.textBrand),
+      ),
+    );
+    final place = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TcWholeWords(
+          child: Text(
+            title,
+            style: text.labelLarge.copyWith(color: colors.textPrimary),
+          ),
+        ),
+        TcWholeWords(
+          child: Text(
+            location,
+            style: text.bodyMedium.copyWith(color: colors.textSecondary),
+          ),
+        ),
+      ],
+    );
 
     return _RequestCard(
       child: Column(
@@ -243,42 +328,16 @@ class RequestWhereCard extends StatelessWidget {
               _headerPadding * scale,
             ),
             child: MergeSemantics(
-              child: Row(
-                spacing: TcSpacing.s16 * scale,
-                children: [
-                  ExcludeSemantics(
-                    child: Container(
-                      width: _tileSize * scale,
-                      height: _tileSize * scale,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: colors.bgBrandSubtle,
-                        shape: BoxShape.circle,
-                      ),
-                      child: TcIcon(AppIcons.mapPin, color: colors.textBrand),
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
+              child: stacked
+                  ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: text.labelLarge.copyWith(
-                            color: colors.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          location,
-                          style: text.bodyMedium.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ],
+                      spacing: TcSpacing.s8 * scale,
+                      children: [pin, place],
+                    )
+                  : Row(
+                      spacing: TcSpacing.s16 * scale,
+                      children: [pin, Expanded(child: place)],
                     ),
-                  ),
-                ],
-              ),
             ),
           ),
           RequestMap(
@@ -329,6 +388,8 @@ class RequestWhereCard extends StatelessWidget {
 /// Read by screen readers as one value ("Your offer · pay cash after,
 /// 80 EGP"), announced when it changes; the − and + buttons are separate,
 /// labelled buttons.
+///
+/// When large text doesn't fit between the buttons, it goes above them.
 class RequestPriceCard extends StatelessWidget {
   const RequestPriceCard({
     super.key,
@@ -350,69 +411,135 @@ class RequestPriceCard extends StatelessWidget {
   final VoidCallback? onIncrease;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => _card(context, constraints.maxWidth),
+      );
+
+  Widget _card(BuildContext context, double width) {
     final colors = context.tcColors;
     final scale = context.tcScale;
+    final priceStyle = RequestPersonStyles.price(context);
+    final captionStyle = RequestPersonStyles.priceCaption(context);
+    final side = TcSpacing.s12 * scale;
+    final vertical = TcSpacing.s16 * scale + 2;
+    final button = TcSizes.touchPrimary * scale;
+    final gap = TcSpacing.s8 * scale;
+
+    final between = width - (TcBorders.medium + side + button + gap) * 2;
+    final stacked = isLargeText(context) &&
+        !_fitsBetween(
+          context,
+          Size(between, button + vertical * 2),
+          priceStyle,
+          captionStyle,
+        );
+
+    final text = Semantics(
+      container: true,
+      liveRegion: true,
+      label: caption,
+      value: price,
+      child: ExcludeSemantics(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TcWholeWords(
+              oneLine: stacked,
+              child: Text(
+                price,
+                textAlign: TextAlign.center,
+                style: priceStyle.copyWith(color: colors.textPrimary),
+              ),
+            ),
+            TcWholeWords(
+              child: Text(
+                caption,
+                textAlign: TextAlign.center,
+                style: captionStyle.copyWith(color: colors.textSecondary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final minus = _StepButton(
+      icon: AppIcons.minus,
+      label: decreaseLabel,
+      onTap: onDecrease,
+    );
+    final plus = _StepButton(
+      icon: AppIcons.plus,
+      label: increaseLabel,
+      onTap: onIncrease,
+    );
 
     return _RequestCard(
       padding: EdgeInsets.symmetric(
-        horizontal: TcSpacing.s12 * scale,
-        vertical: TcSpacing.s16 * scale + 2,
+        horizontal: stacked ? TcSpacing.s12 : side,
+        vertical: vertical,
       ),
-      child: Row(
-        spacing: TcSpacing.s8 * scale,
-        children: [
-          _StepButton(
-            icon: AppIcons.minus,
-            label: decreaseLabel,
-            onTap: onDecrease,
-          ),
-          Expanded(
-            // The price and caption (60) are a little taller than the
-            // buttons (56); as in the design they centre on the buttons and
-            // use the card's padding instead of making the card taller.
-            child: SizedBox(
-              height: TcSizes.touchPrimary * scale,
-              child: OverflowBox(
-                maxHeight: double.infinity,
-                child: Semantics(
-                  container: true,
-                  liveRegion: true,
-                  label: caption,
-                  value: price,
-                  child: ExcludeSemantics(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          price,
-                          textAlign: TextAlign.center,
-                          style: RequestPersonStyles.price(
-                            context,
-                          ).copyWith(color: colors.textPrimary),
-                        ),
-                        Text(
-                          caption,
-                          textAlign: TextAlign.center,
-                          style: RequestPersonStyles.priceCaption(
-                            context,
-                          ).copyWith(color: colors.textSecondary),
-                        ),
-                      ],
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: [
+                text,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: gap,
+                  // They share the width when two full-size ones don't fit.
+                  children: [Flexible(child: minus), Flexible(child: plus)],
+                ),
+              ],
+            )
+          : Row(
+              spacing: gap,
+              children: [
+                minus,
+                Expanded(
+                  // The price and caption (60) are a little taller than the
+                  // buttons (56); as in the design they centre on the buttons
+                  // and use the card's padding instead of making the card
+                  // taller.
+                  child: SizedBox(
+                    height: button,
+                    child: OverflowBox(
+                      maxHeight: double.infinity,
+                      child: text,
                     ),
                   ),
                 ),
-              ),
+                plus,
+              ],
             ),
-          ),
-          _StepButton(
-            icon: AppIcons.plus,
-            label: increaseLabel,
-            onTap: onIncrease,
-          ),
-        ],
-      ),
     );
+  }
+
+  /// Whether the price fits on one line and the text isn't taller than the
+  /// card, in the [space] between the buttons.
+  bool _fitsBetween(
+    BuildContext context,
+    Size space,
+    TextStyle priceStyle,
+    TextStyle captionStyle,
+  ) {
+    if (measureText(context, price, priceStyle).line > space.width ||
+        measureText(context, caption, captionStyle).word > space.width) {
+      return false;
+    }
+    final height = measureText(
+          context,
+          price,
+          priceStyle,
+          maxWidth: space.width,
+        ).height +
+        measureText(
+          context,
+          caption,
+          captionStyle,
+          maxWidth: space.width,
+        ).height;
+    return height <= space.height;
   }
 }
 
@@ -444,14 +571,17 @@ class _StepButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: Center(
-              child: TcIcon(
-                icon,
-                size: TcSizes.iconInTile,
-                color: enabled ? colors.textBrand : colors.textDisabled,
+          // A circle that gets smaller when there isn't room for it.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: size),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Center(
+                child: TcIcon(
+                  icon,
+                  size: TcSizes.iconInTile,
+                  color: enabled ? colors.textBrand : colors.textDisabled,
+                ),
               ),
             ),
           ),

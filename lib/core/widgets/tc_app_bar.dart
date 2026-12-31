@@ -5,11 +5,15 @@ import '../constans/app_icons.dart';
 import '../l10n/locale_keys.dart';
 import '../theme/theme.dart';
 import 'tc_icon.dart';
+import 'tc_whole_words.dart';
 
 /// Figma component "App Bar" (node 218:72).
 ///
 /// 48×48 back button labelled "Back", a centred title announced as the screen
 /// header, and an empty 48×48 end slot that keeps the title centred.
+///
+/// When large text leaves too little room for the title's longest word, the
+/// title takes the empty slot too.
 class TcAppBar extends StatelessWidget {
   const TcAppBar({
     super.key,
@@ -33,6 +37,8 @@ class TcAppBar extends StatelessWidget {
     final colors = context.tcColors;
     final scale = context.tcScale;
     final slotSize = TcSizes.touchMin * scale;
+    final style = titleStyle ?? context.tcText.titleMedium;
+    final longestWord = measureText(context, title, style).word;
 
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: _minHeight * scale),
@@ -40,41 +46,45 @@ class TcAppBar extends StatelessWidget {
         padding: EdgeInsetsDirectional.symmetric(
           horizontal: TcSpacing.s8 * scale,
         ),
-        child: Row(
-          spacing: TcSpacing.s4 * scale,
-          children: [
-            MergeSemantics(
-              child: Semantics(
-                label: LocaleKeys.commonBack.tr(),
-                child: IconButton(
-                  onPressed: onBack ?? () => Navigator.maybePop(context),
-                  padding: EdgeInsets.zero,
-                  constraints: BoxConstraints.tight(Size.square(slotSize)),
-                  style: const ButtonStyle(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  icon: TcIcon(
-                    AppIcons.chevronLeft,
-                    color: colors.textPrimary,
-                    matchTextDirection: true,
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: (titleStyle ?? context.tcText.titleMedium).copyWith(
-                    color: colors.textPrimary,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            spacing: TcSpacing.s4 * scale,
+            children: [
+              MergeSemantics(
+                child: Semantics(
+                  label: LocaleKeys.commonBack.tr(),
+                  child: IconButton(
+                    onPressed: onBack ?? () => Navigator.maybePop(context),
+                    padding: EdgeInsets.zero,
+                    constraints: BoxConstraints.tight(Size.square(slotSize)),
+                    style: const ButtonStyle(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: TcIcon(
+                      AppIcons.chevronLeft,
+                      color: colors.textPrimary,
+                      matchTextDirection: true,
+                    ),
                   ),
                 ),
               ),
-            ),
-            SizedBox.square(dimension: slotSize),
-          ],
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: TcWholeWords(
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: style.copyWith(color: colors.textPrimary),
+                    ),
+                  ),
+                ),
+              ),
+              if (longestWord <=
+                  constraints.maxWidth - (slotSize + TcSpacing.s4 * scale) * 2)
+                SizedBox.square(dimension: slotSize),
+            ],
+          ),
         ),
       ),
     );

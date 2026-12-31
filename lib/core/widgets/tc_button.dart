@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 import 'tc_icon.dart';
+import 'tc_whole_words.dart';
 
 /// Figma "Button" styles. Use one [primary] per screen.
 enum TcButtonVariant { primary, secondary, tertiary, danger }
@@ -11,6 +14,9 @@ enum TcButtonVariant { primary, secondary, tertiary, danger }
 /// Pill, min height 56, horizontal padding 24, gap 8, Label/Large text.
 /// States follow Figma: Pressed, Focused (3px `border/focus` ring for
 /// keyboard / switch access) and Disabled (`onPressed == null`).
+///
+/// When large text leaves too little room, the label is never broken inside a
+/// word: the side padding shrinks first, then the icon and label together.
 class TcButton extends StatelessWidget {
   const TcButton({
     super.key,
@@ -47,6 +53,9 @@ class TcButton extends StatelessWidget {
   /// Horizontal padding at 100%; compact rows of several buttons reduce it.
   final double horizontalPadding;
 
+  /// The least [horizontalPadding] is reduced to, at any size.
+  static const double _minHorizontalPadding = TcSpacing.s16;
+
   /// Minimum height at 100% (Figma: 56, 48 for in-card links).
   final double minHeight;
 
@@ -69,31 +78,54 @@ class TcButton extends StatelessWidget {
       // While loading the button stays enabled-looking but does nothing.
       onPressed: loading && onPressed != null ? () {} : onPressed,
       style: _style(context, scale),
-      child: loading
-          ? Semantics(
-              label: label,
-              enabled: false,
-              child: ExcludeSemantics(child: _Spinner(scale: scale)),
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: contentGap * scale,
-              children: [
-                if (icon != null) TcIcon(icon!),
-                // Full-width buttons let long labels (large text) wrap; a
-                // hugging button has unbounded width, where Flexible would throw.
-                expand ? Flexible(child: text) : text,
-                if (trailingIcon != null)
-                  TcIcon(
-                    trailingIcon!,
-                    size: trailingIconSize,
-                    matchTextDirection: true,
-                  ),
-              ],
-            ),
+      child: TcWholeWords(
+        sidePadding: horizontalPadding * scale,
+        minSidePadding: math.min(
+          horizontalPadding * scale,
+          _minHorizontalPadding,
+        ),
+        // A hugging button keeps its label on one line.
+        oneLine: !expand,
+        child: loading
+            ? Semantics(
+                label: label,
+                enabled: false,
+                child: ExcludeSemantics(child: _Spinner(scale: scale)),
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: contentGap * scale,
+                children: [
+                  if (icon != null) TcIcon(icon!),
+                  // Full-width buttons let long labels (large text) wrap; a
+                  // hugging button has unbounded width, where Flexible would throw.
+                  expand ? Flexible(child: text) : text,
+                  if (trailingIcon != null)
+                    TcIcon(
+                      trailingIcon!,
+                      size: trailingIconSize,
+                      matchTextDirection: true,
+                    ),
+                ],
+              ),
+      ),
     );
     return expand ? SizedBox(width: double.infinity, child: button) : button;
+  }
+
+  /// A pill. A large label on several lines makes the button so tall that
+  /// round ends would cut into the text, so its corners then stay as round as
+  /// a one-line button's.
+  OutlinedBorder _shape(BuildContext context, double scale, TextStyle style) {
+    if (!isLargeText(context)) return const StadiumBorder();
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    final oneLine =
+        math.max(minHeight * scale, line + TcSpacing.s8 * 2 * scale);
+    return RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(oneLine / 2),
+    );
   }
 
   ButtonStyle _style(BuildContext context, double scale) {
@@ -138,20 +170,17 @@ class TcButton extends StatelessWidget {
       return BorderSide.none;
     }
 
+    final textStyle = labelStyle ?? context.tcText.labelLarge;
     return ButtonStyle(
       minimumSize: WidgetStatePropertyAll(
         Size(TcSizes.touchPrimary * scale, minHeight * scale),
       ),
       padding: WidgetStatePropertyAll(
-        EdgeInsetsDirectional.symmetric(
-          horizontal: horizontalPadding * scale,
-          vertical: TcSpacing.s8 * scale,
-        ),
+        // The horizontal padding is around the content: see [TcWholeWords].
+        EdgeInsets.symmetric(vertical: TcSpacing.s8 * scale),
       ),
-      shape: const WidgetStatePropertyAll(StadiumBorder()),
-      textStyle: WidgetStatePropertyAll(
-        labelStyle ?? context.tcText.labelLarge,
-      ),
+      shape: WidgetStatePropertyAll(_shape(context, scale, textStyle)),
+      textStyle: WidgetStatePropertyAll(textStyle),
       backgroundColor: WidgetStateProperty.resolveWith(background),
       foregroundColor: WidgetStateProperty.resolveWith(foreground),
       iconColor: WidgetStateProperty.resolveWith(foreground),

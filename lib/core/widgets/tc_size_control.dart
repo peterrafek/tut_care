@@ -10,6 +10,7 @@ import '../constans/app_icons.dart';
 import '../l10n/locale_keys.dart';
 import '../theme/theme.dart';
 import 'tc_icon.dart';
+import 'tc_whole_words.dart';
 
 /// Figma component "Size Control" (node 377:50865), already connected to
 /// [AppPreferencesCubit]. Drop it into Home / Live as is.
@@ -18,7 +19,10 @@ import 'tc_icon.dart';
 /// at 100%. Scales text, buttons and spacing app-wide, and is the same value
 /// as Settings → Accessibility → Text size.
 class TcSizeControl extends StatelessWidget {
-  const TcSizeControl({super.key});
+  const TcSizeControl({super.key, required this.width});
+
+  /// See [TcSizeControlView.width].
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +30,7 @@ class TcSizeControl extends StatelessWidget {
       builder: (context, prefs) {
         final cubit = context.read<AppPreferencesCubit>();
         return TcSizeControlView(
+          width: width,
           percent: prefs.uiScalePercent,
           showReset: !prefs.isDefaultUiScale,
           onDecrease: prefs.canDecreaseUiScale
@@ -47,17 +52,25 @@ class TcSizeControl extends StatelessWidget {
 /// the 1.5px `border/default`), gap 8.
 /// 56px round − (brand-subtle) and + (brand) buttons with 28px icons.
 /// Keeps its own size whatever the setting is (see [build]).
+///
+/// The page's margins do grow, so the control gets narrower. Once the text
+/// would no longer be readable beside Reset, Reset goes under it.
 /// Screen readers get one adjustable element:
 /// "Text & button size, 130 percent" — swipe up / down to change.
 class TcSizeControlView extends StatelessWidget {
   const TcSizeControlView({
     super.key,
+    required this.width,
     required this.percent,
     required this.showReset,
     required this.onDecrease,
     required this.onIncrease,
     required this.onReset,
   });
+
+  /// The width the control gets on its page. Passed in because the pages it is
+  /// on measure their content first, which rules out a `LayoutBuilder` here.
+  final double width;
 
   final int percent;
   final bool showReset;
@@ -68,6 +81,9 @@ class TcSizeControlView extends StatelessWidget {
   static const double _minHeight = 68;
   static const double _padding = 6;
   static const double _resetHeight = 48;
+
+  /// How much the title may shrink to stay beside Reset.
+  static const double _minTitleScale = .65;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +108,40 @@ class TcSizeControlView extends StatelessWidget {
 
     String percentLabel(int value) =>
         LocaleKeys.commonPercentValue.tr(args: ['$value']);
+
+    final resetLabel = LocaleKeys.sizeControlReset.tr();
+    // What is left between the round buttons.
+    final middle = width -
+        (_padding * 2 + (TcSizes.touchPrimary + TcSpacing.s8) * 2) * scale;
+    final besideReset = middle -
+        measureText(context, resetLabel, t.labelMedium).line -
+        (TcSpacing.s12 * 2 + TcSpacing.s8) * scale;
+    final resetBelow = showReset &&
+        besideReset <
+            measureText(context, title, t.caption).line * _minTitleScale;
+
+    final titleText = Text(
+      title,
+      maxLines: resetBelow ? null : 1,
+      textAlign: TextAlign.center,
+      style: t.caption.copyWith(color: c.textSecondary),
+    );
+    final reset = Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onReset,
+        borderRadius: TcRadius.fullAll,
+        child: Container(
+          constraints: BoxConstraints(minHeight: _resetHeight * scale),
+          padding: EdgeInsets.symmetric(horizontal: TcSpacing.s12 * scale),
+          alignment: Alignment.center,
+          child: Text(
+            resetLabel,
+            style: t.labelMedium.copyWith(color: c.textBrand),
+          ),
+        ),
+      ),
+    );
 
     return Semantics(
       container: true,
@@ -120,51 +170,34 @@ class TcSizeControlView extends StatelessWidget {
               onTap: onDecrease,
             ),
             Expanded(
-              child: ExcludeSemantics(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // One line even when the page margins grow with the size
-                    // and leave less room (it shrinks a little instead).
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        style: t.caption.copyWith(color: c.textSecondary),
-                      ),
-                    ),
-                    Text(
-                      '$percent%',
-                      textAlign: TextAlign.center,
-                      style: t.titleMedium.copyWith(color: c.textPrimary),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (showReset)
-              Semantics(
-                button: true,
-                child: InkWell(
-                  onTap: onReset,
-                  borderRadius: TcRadius.fullAll,
-                  child: Container(
-                    constraints: BoxConstraints(
-                      minHeight: _resetHeight * scale,
-                    ),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: TcSpacing.s12 * scale,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      LocaleKeys.sizeControlReset.tr(),
-                      style: t.labelMedium.copyWith(color: c.textBrand),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ExcludeSemantics(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // One line beside Reset even when the page margins
+                        // leave less room (it shrinks a little instead).
+                        if (resetBelow)
+                          TcWholeWords(child: titleText)
+                        else
+                          FittedBox(fit: BoxFit.scaleDown, child: titleText),
+                        TcWholeWords(
+                          child: Text(
+                            '$percent%',
+                            textAlign: TextAlign.center,
+                            style: t.titleMedium.copyWith(color: c.textPrimary),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
+                  if (resetBelow) reset,
+                ],
               ),
+            ),
+            if (showReset && !resetBelow) reset,
             _RoundButton(
               icon: AppIcons.plus,
               background: c.bgBrand,
