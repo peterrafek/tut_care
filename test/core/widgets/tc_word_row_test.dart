@@ -23,7 +23,7 @@ Future<void> _pump(
     gap: 16,
     padding: padding,
     stackedPadding: stackedPadding,
-    trailingBelow: below,
+    whenStacked: below ? TcWordRowTrailing.belowEnd : TcWordRowTrailing.beside,
     leading:
         leading ? const SizedBox(key: _leading, width: 40, height: 40) : null,
     trailing: const SizedBox(key: _trailing, width: 60, height: 30),

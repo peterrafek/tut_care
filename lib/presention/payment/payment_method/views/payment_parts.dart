@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
@@ -45,7 +46,6 @@ class PaymentTotalCard extends StatelessWidget {
         child: Container(
           width: double.infinity,
           padding: EdgeInsetsDirectional.symmetric(
-            horizontal: TcSpacing.s20 * scale,
             vertical: TcSpacing.s16 * scale,
           ),
           decoration: BoxDecoration(
@@ -57,45 +57,43 @@ class PaymentTotalCard extends StatelessWidget {
             ),
           ),
           child: ExcludeSemantics(
-            child: Row(
-              spacing: TcSpacing.s12 * scale,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            child: TcWordRow(
+              gap: TcSpacing.s12 * scale,
+              padding: TcSpacing.s20 * scale,
+              stackedPadding: TcSpacing.s20,
+              stackedGap: TcSpacing.s8 * scale,
+              whenStacked: TcWordRowTrailing.belowStart,
+              trailing: _TripFareChip(
+                label: chip,
+                background: c.bgChoiceTile,
+                foreground: c.textChoiceAccent,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: t.caption.copyWith(color: c.textOnChoiceMuted),
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    spacing: TcSpacing.s8 * scale,
                     children: [
                       Text(
-                        label,
-                        style: t.caption.copyWith(color: c.textOnChoiceMuted),
+                        amount,
+                        style: t.display.copyWith(color: c.textOnChoice),
                       ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        spacing: TcSpacing.s8 * scale,
-                        children: [
-                          Text(
-                            amount,
-                            style: t.display.copyWith(color: c.textOnChoice),
-                          ),
-                          Flexible(
-                            child: Text(
-                              currency,
-                              style: t.labelMedium.copyWith(
-                                color: c.textOnChoice,
-                              ),
-                            ),
-                          ),
-                        ],
+                      Flexible(
+                        child: Text(
+                          currency,
+                          style: t.labelMedium.copyWith(color: c.textOnChoice),
+                        ),
                       ),
                     ],
                   ),
-                ),
-                _TripFareChip(
-                  label: chip,
-                  background: c.bgChoiceTile,
-                  foreground: c.textChoiceAccent,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -195,12 +193,18 @@ class PaymentMethodTile extends StatelessWidget {
     // The border is thicker when selected; the padding gives that back so
     // every row is the same height.
     final inset = (_selectedBorder - borderWidth) / 2;
+    // The sides don't grow with large text, which needs the width.
+    final side = math.min(1, scale);
+    // Closer to the edge beside the delete button's own empty border, which
+    // large text puts on another line.
+    final end =
+        trailing == null || isLargeText(context) ? _rowPaddingH : TcSpacing.s4;
 
     final row = Container(
       padding: EdgeInsetsDirectional.fromSTEB(
-        (_rowPaddingH + inset) * scale,
+        (_rowPaddingH + inset) * side,
         (_rowPaddingV + inset) * scale,
-        ((trailing == null ? _rowPaddingH : TcSpacing.s4) + inset) * scale,
+        (end + inset) * side,
         (_rowPaddingV + inset) * scale,
       ),
       decoration: BoxDecoration(
@@ -213,60 +217,49 @@ class PaymentMethodTile extends StatelessWidget {
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: _rowInnerHeight * scale),
-        child: Row(
-          children: [
-            // Icon, words and radio are one radio button for a screen reader;
-            // the delete button beside them is its own button.
-            Expanded(
-              child: Semantics(
-                checked: selected,
-                inMutuallyExclusiveGroup: true,
-                label: '$title, $subtitle',
-                onTap: onTap,
-                excludeSemantics: true,
-                child: Row(
-                  spacing: TcSpacing.s12 * scale,
-                  children: [
-                    Container(
-                      width: _tileSize * scale,
-                      height: _tileSize * scale,
-                      clipBehavior: Clip.antiAlias,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: selected ? c.bgSurfaceRaised : c.bgBrandSubtle,
-                        borderRadius: TcRadius.smAll,
-                      ),
-                      child: logo ??
-                          TcIcon(icon!, size: _tileIcon, color: c.textBrand),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            title,
-                            style: t.labelMedium.copyWith(
-                              color: c.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            subtitle,
-                            style: t.caption.copyWith(color: c.textSecondary),
-                          ),
-                        ],
-                      ),
-                    ),
-                    _Radio(selected: selected),
-                  ],
+        // Icon, words and radio are one radio button for a screen reader; the
+        // delete button beside them is its own button.
+        child: TcWordRow(
+          gap: TcSpacing.s12 * scale,
+          trailing: trailing,
+          child: Semantics(
+            checked: selected,
+            inMutuallyExclusiveGroup: true,
+            label: '$title, $subtitle',
+            onTap: onTap,
+            excludeSemantics: true,
+            child: TcWordRow(
+              gap: TcSpacing.s12 * scale,
+              stackedGap: TcSpacing.s8 * scale,
+              leading: Container(
+                width: _tileSize * scale,
+                height: _tileSize * scale,
+                clipBehavior: Clip.antiAlias,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: selected ? c.bgSurfaceRaised : c.bgBrandSubtle,
+                  borderRadius: TcRadius.smAll,
                 ),
+                child:
+                    logo ?? TcIcon(icon!, size: _tileIcon, color: c.textBrand),
+              ),
+              trailing: _Radio(selected: selected),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: t.labelMedium.copyWith(color: c.textPrimary),
+                  ),
+                  Text(
+                    subtitle,
+                    style: t.caption.copyWith(color: c.textSecondary),
+                  ),
+                ],
               ),
             ),
-            if (trailing != null) ...[
-              SizedBox(width: TcSpacing.s12 * scale),
-              trailing!,
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -407,26 +400,29 @@ class PaymentAddCardButton extends StatelessWidget {
               child: Center(
                 child: Padding(
                   padding: EdgeInsetsDirectional.symmetric(
-                    horizontal: TcSpacing.s16 * scale,
                     vertical: TcSpacing.s8 * scale,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: TcSpacing.s4 * scale,
-                    children: [
-                      TcIcon(AppIcons.plus,
-                          size: TcSizes.icon, color: c.textBrand),
-                      Flexible(
-                        child: Text(
-                          label,
-                          textAlign: TextAlign.center,
-                          style: context.tcText.caption.copyWith(
-                            color: c.textBrand,
-                            fontWeight: FontWeight.w600,
+                  child: TcWholeWords(
+                    sidePadding: TcSpacing.s16 * scale,
+                    minSidePadding: TcSpacing.s8,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: TcSpacing.s4 * scale,
+                      children: [
+                        TcIcon(AppIcons.plus,
+                            size: TcSizes.icon, color: c.textBrand),
+                        Flexible(
+                          child: Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            style: context.tcText.caption.copyWith(
+                              color: c.textBrand,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -462,8 +458,9 @@ class PaymentTransferPanel extends StatelessWidget {
       color: c.borderSubtle,
     );
     return Container(
+      // The sides don't grow with large text, which needs the width.
       padding: EdgeInsetsDirectional.symmetric(
-        horizontal: TcSpacing.s16 * scale,
+        horizontal: TcSpacing.s16 * math.min(1, scale),
       ),
       decoration: BoxDecoration(
         color: c.bgSurfaceRaised,
@@ -481,9 +478,11 @@ class PaymentTransferPanel extends StatelessWidget {
             padding: EdgeInsetsDirectional.symmetric(
               vertical: TcSpacing.s12 * scale,
             ),
-            child: Text(
-              instructions,
-              style: context.tcText.caption.copyWith(color: c.textSecondary),
+            child: TcWholeWords(
+              child: Text(
+                instructions,
+                style: context.tcText.caption.copyWith(color: c.textSecondary),
+              ),
             ),
           ),
         ],
@@ -506,59 +505,48 @@ class _CopyRow extends StatelessWidget {
       constraints: BoxConstraints(
         minHeight: TcSizes.touchMin * context.tcScale,
       ),
-      child: Row(
-        spacing: TcSpacing.s8 * context.tcScale,
-        children: [
-          // Label at the start, value at the end; the label can take up to
-          // two fifths of the room and the value three fifths, so a long value wraps instead of running out of the
-          // card (large text).
-          Expanded(
-            child: ExcludeSemantics(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                spacing: TcSpacing.s8 * context.tcScale,
-                children: [
-                  Flexible(
-                    flex: 2,
-                    child: Text(
-                      label,
-                      style: t.caption.copyWith(color: c.textSecondary),
-                    ),
-                  ),
-                  Flexible(
-                    flex: 3,
-                    child: Text(
-                      value,
-                      textAlign: TextAlign.end,
-                      style: t.labelMedium.copyWith(color: c.textPrimary),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          // The label is the button's name: "Payment code", "Amount".
-          Semantics(
-            button: true,
-            label: '$label, $value',
-            excludeSemantics: true,
+      child: TcWordRow(
+        gap: TcSpacing.s8 * context.tcScale,
+        // The label is the button's name: "Payment code", "Amount".
+        trailing: Semantics(
+          button: true,
+          label: '$label, $value',
+          excludeSemantics: true,
+          onTap: () => Clipboard.setData(ClipboardData(text: value)),
+          child: InkResponse(
             onTap: () => Clipboard.setData(ClipboardData(text: value)),
-            child: InkResponse(
-              onTap: () => Clipboard.setData(ClipboardData(text: value)),
-              radius: TcSizes.touchMin * context.tcScale / 2,
-              child: SizedBox.square(
-                dimension: TcSizes.touchMin * context.tcScale,
-                child: Center(
-                  child: TcIcon(
-                    AppIcons.copy,
-                    size: TcSizes.icon,
-                    color: c.textBrand,
-                  ),
+            radius: TcSizes.touchMin * context.tcScale / 2,
+            child: SizedBox.square(
+              dimension: TcSizes.touchMin * context.tcScale,
+              child: Center(
+                child: TcIcon(
+                  AppIcons.copy,
+                  size: TcSizes.icon,
+                  color: c.textBrand,
                 ),
               ),
             ),
           ),
-        ],
+        ),
+        // Label at the start, value at the end; the label can take up to two
+        // fifths of the room and the value three fifths, so a long value
+        // wraps. With large text the value goes under the label.
+        child: ExcludeSemantics(
+          child: TcWordRow(
+            gap: TcSpacing.s8 * context.tcScale,
+            maxTextShare: .4,
+            whenStacked: TcWordRowTrailing.belowEnd,
+            trailing: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: t.labelMedium.copyWith(color: c.textPrimary),
+            ),
+            child: Text(
+              label,
+              style: t.caption.copyWith(color: c.textSecondary),
+            ),
+          ),
+        ),
       ),
     );
   }

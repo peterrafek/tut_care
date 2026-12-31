@@ -26,9 +26,9 @@ class TcWordRow
     this.padding = 0,
     double? stackedPadding,
     this.stackedGap = TcSpacing.s8,
-    this.minTextWidth = 0,
     this.maxTrailingShare = 1,
-    this.trailingBelow = false,
+    this.maxTextShare,
+    this.whenStacked = TcWordRowTrailing.beside,
     this.alignTop = false,
   }) : stackedPadding = stackedPadding ?? padding;
 
@@ -46,20 +46,18 @@ class TcWordRow
   final double padding;
   final double stackedPadding;
 
-  /// Above the text (and above [trailing] with [trailingBelow]) when they are
-  /// on their own lines. Already scaled.
+  /// Between the lines when the parts are under each other. Already scaled.
   final double stackedGap;
-
-  /// The text also goes under the row when it would get less than this, unless
-  /// it is shorter.
-  final double minTextWidth;
 
   /// How much of the row [trailing] may take before its own text wraps.
   final double maxTrailingShare;
 
-  /// For a [trailing] that is text, such as a price: it goes under [child]
-  /// instead of above it.
-  final bool trailingBelow;
+  /// For a label and a value: both wrap, the label within this share of the
+  /// row and [trailing] within the rest. Replaces [maxTrailingShare].
+  final double? maxTextShare;
+
+  /// Where [trailing] goes when the words don't fit in one row.
+  final TcWordRowTrailing whenStacked;
 
   /// Lines the parts of the row up at the top instead of in the middle.
   final bool alignTop;
@@ -67,12 +65,17 @@ class TcWordRow
   /// What the space before [trailing] can shrink to.
   static const double _minTrailingGap = TcSpacing.s8;
 
+  /// Large text also goes under the row when it would get less than this,
+  /// unless it is shorter.
+  static const double _minLargeTextWidth = 96;
+
   @override
   Iterable<TcWordRowSlot> get slots => TcWordRowSlot.values;
 
   @override
   Widget? childForSlot(TcWordRowSlot slot) => switch (slot) {
-        TcWordRowSlot.leading => leading,
+        TcWordRowSlot.leading =>
+          leading == null ? null : TcWholeWords(child: leading!),
         TcWordRowSlot.text => TcWholeWords(child: child),
         TcWordRowSlot.trailing =>
           trailing == null ? null : TcWholeWords(child: trailing!),
@@ -83,14 +86,33 @@ class TcWordRow
       createRenderObject(
     BuildContext context,
   ) =>
-          _RenderWordRow(this, Directionality.of(context));
+          _RenderWordRow(
+              this, Directionality.of(context), _minTextWidth(context));
+
+  static double _minTextWidth(BuildContext context) =>
+      isLargeText(context) ? _minLargeTextWidth : 0;
 
   @override
   void updateRenderObject(
     BuildContext context,
     covariant RenderObject renderObject,
   ) =>
-      (renderObject as _RenderWordRow).update(this, Directionality.of(context));
+      (renderObject as _RenderWordRow).update(
+        this,
+        Directionality.of(context),
+        _minTextWidth(context),
+      );
+}
+
+/// Where the trailing part of a [TcWordRow] goes when the words don't fit.
+enum TcWordRowTrailing {
+  /// Stays on the line of the icon, with the text under both. Without an icon
+  /// it goes under the text, at the end.
+  beside,
+
+  /// Under the text.
+  belowStart,
+  belowEnd,
 }
 
 /// The parts of a [TcWordRow].
@@ -100,23 +122,26 @@ typedef _Layouter = Size Function(RenderBox child, BoxConstraints constraints);
 
 class _RenderWordRow extends RenderBox
     with SlottedContainerRenderObjectMixin<TcWordRowSlot, RenderBox> {
-  _RenderWordRow(this._row, this._direction);
+  _RenderWordRow(this._row, this._direction, this._minTextWidth);
 
   TcWordRow _row;
   TextDirection _direction;
+  double _minTextWidth;
 
-  void update(TcWordRow row, TextDirection direction) {
+  void update(TcWordRow row, TextDirection direction, double minTextWidth) {
     final same = row.gap == _row.gap &&
         row.padding == _row.padding &&
         row.stackedPadding == _row.stackedPadding &&
         row.stackedGap == _row.stackedGap &&
-        row.minTextWidth == _row.minTextWidth &&
         row.maxTrailingShare == _row.maxTrailingShare &&
-        row.trailingBelow == _row.trailingBelow &&
+        row.maxTextShare == _row.maxTextShare &&
+        row.whenStacked == _row.whenStacked &&
+        minTextWidth == _minTextWidth &&
         row.alignTop == _row.alignTop &&
         direction == _direction;
     _row = row;
     _direction = direction;
+    _minTextWidth = minTextWidth;
     if (!same) markNeedsLayout();
   }
 
@@ -146,9 +171,16 @@ class _RenderWordRow extends RenderBox
     final beforeText = leading == null ? 0.0 : leadingWidth + _row.gap;
     final needed = math.max(
       _min(text),
-      math.min(_row.minTextWidth, _max(text)),
+      math.min(_minTextWidth, _max(text)),
     );
-    final trailingRoom = room * _row.maxTrailingShare;
+    // What the text and the trailing part can share.
+    final shared = math.max(0.0, room - beforeText - _row.gap);
+    final textRoom = _row.maxTextShare == null
+        ? double.infinity
+        : shared * _row.maxTextShare!;
+    final trailingRoom = _row.maxTextShare == null
+        ? room * _row.maxTrailingShare
+        : shared - textRoom;
     final trailingWidth = math.min(_max(trailing), trailingRoom);
     // What is left for the space before the trailing part.
     final spare = room - beforeText - trailingWidth - needed;
@@ -157,6 +189,7 @@ class _RenderWordRow extends RenderBox
     final inRow = trailing == null
         ? spare >= -nearly
         : spare >= math.min(_row.gap, TcWordRow._minTrailingGap) - nearly &&
+            needed <= textRoom + nearly &&
             _min(trailing) <= trailingRoom + nearly;
     if (inRow) {
       final gap = trailing == null ? 0.0 : math.min(_row.gap, spare);
@@ -171,10 +204,12 @@ class _RenderWordRow extends RenderBox
         trailing: trailing,
         trailingWidth: trailingWidth,
         trailingGap: gap,
+        textRoom: trailing == null ? double.infinity : textRoom,
       );
     }
 
-    final below = trailing != null && (_row.trailingBelow || leading == null);
+    final below = trailing != null &&
+        (_row.whenStacked != TcWordRowTrailing.beside || leading == null);
     if (below && needed <= room - beforeText + nearly) {
       return _stack(
         constraints,
@@ -212,6 +247,7 @@ class _RenderWordRow extends RenderBox
     required RenderBox? trailing,
     double trailingWidth = 0,
     double trailingGap = 0,
+    double textRoom = double.infinity,
   }) {
     final loose = BoxConstraints(maxHeight: constraints.maxHeight);
     final leadingSize = leading == null ? Size.zero : layout(leading, loose);
@@ -220,9 +256,12 @@ class _RenderWordRow extends RenderBox
         : layout(trailing, loose.copyWith(maxWidth: trailingWidth));
     final textStart =
         side + (leading == null ? 0 : leadingSize.width + _row.gap);
-    final textWidth = math.max(
-      0.0,
-      width - side - trailingSize.width - trailingGap - textStart,
+    final textWidth = math.min(
+      textRoom,
+      math.max(
+        0.0,
+        width - side - trailingSize.width - trailingGap - textStart,
+      ),
     );
     final textSize = layout(
       text,
@@ -324,7 +363,9 @@ class _RenderWordRow extends RenderBox
           below,
           belowSize,
           Offset(
-            width - side - belowSize.width,
+            _row.whenStacked == TcWordRowTrailing.belowStart
+                ? textStart
+                : width - side - belowSize.width,
             y + middle + _row.stackedGap,
           ),
         );
@@ -369,9 +410,9 @@ class _RenderWordRow extends RenderBox
       _row.stackedPadding * 2 +
       [
         _min(_text),
-        _row.trailingBelow
-            ? math.max(_max(_leading), _min(_trailing))
-            : _max(_leading) + _min(_trailing),
+        _row.whenStacked == TcWordRowTrailing.beside && _leading != null
+            ? _max(_leading) + _min(_trailing)
+            : math.max(_max(_leading), _min(_trailing)),
       ].reduce(math.max);
 
   @override

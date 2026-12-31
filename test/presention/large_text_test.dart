@@ -15,7 +15,7 @@ import 'package:tut_care/presention/request/request_person/views/request_person_
 import '../helpers/pump_app.dart';
 import '../helpers/whole_words.dart';
 
-/// Home and Request a Person with the "Text & button size" setting turned up.
+/// The screen [route] with the "Text & button size" setting turned up.
 Future<TestHarness> _open(
   WidgetTester tester,
   String route, {
@@ -57,6 +57,15 @@ const _wholeAt100 = [
   RouteNames.tripMap,
 ];
 
+/// Screens that keep their words whole at any text size.
+const _wholeAtAnySize = [
+  RouteNames.home,
+  RouteNames.requestPerson,
+  RouteNames.payment,
+  RouteNames.bookingStatus,
+  RouteNames.tripMap,
+];
+
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
@@ -65,7 +74,7 @@ void main() {
   });
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
-    for (final route in [RouteNames.home, RouteNames.requestPerson]) {
+    for (final route in _wholeAtAnySize) {
       testWidgets('$locale $route: whole words and no overflow at any size', (
         tester,
       ) async {

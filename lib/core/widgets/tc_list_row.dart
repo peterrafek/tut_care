@@ -100,7 +100,6 @@ class TcListRow extends StatelessWidget {
               padding: TcSpacing.s16 * scale,
               stackedPadding: TcSpacing.s16,
               stackedGap: TcSpacing.s8 * scale,
-              minTextWidth: isLargeText(context) ? _minTextWidth : 0,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 2 * scale,
@@ -141,10 +140,6 @@ class TcListRow extends StatelessWidget {
       child: Semantics(button: onTap != null, child: row),
     );
   }
-
-  /// Large text goes under the icon when it would get less than this beside
-  /// it.
-  static const double _minTextWidth = 96;
 
   /// A value may take up to this share of the row before it wraps.
   static const double _maxValueShare = 0.45;

@@ -98,44 +98,48 @@ class BookingAssistantCard extends StatelessWidget {
     final scale = context.tcScale;
 
     return BookingCard(
-      padding: EdgeInsetsDirectional.all(TcSpacing.s16 * scale),
-      child: Row(
-        spacing: TcSpacing.s16 * scale,
-        children: [
-          Expanded(
-            child: MergeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: text.titleMedium.copyWith(color: colors.textPrimary),
-                  ),
-                  Text(
-                    meta,
-                    style: text.bodyMedium.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
+      padding: EdgeInsetsDirectional.symmetric(vertical: TcSpacing.s16 * scale),
+      child: TcWordRow(
+        gap: TcSpacing.s16 * scale,
+        padding: TcSpacing.s16 * scale,
+        stackedPadding: TcSpacing.s16,
+        stackedGap: TcSpacing.s8 * scale,
+        whenStacked: TcWordRowTrailing.belowStart,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: TcSpacing.s16 * scale,
+          children: [
+            _CircleAction(
+              icon: AppIcons.phone,
+              label: callLabel,
+              background: colors.bgBrandSubtle,
+              foreground: colors.textBrand,
+              onPressed: onCall,
             ),
+            _CircleAction(
+              icon: AppIcons.message,
+              label: messageLabel,
+              background: colors.bgBrand,
+              foreground: colors.textOnBrand,
+              onPressed: onMessage,
+            ),
+          ],
+        ),
+        child: MergeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name,
+                style: text.titleMedium.copyWith(color: colors.textPrimary),
+              ),
+              Text(
+                meta,
+                style: text.bodyMedium.copyWith(color: colors.textSecondary),
+              ),
+            ],
           ),
-          _CircleAction(
-            icon: AppIcons.phone,
-            label: callLabel,
-            background: colors.bgBrandSubtle,
-            foreground: colors.textBrand,
-            onPressed: onCall,
-          ),
-          _CircleAction(
-            icon: AppIcons.message,
-            label: messageLabel,
-            background: colors.bgBrand,
-            foreground: colors.textOnBrand,
-            onPressed: onMessage,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -183,41 +187,41 @@ class BookingStatusCard extends StatelessWidget {
             onTap: onTap,
             child: Container(
               constraints: BoxConstraints(minHeight: _minHeight * scale),
-              padding: EdgeInsetsDirectional.all(_padding * scale),
-              child: Row(
-                spacing: TcSpacing.s16 * scale,
-                children: [
-                  ExcludeSemantics(
-                    child: Container(
-                      width: _badgeSize * scale,
-                      height: _badgeSize * scale,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: colors.textOnBrand,
-                        shape: BoxShape.circle,
-                      ),
-                      child: TcIcon(AppIcons.navigation, color: colors.bgBrand),
+              padding: EdgeInsetsDirectional.symmetric(
+                vertical: _padding * scale,
+              ),
+              child: TcWordRow(
+                gap: TcSpacing.s16 * scale,
+                padding: _padding * scale,
+                stackedPadding: _padding,
+                stackedGap: TcSpacing.s8 * scale,
+                leading: ExcludeSemantics(
+                  child: Container(
+                    width: _badgeSize * scale,
+                    height: _badgeSize * scale,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colors.textOnBrand,
+                      shape: BoxShape.circle,
                     ),
+                    child: TcIcon(AppIcons.navigation, color: colors.bgBrand),
                   ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: _textGap * scale,
-                      children: [
-                        Text(
-                          title,
-                          style: text.titleLarge
-                              .copyWith(color: colors.textOnBrand),
-                        ),
-                        Text(
-                          message,
-                          style: text.bodyLarge
-                              .copyWith(color: colors.textOnBrand),
-                        ),
-                      ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: _textGap * scale,
+                  children: [
+                    Text(
+                      title,
+                      style:
+                          text.titleLarge.copyWith(color: colors.textOnBrand),
                     ),
-                  ),
-                ],
+                    Text(
+                      message,
+                      style: text.bodyLarge.copyWith(color: colors.textOnBrand),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -250,32 +254,29 @@ class BookingMeetingCard extends StatelessWidget {
 
     return BookingCard(
       padding: EdgeInsetsDirectional.symmetric(
-        horizontal: TcSpacing.s16 * scale,
         vertical: _verticalPadding * scale,
       ),
       child: MergeSemantics(
-        child: Row(
-          spacing: TcSpacing.s8 * scale,
-          children: [
-            ExcludeSemantics(
-              child: TcIcon(AppIcons.mapPin, color: colors.textSecondary),
-            ),
-            // Figma: the label gets a third of the room, the place the rest.
-            Expanded(
-              child: Text(
-                label,
-                style: text.bodyMedium.copyWith(color: colors.textSecondary),
-              ),
-            ),
-            Expanded(
-              flex: 2,
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: text.labelMedium.copyWith(color: colors.textPrimary),
-              ),
-            ),
-          ],
+        child: TcWordRow(
+          gap: TcSpacing.s8 * scale,
+          padding: TcSpacing.s16 * scale,
+          stackedPadding: TcSpacing.s16,
+          stackedGap: TcSpacing.s4 * scale,
+          whenStacked: TcWordRowTrailing.belowEnd,
+          // Figma: the label gets a third of the room, the place the rest.
+          maxTextShare: 1 / 3,
+          leading: ExcludeSemantics(
+            child: TcIcon(AppIcons.mapPin, color: colors.textSecondary),
+          ),
+          trailing: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: text.labelMedium.copyWith(color: colors.textPrimary),
+          ),
+          child: Text(
+            label,
+            style: text.bodyMedium.copyWith(color: colors.textSecondary),
+          ),
         ),
       ),
     );

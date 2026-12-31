@@ -35,6 +35,10 @@ class TripMapView extends StatelessWidget {
   static const double _mapTop = 110;
   static const double _mapMargin = 40;
 
+  /// With large text the card may cover this much of the screen; the rest of
+  /// its content scrolls above the button.
+  static const double _maxPanelShare = .7;
+
   /// Figma: space between the status bar and the Back button.
   static const double _backTop = 5;
 
@@ -59,45 +63,52 @@ class TripMapView extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: colors.bgSurfaceRaised,
-        body: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    bottom: -_mapBehindPanel,
-                    child: TripRouteMap(
-                      route: route,
-                      trip: trip,
-                      tileSource: getIt<MapTileSource>(),
-                      padding: EdgeInsets.fromLTRB(
-                        _mapMargin,
-                        _mapTop * scale + MediaQuery.paddingOf(context).top,
-                        _mapMargin,
-                        _mapBehindPanel + _mapMargin,
+        body: LayoutBuilder(
+          builder: (context, screen) => Column(
+            children: [
+              Expanded(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      bottom: -_mapBehindPanel,
+                      child: TripRouteMap(
+                        route: route,
+                        trip: trip,
+                        tileSource: getIt<MapTileSource>(),
+                        padding: EdgeInsets.fromLTRB(
+                          _mapMargin,
+                          _mapTop * scale + MediaQuery.paddingOf(context).top,
+                          _mapMargin,
+                          _mapBehindPanel + _mapMargin,
+                        ),
                       ),
                     ),
-                  ),
-                  PositionedDirectional(
-                    top: 0,
-                    start: TcSpacing.s8 * scale,
-                    child: SafeArea(
-                      bottom: false,
-                      child: Padding(
-                        padding: EdgeInsets.only(top: _backTop * scale),
-                        child: const _BackButton(),
+                    PositionedDirectional(
+                      top: 0,
+                      start: TcSpacing.s8 * scale,
+                      child: SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: EdgeInsets.only(top: _backTop * scale),
+                          child: const _BackButton(),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            _TripPanel(trip: trip),
-          ],
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: screen.maxHeight * _maxPanelShare,
+                ),
+                child: _TripPanel(trip: trip),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -210,9 +221,18 @@ class _TripPanel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _CarRow(trip: trip),
-                  SizedBox(height: _carToDriver * scale),
-                  _DriverRow(trip: trip),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _CarRow(trip: trip),
+                          SizedBox(height: _carToDriver * scale),
+                          _DriverRow(trip: trip),
+                        ],
+                      ),
+                    ),
+                  ),
                   SizedBox(height: _driverToButton * scale),
                   Padding(
                     padding: EdgeInsets.only(
@@ -253,67 +273,104 @@ class _CarRow extends StatelessWidget {
   static const double _vehicleSize = 20.5;
   static const double _vehicleLine = 28;
 
+  /// How much the plate may shrink to stay beside the car.
+  static const double _minPlateScale = .8;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tcText;
     final scale = context.tcScale;
     final ink = _ink(context);
 
+    final plateStyle = t.display.copyWith(
+      color: ink,
+      fontSize: _plateSize,
+      height: _plateLine / _plateSize,
+      letterSpacing: 0,
+    );
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // A plate number is never split.
+        TcWholeWords(
+          oneLine: true,
+          child: Text(trip.plate, style: plateStyle),
+        ),
+        TcWholeWords(
+          child: Text(
+            trip.vehicle,
+            style: t.bodyLarge.copyWith(
+              color: ink,
+              fontSize: _vehicleSize,
+              height: _vehicleLine / _vehicleSize,
+            ),
+          ),
+        ),
+      ],
+    );
+    final car = Image.asset(
+      AppImages.tripCar,
+      width: _TripPanel._carWidth * scale,
+      height: _TripPanel._carHeight * scale,
+    );
+
     return MergeSemantics(
       child: Semantics(
         label: trip.carSemantics,
         child: ExcludeSemantics(
-          child: SizedBox(
-            height: (_TripPanel._carTop + _TripPanel._carHeight) * scale,
-            child: Stack(
-              children: [
-                PositionedDirectional(
-                  start: _TripPanel._start * scale,
-                  top: _TripPanel._textTop * scale,
-                  end: (_TripPanel._carEnd + _TripPanel._carWidth) * scale,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // A plate number is never split.
-                      TcWholeWords(
-                        oneLine: true,
-                        child: Text(
-                          trip.plate,
-                          style: t.display.copyWith(
-                            color: ink,
-                            fontSize: _plateSize,
-                            height: _plateLine / _plateSize,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        trip.vehicle,
-                        style: t.bodyLarge.copyWith(
-                          color: ink,
-                          fontSize: _vehicleSize,
-                          height: _vehicleLine / _vehicleSize,
-                        ),
-                      ),
-                    ],
-                  ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final room = constraints.maxWidth -
+                  (_TripPanel._start +
+                          _TripPanel._carEnd +
+                          _TripPanel._carWidth) *
+                      scale;
+              final plate = measureText(context, trip.plate, plateStyle).line;
+              if (room < plate * _minPlateScale) {
+                return _stacked(scale, words, car);
+              }
+              return SizedBox(
+                height: (_TripPanel._carTop + _TripPanel._carHeight) * scale,
+                child: Stack(
+                  children: [
+                    PositionedDirectional(
+                      start: _TripPanel._start * scale,
+                      top: _TripPanel._textTop * scale,
+                      end: (_TripPanel._carEnd + _TripPanel._carWidth) * scale,
+                      child: words,
+                    ),
+                    PositionedDirectional(
+                      end: _TripPanel._carEnd * scale,
+                      top: _TripPanel._carTop * scale,
+                      child: car,
+                    ),
+                  ],
                 ),
-                PositionedDirectional(
-                  end: _TripPanel._carEnd * scale,
-                  top: _TripPanel._carTop * scale,
-                  child: Image.asset(
-                    AppImages.tripCar,
-                    width: _TripPanel._carWidth * scale,
-                    height: _TripPanel._carHeight * scale,
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),
     );
   }
+
+  /// With large text the car goes under the plate.
+  Widget _stacked(double scale, Widget words, Widget car) => Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          _TripPanel._start * scale,
+          TcSpacing.s16 * scale,
+          _TripPanel._carEnd * scale,
+          0,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: TcSpacing.s8 * scale,
+          children: [
+            words,
+            Align(alignment: AlignmentDirectional.centerEnd, child: car),
+          ],
+        ),
+      );
 }
 
 /// The driver's photo, name and rating.
@@ -348,38 +405,31 @@ class _DriverRow extends StatelessWidget {
             padding: EdgeInsetsDirectional.only(
               start: _TripPanel._start * scale,
             ),
-            child: Row(
-              spacing: TcSpacing.s12 * scale,
-              children: [
-                Image.asset(
-                  AppImages.tripDriver,
-                  width: _photo * scale,
-                  height: _photo * scale,
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: _lift * scale),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            child: TcWordRow(
+              gap: TcSpacing.s12 * scale,
+              stackedGap: TcSpacing.s8 * scale,
+              leading: Image.asset(
+                AppImages.tripDriver,
+                width: _photo * scale,
+                height: _photo * scale,
+              ),
+              child: Padding(
+                padding: EdgeInsets.only(bottom: _lift * scale),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(trip.driverName, style: style),
+                    SizedBox(height: _nameToRating * scale),
+                    Row(
+                      spacing: TcSpacing.s8 * scale,
                       children: [
-                        Text(trip.driverName, style: style),
-                        SizedBox(height: _nameToRating * scale),
-                        Row(
-                          spacing: TcSpacing.s8 * scale,
-                          children: [
-                            TcIcon(
-                              AppIcons.starFilled,
-                              size: _star,
-                              color: ink,
-                            ),
-                            Text(trip.rating, style: style),
-                          ],
-                        ),
+                        TcIcon(AppIcons.starFilled, size: _star, color: ink),
+                        Text(trip.rating, style: style),
                       ],
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -392,5 +442,5 @@ class _DriverRow extends StatelessWidget {
 /// `text/primary`.
 Color _ink(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
-    ? Colors.white
-    : Colors.black;
+        ? Colors.white
+        : Colors.black;

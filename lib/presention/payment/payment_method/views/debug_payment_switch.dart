@@ -23,21 +23,17 @@ class DebugPaymentSwitch extends StatelessWidget {
     final c = context.tcColors;
     return ValueListenableBuilder<bool>(
       valueListenable: service.failNext,
-      builder: (context, failNext, _) => Row(
-        spacing: TcSpacing.s12 * context.tcScale,
-        children: [
-          Expanded(
-            child: Text(
-              'Debug: fail the next payment',
-              style: context.tcText.caption.copyWith(color: c.textSecondary),
-            ),
-          ),
-          TcSwitch(
-            value: failNext,
-            semanticLabel: 'Debug: fail the next payment',
-            onChanged: (value) => service.failNext.value = value,
-          ),
-        ],
+      builder: (context, failNext, _) => TcWordRow(
+        gap: TcSpacing.s12 * context.tcScale,
+        trailing: TcSwitch(
+          value: failNext,
+          semanticLabel: 'Debug: fail the next payment',
+          onChanged: (value) => service.failNext.value = value,
+        ),
+        child: Text(
+          'Debug: fail the next payment',
+          style: context.tcText.caption.copyWith(color: c.textSecondary),
+        ),
       ),
     );
   }
