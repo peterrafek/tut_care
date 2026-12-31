@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -41,12 +43,14 @@ class MessageBubble extends StatelessWidget {
       bottomEnd: fromUser ? small : big,
     );
 
-    final meta = Text(
-      message.meta,
-      // Figma: a sent message's time sits at the end, the assistant's
-      // "AI · time" at the start.
-      textAlign: fromUser ? TextAlign.end : TextAlign.start,
-      style: text.caption.copyWith(color: foreground),
+    final meta = TcWholeWords(
+      child: Text(
+        message.meta,
+        // Figma: a sent message's time sits at the end, the assistant's
+        // "AI · time" at the start.
+        textAlign: fromUser ? TextAlign.end : TextAlign.start,
+        style: text.caption.copyWith(color: foreground),
+      ),
     );
 
     final Widget body;
@@ -55,19 +59,22 @@ class MessageBubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: TcSpacing.s4 * scale,
         children: [
-          Row(
-            spacing: TcSpacing.s12 * scale,
-            children: [
-              _PlayButton(onPressed: onPlay),
-              ExcludeSemantics(child: _Waveform(color: foreground)),
-              Expanded(
-                child: Text(
-                  message.voiceDuration!,
-                  textAlign: TextAlign.end,
-                  style: text.caption.copyWith(color: foreground),
-                ),
-              ),
-            ],
+          TcWordRow(
+            gap: TcSpacing.s12 * scale,
+            stackedGap: TcSpacing.s4 * scale,
+            leading: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: TcSpacing.s12 * scale,
+              children: [
+                _PlayButton(onPressed: onPlay),
+                ExcludeSemantics(child: _Waveform(color: foreground)),
+              ],
+            ),
+            child: Text(
+              message.voiceDuration!,
+              textAlign: TextAlign.end,
+              style: text.caption.copyWith(color: foreground),
+            ),
           ),
           meta,
         ],
@@ -76,9 +83,11 @@ class MessageBubble extends StatelessWidget {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            message.text!,
-            style: text.bodyLarge.copyWith(color: foreground),
+          TcWholeWords(
+            child: Text(
+              message.text!,
+              style: text.bodyLarge.copyWith(color: foreground),
+            ),
           ),
           meta,
         ],
@@ -97,10 +106,11 @@ class MessageBubble extends StatelessWidget {
             borderRadius: radius,
           ),
           child: Padding(
+            // The sides don't grow with large text, which needs the width.
             padding: EdgeInsetsDirectional.fromSTEB(
-              TcSpacing.s16 * scale,
+              TcSpacing.s16 * math.min(1, scale),
               (message.isVoice ? TcSpacing.s12 : TcSpacing.s16) * scale,
-              TcSpacing.s16 * scale,
+              TcSpacing.s16 * math.min(1, scale),
               TcSpacing.s12 * scale,
             ),
             child: body,

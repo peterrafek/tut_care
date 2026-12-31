@@ -71,10 +71,12 @@ class ServiceCompleteView extends StatelessWidget {
                               CompletedChip(label: service.statusLabel),
                               Semantics(
                                 header: true,
-                                child: Text(
-                                  service.title,
-                                  style: text.titleLarge.copyWith(
-                                    color: colors.textPrimary,
+                                child: TcWholeWords(
+                                  child: Text(
+                                    service.title,
+                                    style: text.titleLarge.copyWith(
+                                      color: colors.textPrimary,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -84,10 +86,12 @@ class ServiceCompleteView extends StatelessWidget {
                                 timeLabel: service.timeLabel,
                                 timeValue: service.timeValue,
                               ),
-                              Text(
-                                service.ratingQuestion,
-                                style: text.titleMedium.copyWith(
-                                  color: colors.textPrimary,
+                              TcWholeWords(
+                                child: Text(
+                                  service.ratingQuestion,
+                                  style: text.titleMedium.copyWith(
+                                    color: colors.textPrimary,
+                                  ),
                                 ),
                               ),
                               // Figma: 18 under the question.

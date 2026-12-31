@@ -64,6 +64,14 @@ const _wholeAtAnySize = [
   RouteNames.payment,
   RouteNames.bookingStatus,
   RouteNames.tripMap,
+  RouteNames.phone,
+  RouteNames.noOneAvailable,
+  RouteNames.bookingCancelled,
+  RouteNames.assistantProfile,
+  RouteNames.serviceComplete,
+  RouteNames.followUp,
+  RouteNames.toPickup,
+  RouteNames.privacy,
 ];
 
 void main() {

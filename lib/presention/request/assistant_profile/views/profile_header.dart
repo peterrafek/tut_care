@@ -96,22 +96,28 @@ class ProfileHeader extends StatelessWidget {
         SizedBox(height: TcSpacing.s8 * scale),
         Semantics(
           header: true,
-          child: Text(
-            name,
-            textAlign: TextAlign.center,
-            style: text.titleLarge.copyWith(color: colors.textPrimary),
+          child: TcWholeWords(
+            child: Text(
+              name,
+              textAlign: TextAlign.center,
+              style: text.titleLarge.copyWith(color: colors.textPrimary),
+            ),
           ),
         ),
         SizedBox(height: TcSpacing.s8 * scale),
         // The rating is read as text; the stars only repeat it.
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        // Large text goes under them.
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
           spacing: TcSpacing.s4 * scale,
+          runSpacing: TcSpacing.s4 * scale,
           children: [
             const ProfileStars(size: _starSize),
-            Flexible(
+            TcWholeWords(
               child: Text(
                 ratingSummary,
+                textAlign: TextAlign.center,
                 style: text.bodyMedium.copyWith(color: colors.textSecondary),
               ),
             ),
@@ -141,9 +147,11 @@ class ProfileHeader extends StatelessWidget {
                 ),
               ),
               Flexible(
-                child: Text(
-                  verifiedLabel,
-                  style: text.caption.copyWith(color: colors.textSuccess),
+                child: TcWholeWords(
+                  child: Text(
+                    verifiedLabel,
+                    style: text.caption.copyWith(color: colors.textSuccess),
+                  ),
                 ),
               ),
             ],

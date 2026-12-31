@@ -184,27 +184,36 @@ class _AnswerLength extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = context.tcScale;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: TcSpacing.s8 * scale,
-        children: [
-          Expanded(
-            child: _Choice(
-              label: LocaleKeys.aiSettingsShort.tr(),
-              selected: !detailed,
-              onTap: () => onChanged(false),
-            ),
+    final gap = TcSpacing.s8 * scale;
+    final short = _Choice(
+      label: LocaleKeys.aiSettingsShort.tr(),
+      selected: !detailed,
+      onTap: () => onChanged(false),
+    );
+    final long = _Choice(
+      label: LocaleKeys.aiSettingsDetailed.tr(),
+      selected: detailed,
+      onTap: () => onChanged(true),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final half = (constraints.maxWidth - gap) / 2;
+        // Under each other once a word wouldn't fit beside the check.
+        if ([short, long].any((c) => c.minWidth(context) > half)) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: gap,
+            children: [short, long],
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: gap,
+            children: [Expanded(child: short), Expanded(child: long)],
           ),
-          Expanded(
-            child: _Choice(
-              label: LocaleKeys.aiSettingsDetailed.tr(),
-              selected: detailed,
-              onTap: () => onChanged(true),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -224,6 +233,11 @@ class _Choice extends StatelessWidget {
 
   static const double _height = 52;
   static const double _checkSize = 18;
+
+  /// What it needs to show its check and its longest word.
+  double minWidth(BuildContext context) =>
+      (TcSpacing.s12 * 2 + _checkSize + TcSpacing.s8) * context.tcScale +
+      measureText(context, label, context.tcText.labelMedium).word;
 
   @override
   Widget build(BuildContext context) {
@@ -261,11 +275,13 @@ class _Choice extends StatelessWidget {
                     if (selected)
                       TcIcon(AppIcons.check, size: _checkSize, color: color),
                     Flexible(
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: context.tcText.labelMedium.copyWith(
-                          color: color,
+                      child: TcWholeWords(
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: context.tcText.labelMedium.copyWith(
+                            color: color,
+                          ),
                         ),
                       ),
                     ),

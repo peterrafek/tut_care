@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 import 'tc_content_width.dart';
 import 'tc_icon.dart';
+import 'tc_whole_words.dart';
 
 /// A round icon, a title and a line of explanation, centred in the room it
 /// is given; it scrolls when large text leaves too little.
@@ -50,7 +53,10 @@ class TcStatusMessage extends StatelessWidget {
           vertical: pad,
         ),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: box.maxHeight - 2 * pad),
+          constraints: BoxConstraints(
+            minHeight:
+                box.hasBoundedHeight ? math.max(0, box.maxHeight - 2 * pad) : 0,
+          ),
           child: Center(
             child: TcContentWidth(
               child: Column(
@@ -75,18 +81,23 @@ class TcStatusMessage extends StatelessWidget {
                   ),
                   Semantics(
                     header: true,
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: text.titleLarge.copyWith(
-                        color: colors.textPrimary,
+                    child: TcWholeWords(
+                      child: Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: text.titleLarge.copyWith(
+                          color: colors.textPrimary,
+                        ),
                       ),
                     ),
                   ),
-                  Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: text.bodyLarge.copyWith(color: colors.textSecondary),
+                  TcWholeWords(
+                    child: Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style:
+                          text.bodyLarge.copyWith(color: colors.textSecondary),
+                    ),
                   ),
                 ],
               ),

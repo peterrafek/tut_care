@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/constans/app_icons.dart';
@@ -62,7 +64,11 @@ class OfferCard extends StatelessWidget {
       explicitChildNodes: true,
       label: '$name. $meta. $statusLabel. $statusValue',
       child: Container(
-        padding: EdgeInsets.all(TcSpacing.s16 * scale),
+        // The sides don't grow with large text, which needs the width.
+        padding: EdgeInsets.symmetric(
+          horizontal: TcSpacing.s16 * math.min(1, scale),
+          vertical: TcSpacing.s16 * scale,
+        ),
         decoration: BoxDecoration(
           color: colors.bgSurfaceRaised,
           borderRadius: TcRadius.lgAll,
@@ -76,55 +82,52 @@ class OfferCard extends StatelessWidget {
           spacing: _rowGap * scale,
           children: [
             ExcludeSemantics(
-              child: Row(
-                spacing: TcSpacing.s12 * scale,
-                children: [
-                  Container(
-                    width: _avatarSize * scale,
-                    height: _avatarSize * scale,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: colors.bgBrandSubtle,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      initials,
-                      style: text.titleMedium.copyWith(color: colors.textBrand),
-                    ),
+              child: TcWordRow(
+                gap: TcSpacing.s12 * scale,
+                stackedGap: TcSpacing.s8 * scale,
+                leading: Container(
+                  width: _avatarSize * scale,
+                  height: _avatarSize * scale,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: colors.bgBrandSubtle,
+                    shape: BoxShape.circle,
                   ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: _titleGap * scale,
+                  child: Text(
+                    initials,
+                    style: text.titleMedium.copyWith(color: colors.textBrand),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: _titleGap * scale,
+                  children: [
+                    Text(
+                      name,
+                      style: text.titleMedium.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    Row(
+                      spacing: TcSpacing.s4 * scale,
                       children: [
-                        Text(
-                          name,
-                          style: text.titleMedium.copyWith(
-                            color: colors.textPrimary,
-                          ),
+                        TcIcon(
+                          AppIcons.starFilled,
+                          size: _starSize,
+                          color: colors.textWarning,
                         ),
-                        Row(
-                          spacing: TcSpacing.s4 * scale,
-                          children: [
-                            TcIcon(
-                              AppIcons.starFilled,
-                              size: _starSize,
-                              color: colors.textWarning,
+                        Expanded(
+                          child: Text(
+                            meta,
+                            style: text.bodyMedium.copyWith(
+                              color: colors.textSecondary,
                             ),
-                            Expanded(
-                              child: Text(
-                                meta,
-                                style: text.bodyMedium.copyWith(
-                                  color: colors.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             _OfferStatusBox(
@@ -186,32 +189,35 @@ class _OfferStatusBox extends StatelessWidget {
 
     return ExcludeSemantics(
       child: Container(
-        padding: EdgeInsets.all(TcSpacing.s12 * scale),
+        padding: EdgeInsets.symmetric(
+          horizontal: TcSpacing.s12 * math.min(1, scale),
+          vertical: TcSpacing.s12 * scale,
+        ),
         decoration: BoxDecoration(
           color: accepts ? colors.bgSuccessSubtle : colors.bgWarningSubtle,
           borderRadius: TcRadius.mdAll,
         ),
-        child: Row(
-          spacing: TcSpacing.s12 * scale,
-          children: [
-            TcIcon(accepts ? AppIcons.check : AppIcons.users, color: accent),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: _labelGap * scale,
-                children: [
-                  Text(
-                    label,
-                    style: text.labelMedium.copyWith(color: accent),
-                  ),
-                  Text(
-                    value,
-                    style: text.titleMedium.copyWith(color: colors.textPrimary),
-                  ),
-                ],
+        child: TcWordRow(
+          gap: TcSpacing.s12 * scale,
+          stackedGap: TcSpacing.s8 * scale,
+          leading: TcIcon(
+            accepts ? AppIcons.check : AppIcons.users,
+            color: accent,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: _labelGap * scale,
+            children: [
+              Text(
+                label,
+                style: text.labelMedium.copyWith(color: accent),
               ),
-            ),
-          ],
+              Text(
+                value,
+                style: text.titleMedium.copyWith(color: colors.textPrimary),
+              ),
+            ],
+          ),
         ),
       ),
     );

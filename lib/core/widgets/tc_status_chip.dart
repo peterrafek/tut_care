@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 import 'tc_icon.dart';
+import 'tc_whole_words.dart';
 
 /// A pill with a 16px icon and a word, e.g. "Payment failed".
 ///
@@ -46,9 +47,11 @@ class TcStatusChip extends StatelessWidget {
             child: TcIcon(icon, size: _iconSize, color: foreground),
           ),
           Flexible(
-            child: Text(
-              label,
-              style: context.tcText.caption.copyWith(color: foreground),
+            child: TcWholeWords(
+              child: Text(
+                label,
+                style: context.tcText.caption.copyWith(color: foreground),
+              ),
             ),
           ),
         ],

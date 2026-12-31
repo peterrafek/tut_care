@@ -47,91 +47,84 @@ class PaymentFailedView extends StatelessWidget {
         backgroundColor: colors.bgCanvas,
         body: Column(
           children: [
-            Expanded(
-              child: SafeArea(
+            SafeArea(
                 bottom: false,
-                child: Column(
-                  children: [
-                    TcAppBar(title: LocaleKeys.paymentFailedAppBarTitle.tr()),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                          TcSpacing.s24 * scale,
-                          TcSpacing.s16 * scale,
-                          TcSpacing.s24 * scale,
-                          TcSpacing.s24 * scale,
-                        ),
-                        child: TcContentWidth(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: _gap * scale,
-                            children: [
-                              Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: TcStatusChip(
-                                  icon: AppIcons.alert,
-                                  label: LocaleKeys.paymentFailedChip.tr(),
-                                  background: colors.bgDangerSubtle,
-                                  foreground: colors.textDanger,
-                                ),
-                              ),
-                              TcBanner(
-                                type: TcBannerType.error,
-                                title: LocaleKeys.paymentFailedBannerTitle.tr(),
-                                message:
-                                    LocaleKeys.paymentFailedBannerMessage.tr(),
-                              ),
-                              ServiceDetailsCard(
-                                priceIcon: AppIcons.wallet,
-                                timeIcon: AppIcons.wallet,
-                                priceLabel:
-                                    LocaleKeys.paymentFailedAmountLabel.tr(),
-                                priceValue: args?.amount.text(context) ??
-                                    LocaleKeys.paymentFailedAmountValue.tr(),
-                                timeLabel:
-                                    LocaleKeys.paymentFailedMethodLabel.tr(),
-                                timeValue: args?.methodLabel ??
-                                    LocaleKeys.paymentFailedMethodValue.tr(),
-                              ),
-                            ],
+                child:
+                    TcAppBar(title: LocaleKeys.paymentFailedAppBarTitle.tr())),
+            Expanded(
+              child: TcPinnedActions(
+                content: SingleChildScrollView(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    TcSpacing.s24 * scale,
+                    TcSpacing.s16 * scale,
+                    TcSpacing.s24 * scale,
+                    TcSpacing.s24 * scale,
+                  ),
+                  child: TcContentWidth(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: _gap * scale,
+                      children: [
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TcStatusChip(
+                            icon: AppIcons.alert,
+                            label: LocaleKeys.paymentFailedChip.tr(),
+                            background: colors.bgDangerSubtle,
+                            foreground: colors.textDanger,
                           ),
                         ),
-                      ),
+                        TcBanner(
+                          type: TcBannerType.error,
+                          title: LocaleKeys.paymentFailedBannerTitle.tr(),
+                          message: LocaleKeys.paymentFailedBannerMessage.tr(),
+                        ),
+                        ServiceDetailsCard(
+                          priceIcon: AppIcons.wallet,
+                          timeIcon: AppIcons.wallet,
+                          priceLabel: LocaleKeys.paymentFailedAmountLabel.tr(),
+                          priceValue: args?.amount.text(context) ??
+                              LocaleKeys.paymentFailedAmountValue.tr(),
+                          timeLabel: LocaleKeys.paymentFailedMethodLabel.tr(),
+                          timeValue: args?.methodLabel ??
+                              LocaleKeys.paymentFailedMethodValue.tr(),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            TcStickyActions(
-              child: TcContentWidth(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: _buttonGap * scale,
-                  children: [
-                    TcButton(
-                      label: LocaleKeys.paymentFailedTryAgain.tr(),
-                      onPressed: () => _choose(
-                        context,
-                        PaymentFailedChoice.tryAgain,
-                      ),
+                actions: TcStickyActions(
+                  child: TcContentWidth(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: _buttonGap * scale,
+                      children: [
+                        TcButton(
+                          label: LocaleKeys.paymentFailedTryAgain.tr(),
+                          onPressed: () => _choose(
+                            context,
+                            PaymentFailedChoice.tryAgain,
+                          ),
+                        ),
+                        TcButton(
+                          label: LocaleKeys.paymentFailedChooseMethod.tr(),
+                          variant: TcButtonVariant.secondary,
+                          onPressed: () => _choose(
+                            context,
+                            PaymentFailedChoice.chooseAnother,
+                          ),
+                        ),
+                        TcButton(
+                          label: LocaleKeys.paymentFailedPayCash.tr(),
+                          variant: TcButtonVariant.tertiary,
+                          onPressed: () => _choose(
+                            context,
+                            PaymentFailedChoice.payCash,
+                          ),
+                        ),
+                      ],
                     ),
-                    TcButton(
-                      label: LocaleKeys.paymentFailedChooseMethod.tr(),
-                      variant: TcButtonVariant.secondary,
-                      onPressed: () => _choose(
-                        context,
-                        PaymentFailedChoice.chooseAnother,
-                      ),
-                    ),
-                    TcButton(
-                      label: LocaleKeys.paymentFailedPayCash.tr(),
-                      variant: TcButtonVariant.tertiary,
-                      onPressed: () => _choose(
-                        context,
-                        PaymentFailedChoice.payCash,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

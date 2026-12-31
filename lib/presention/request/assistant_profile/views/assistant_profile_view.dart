@@ -147,21 +147,18 @@ class _OfferLine extends StatelessWidget {
         constraints: BoxConstraints(
           minHeight: AssistantProfileView._offerRowMinHeight * scale,
         ),
-        child: Row(
-          spacing: TcSpacing.s16 * scale,
-          children: [
-            Text(
-              LocaleKeys.assistantProfileOfferLabel.tr(),
-              style: text.bodyMedium.copyWith(color: colors.textSecondary),
-            ),
-            Expanded(
-              child: Text(
-                summary,
-                textAlign: TextAlign.end,
-                style: text.labelMedium.copyWith(color: colors.textSuccess),
-              ),
-            ),
-          ],
+        child: TcWordRow(
+          gap: TcSpacing.s16 * scale,
+          stackedGap: TcSpacing.s4 * scale,
+          leading: Text(
+            LocaleKeys.assistantProfileOfferLabel.tr(),
+            style: text.bodyMedium.copyWith(color: colors.textSecondary),
+          ),
+          child: Text(
+            summary,
+            textAlign: TextAlign.end,
+            style: text.labelMedium.copyWith(color: colors.textSuccess),
+          ),
         ),
       ),
     );

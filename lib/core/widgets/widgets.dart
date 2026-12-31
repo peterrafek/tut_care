@@ -10,6 +10,7 @@ export 'tc_content_width.dart';
 export 'tc_dialog.dart';
 export 'tc_icon.dart';
 export 'tc_list_row.dart';
+export 'tc_pinned_actions.dart';
 export 'tc_selectable_card.dart';
 export 'tc_size_control.dart';
 export 'tc_slider_shapes.dart';

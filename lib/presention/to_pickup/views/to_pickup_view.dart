@@ -290,73 +290,71 @@ class _TimeRow extends StatelessWidget {
     final t = context.tcText;
     final scale = context.tcScale;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: _PickupPanel._roundGap * scale,
-      children: [
-        Expanded(
-          child: MergeSemantics(
-            child: Semantics(
-              label: pickup.tripSemantics,
-              child: ExcludeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top: (context.isRtl ? 0 : _timeNudge) * scale,
-                      ),
-                      child: Text(
-                        pickup.eta,
-                        style: t.display.copyWith(
-                          color: colors.ink,
-                          letterSpacing: 0,
-                          fontSize: context.isRtl ? _arabicTimeSize : null,
-                        ),
-                      ),
+    return TcWordRow(
+      alignTop: true,
+      gap: _PickupPanel._roundGap * scale,
+      stackedGap: 0,
+      whenStacked: TcWordRowTrailing.belowStart,
+      trailing: Padding(
+        padding: EdgeInsets.only(
+          top: (context.isRtl
+                  ? _PickupPanel._arabicRoundTop
+                  : _PickupPanel._roundTop) *
+              scale,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: _PickupPanel._roundGap * scale,
+          children: [
+            _RoundButton(
+              icon: AppIcons.phone,
+              label: LocaleKeys.toPickupCallSemantics.tr(),
+              colors: colors,
+            ),
+            _RoundButton(
+              icon: AppIcons.message,
+              label: LocaleKeys.toPickupMessageSemantics.tr(),
+              colors: colors,
+            ),
+          ],
+        ),
+      ),
+      child: MergeSemantics(
+        child: Semantics(
+          label: pickup.tripSemantics,
+          child: ExcludeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: (context.isRtl ? 0 : _timeNudge) * scale,
+                  ),
+                  child: Text(
+                    pickup.eta,
+                    style: t.display.copyWith(
+                      color: colors.ink,
+                      letterSpacing: 0,
+                      fontSize: context.isRtl ? _arabicTimeSize : null,
                     ),
-                    Text(
-                      pickup.distance,
-                      style: t.bodyLarge.copyWith(
-                        color: colors.ink,
-                        fontSize:
-                            context.isRtl ? _arabicDistanceSize : _distanceSize,
-                        // Arabic keeps Cairo's own line height.
-                        height: context.isRtl
-                            ? null
-                            : _distanceLine / _distanceSize,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                Text(
+                  pickup.distance,
+                  style: t.bodyLarge.copyWith(
+                    color: colors.ink,
+                    fontSize:
+                        context.isRtl ? _arabicDistanceSize : _distanceSize,
+                    // Arabic keeps Cairo's own line height.
+                    height:
+                        context.isRtl ? null : _distanceLine / _distanceSize,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-        Padding(
-          padding: EdgeInsets.only(
-            top: (context.isRtl
-                    ? _PickupPanel._arabicRoundTop
-                    : _PickupPanel._roundTop) *
-                scale,
-          ),
-          child: Row(
-            spacing: _PickupPanel._roundGap * scale,
-            children: [
-              _RoundButton(
-                icon: AppIcons.phone,
-                label: LocaleKeys.toPickupCallSemantics.tr(),
-                colors: colors,
-              ),
-              _RoundButton(
-                icon: AppIcons.message,
-                label: LocaleKeys.toPickupMessageSemantics.tr(),
-                colors: colors,
-              ),
-            ],
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -480,49 +478,46 @@ class _ClientRow extends StatelessWidget {
       child: Semantics(
         label: pickup.clientSemantics,
         child: ExcludeSemantics(
-          child: Row(
-            spacing: _avatarToName * scale,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.avatar,
-                  shape: BoxShape.circle,
-                ),
-                child: SizedBox.square(
-                  dimension: _avatar * scale,
-                  child: Center(
-                    child: Text(
-                      pickup.initial,
-                      style: t.titleLarge.copyWith(
-                        color: colors.onAvatar,
-                        letterSpacing: 0,
-                      ),
+          child: TcWordRow(
+            gap: _avatarToName * scale,
+            stackedGap: TcSpacing.s8 * scale,
+            leading: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.avatar,
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox.square(
+                dimension: _avatar * scale,
+                child: Center(
+                  child: Text(
+                    pickup.initial,
+                    style: t.titleLarge.copyWith(
+                      color: colors.onAvatar,
+                      letterSpacing: 0,
                     ),
                   ),
                 ),
               ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(pickup.clientName, style: name),
-                    Transform.translate(
-                      offset: Offset(
-                        (context.isRtl ? 1 : -1) * _starNudge * scale,
-                        0,
-                      ),
-                      child: Row(
-                        spacing: _starToRating * scale,
-                        children: [
-                          TcIcon(AppIcons.starFilled, color: colors.ink),
-                          Flexible(child: Text(pickup.rating, style: rating)),
-                        ],
-                      ),
-                    ),
-                  ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(pickup.clientName, style: name),
+                Transform.translate(
+                  offset: Offset(
+                    (context.isRtl ? 1 : -1) * _starNudge * scale,
+                    0,
+                  ),
+                  child: Row(
+                    spacing: _starToRating * scale,
+                    children: [
+                      TcIcon(AppIcons.starFilled, color: colors.ink),
+                      Flexible(child: Text(pickup.rating, style: rating)),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

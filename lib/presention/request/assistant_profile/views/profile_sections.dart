@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/constans/app_icons.dart';
@@ -13,7 +15,7 @@ class ProfileCard extends StatelessWidget {
 
   final Widget child;
 
-  /// Replaces the default padding (at 100%).
+  /// Replaces the default padding, whose sides don't grow with large text.
   final EdgeInsetsGeometry? padding;
 
   @override
@@ -23,7 +25,7 @@ class ProfileCard extends StatelessWidget {
     return Container(
       padding: padding ??
           EdgeInsetsDirectional.symmetric(
-            horizontal: TcSpacing.s16 * scale,
+            horizontal: TcSpacing.s16 * math.min(1, scale),
             vertical: TcSpacing.s16 * scale,
           ),
       decoration: BoxDecoration(
@@ -79,7 +81,7 @@ class ProfileDetailsCard extends StatelessWidget {
 
     return ProfileCard(
       padding: EdgeInsetsDirectional.symmetric(
-        horizontal: TcSpacing.s16 * scale,
+        horizontal: TcSpacing.s16 * math.min(1, scale),
         vertical: TcSpacing.s8 * scale,
       ),
       child: Column(
@@ -122,24 +124,23 @@ class _DetailRow extends StatelessWidget {
         padding: EdgeInsetsDirectional.symmetric(
           vertical: _verticalPadding * scale,
         ),
-        child: Row(
-          spacing: TcSpacing.s12 * scale,
-          children: [
-            ExcludeSemantics(
-              child: TcIcon(icon, size: _iconSize, color: colors.textSecondary),
-            ),
-            Text(
-              label,
-              style: text.bodyMedium.copyWith(color: colors.textSecondary),
-            ),
-            Expanded(
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: text.labelMedium.copyWith(color: colors.textPrimary),
-              ),
-            ),
-          ],
+        child: TcWordRow(
+          gap: TcSpacing.s12 * scale,
+          stackedGap: TcSpacing.s4 * scale,
+          whenStacked: TcWordRowTrailing.belowEnd,
+          maxTrailingShare: .6,
+          leading: ExcludeSemantics(
+            child: TcIcon(icon, size: _iconSize, color: colors.textSecondary),
+          ),
+          trailing: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: text.labelMedium.copyWith(color: colors.textPrimary),
+          ),
+          child: Text(
+            label,
+            style: text.bodyMedium.copyWith(color: colors.textSecondary),
+          ),
         ),
       ),
     );
@@ -166,9 +167,11 @@ class ProfileSkills extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(
-            title,
-            style: text.titleMedium.copyWith(color: colors.textPrimary),
+          child: TcWholeWords(
+            child: Text(
+              title,
+              style: text.titleMedium.copyWith(color: colors.textPrimary),
+            ),
           ),
         ),
         Semantics(
@@ -202,7 +205,6 @@ class _SkillChip extends StatelessWidget {
     return Container(
       constraints: BoxConstraints(minHeight: _minHeight * scale),
       padding: EdgeInsetsDirectional.symmetric(
-        horizontal: _horizontalPadding * scale,
         vertical: TcSpacing.s8 * scale,
       ),
       decoration: BoxDecoration(
@@ -217,9 +219,14 @@ class _SkillChip extends StatelessWidget {
       // text.
       child: Center(
         widthFactor: 1,
-        child: Text(
-          label,
-          style: context.tcText.labelMedium.copyWith(color: colors.textPrimary),
+        child: TcWholeWords(
+          sidePadding: _horizontalPadding * scale,
+          minSidePadding: TcSpacing.s8,
+          child: Text(
+            label,
+            style:
+                context.tcText.labelMedium.copyWith(color: colors.textPrimary),
+          ),
         ),
       ),
     );
@@ -246,12 +253,17 @@ class ProfileAboutCard extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(
-              title,
-              style: text.titleMedium.copyWith(color: colors.textPrimary),
+            child: TcWholeWords(
+              child: Text(
+                title,
+                style: text.titleMedium.copyWith(color: colors.textPrimary),
+              ),
             ),
           ),
-          Text(body, style: text.bodyLarge.copyWith(color: colors.textPrimary)),
+          TcWholeWords(
+            child: Text(body,
+                style: text.bodyLarge.copyWith(color: colors.textPrimary)),
+          ),
         ],
       ),
     );
@@ -290,9 +302,11 @@ class ProfileReviewsCard extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(
-              title,
-              style: text.titleMedium.copyWith(color: colors.textPrimary),
+            child: TcWholeWords(
+              child: Text(
+                title,
+                style: text.titleMedium.copyWith(color: colors.textPrimary),
+              ),
             ),
           ),
           Padding(
@@ -334,10 +348,13 @@ class _ReviewItem extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: TcSpacing.s4 * scale,
         children: [
-          Row(
+          // The stars go under a name that leaves them no room.
+          Wrap(
             spacing: TcSpacing.s8 * scale,
+            runSpacing: TcSpacing.s4 * scale,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Flexible(
+              TcWholeWords(
                 child: Text(
                   review.reviewer,
                   style: text.labelMedium.copyWith(color: colors.textPrimary),
@@ -350,9 +367,11 @@ class _ReviewItem extends StatelessWidget {
               ),
             ],
           ),
-          Text(
-            review.text,
-            style: text.bodyMedium.copyWith(color: colors.textSecondary),
+          TcWholeWords(
+            child: Text(
+              review.text,
+              style: text.bodyMedium.copyWith(color: colors.textSecondary),
+            ),
           ),
         ],
       ),

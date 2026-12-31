@@ -230,7 +230,8 @@ void main() {
       await _open(tester, size: const Size(390, 520));
       final before = _button(tester, _en[8]);
       await tester.drag(
-        find.byType(SingleChildScrollView),
+        // The content; the outer one only scrolls when large text needs it.
+        find.byType(SingleChildScrollView).last,
         const Offset(0, -200),
       );
       await tester.pump();

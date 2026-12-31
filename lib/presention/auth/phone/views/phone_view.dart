@@ -136,113 +136,108 @@ class _PhoneBodyState extends State<_PhoneBody> {
           backgroundColor: colors.bgCanvas,
           body: Column(
             children: [
-              Expanded(
-                child: SafeArea(
+              SafeArea(
                   bottom: false,
-                  child: Column(
-                    children: [
-                      TcAppBar(
-                        title: LocaleKeys.phoneAppBarTitle.tr(),
-                        onBack: () => _goBack(context),
-                      ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                            TcSpacing.s24 * scale,
-                            TcSpacing.s16 * scale,
-                            TcSpacing.s24 * scale,
-                            TcSpacing.s24 * scale,
-                          ),
-                          child: TcContentWidth(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: TcSpacing.s16 * scale,
-                              children: [
-                                Semantics(
-                                  header: true,
-                                  child: Text(
-                                    LocaleKeys.phoneTitle.tr(),
-                                    style: text.titleLarge.copyWith(
-                                      color: colors.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                                Text(
-                                  LocaleKeys.phoneDescription.tr(),
-                                  style: text.bodyLarge.copyWith(
-                                    color: colors.textSecondary,
-                                  ),
-                                ),
-                                TcTextField(
-                                  label: LocaleKeys.phoneFieldLabel.tr(),
-                                  controller: _controller,
-                                  focusNode: _fieldFocus,
-                                  errorText: _fieldError(state),
-                                  textDirection: ui.TextDirection.ltr,
-                                  onSubmitted: (_) => _submit(context),
-                                  fieldMinHeight: _fieldMinHeight,
-                                  keyboardType: TextInputType.phone,
-                                  textInputAction: TextInputAction.done,
-                                  autofillHints: const [
-                                    AutofillHints.telephoneNumber,
-                                  ],
-                                  // Voice input isn't available in the app yet.
-                                  onMicTap: () {},
-                                ),
-                                if (apiError != null)
-                                  Focus(
-                                    focusNode: _errorFocus,
-                                    child: Semantics(
-                                      liveRegion: true,
-                                      child: TcBanner(
-                                        type: TcBannerType.error,
-                                        title: LocaleKeys.authErrorTitle.tr(),
-                                        message: apiError,
-                                      ),
-                                    ),
-                                  ),
-                                Text(
-                                  LocaleKeys.phoneTermsNotice.tr(),
-                                  style: text.bodyMedium.copyWith(
-                                    color: colors.textSecondary,
-                                  ),
-                                ),
-                                TcButton(
-                                  label: LocaleKeys.phoneReadTerms.tr(),
-                                  variant: TcButtonVariant.tertiary,
-                                  minHeight: TcSizes.touchMin,
-                                  onPressed: () => Navigator.of(
-                                    context,
-                                  ).pushNamed(RouteNames.terms),
-                                ),
-                              ],
+                  child: TcAppBar(
+                    title: LocaleKeys.phoneAppBarTitle.tr(),
+                    onBack: () => _goBack(context),
+                  )),
+              Expanded(
+                child: TcPinnedActions(
+                  content: SingleChildScrollView(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      TcSpacing.s24 * scale,
+                      TcSpacing.s16 * scale,
+                      TcSpacing.s24 * scale,
+                      TcSpacing.s24 * scale,
+                    ),
+                    child: TcContentWidth(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: TcSpacing.s16 * scale,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              LocaleKeys.phoneTitle.tr(),
+                              style: text.titleLarge.copyWith(
+                                color: colors.textPrimary,
+                              ),
                             ),
                           ),
-                        ),
+                          Text(
+                            LocaleKeys.phoneDescription.tr(),
+                            style: text.bodyLarge.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                          TcTextField(
+                            label: LocaleKeys.phoneFieldLabel.tr(),
+                            controller: _controller,
+                            focusNode: _fieldFocus,
+                            errorText: _fieldError(state),
+                            textDirection: ui.TextDirection.ltr,
+                            onSubmitted: (_) => _submit(context),
+                            fieldMinHeight: _fieldMinHeight,
+                            keyboardType: TextInputType.phone,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [
+                              AutofillHints.telephoneNumber,
+                            ],
+                            // Voice input isn't available in the app yet.
+                            onMicTap: () {},
+                          ),
+                          if (apiError != null)
+                            Focus(
+                              focusNode: _errorFocus,
+                              child: Semantics(
+                                liveRegion: true,
+                                child: TcBanner(
+                                  type: TcBannerType.error,
+                                  title: LocaleKeys.authErrorTitle.tr(),
+                                  message: apiError,
+                                ),
+                              ),
+                            ),
+                          Text(
+                            LocaleKeys.phoneTermsNotice.tr(),
+                            style: text.bodyMedium.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                          TcButton(
+                            label: LocaleKeys.phoneReadTerms.tr(),
+                            variant: TcButtonVariant.tertiary,
+                            minHeight: TcSizes.touchMin,
+                            onPressed: () => Navigator.of(
+                              context,
+                            ).pushNamed(RouteNames.terms),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-              TcStickyActions(
-                child: TcContentWidth(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: TcSpacing.s12 * scale,
-                    children: [
-                      TcButton(
-                        label: LocaleKeys.phoneSendCode.tr(),
-                        loading: state.sending,
-                        // Sends the code, then opens C06 · Verification code.
-                        onPressed: () => _submit(context),
+                  actions: TcStickyActions(
+                    child: TcContentWidth(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: TcSpacing.s12 * scale,
+                        children: [
+                          TcButton(
+                            label: LocaleKeys.phoneSendCode.tr(),
+                            loading: state.sending,
+                            // Sends the code, then opens C06 · Verification code.
+                            onPressed: () => _submit(context),
+                          ),
+                          TcButton(
+                            label: LocaleKeys.phoneUseEmail.tr(),
+                            variant: TcButtonVariant.tertiary,
+                            // The Figma file has no email screen yet.
+                            onPressed: () {},
+                          ),
+                        ],
                       ),
-                      TcButton(
-                        label: LocaleKeys.phoneUseEmail.tr(),
-                        variant: TcButtonVariant.tertiary,
-                        // The Figma file has no email screen yet.
-                        onPressed: () {},
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),

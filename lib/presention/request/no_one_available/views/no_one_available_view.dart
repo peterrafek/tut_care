@@ -29,53 +29,49 @@ class NoOneAvailableView extends StatelessWidget {
         backgroundColor: colors.bgCanvas,
         body: Column(
           children: [
-            Expanded(
-              child: SafeArea(
+            SafeArea(
                 bottom: false,
-                child: Column(
-                  children: [
-                    TcAppBar(title: LocaleKeys.noOneAvailableAppBarTitle.tr()),
-                    Expanded(
-                      child: TcStatusMessage(
-                        icon: AppIcons.users,
-                        iconSize: _icon,
-                        iconColor: colors.textWarning,
-                        circleColor: colors.bgWarningSubtle,
-                        title: LocaleKeys.noOneAvailableTitle.tr(),
-                        message: LocaleKeys.noOneAvailableMessage.tr(),
-                      ),
-                    ),
-                  ],
+                child:
+                    TcAppBar(title: LocaleKeys.noOneAvailableAppBarTitle.tr())),
+            Expanded(
+              child: TcPinnedActions(
+                content: TcStatusMessage(
+                  icon: AppIcons.users,
+                  iconSize: _icon,
+                  iconColor: colors.textWarning,
+                  circleColor: colors.bgWarningSubtle,
+                  title: LocaleKeys.noOneAvailableTitle.tr(),
+                  message: LocaleKeys.noOneAvailableMessage.tr(),
                 ),
-              ),
-            ),
-            TcStickyActions(
-              child: TcContentWidth(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: _buttonGap * scale,
-                  children: [
-                    // None of the four has an API or screen behind it yet.
-                    TcButton(
-                      label: LocaleKeys.noOneAvailableKeepWaiting.tr(),
-                      onPressed: () {},
+                actions: TcStickyActions(
+                  child: TcContentWidth(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: _buttonGap * scale,
+                      children: [
+                        // None of the four has an API or screen behind it yet.
+                        TcButton(
+                          label: LocaleKeys.noOneAvailableKeepWaiting.tr(),
+                          onPressed: () {},
+                        ),
+                        TcButton(
+                          label: LocaleKeys.noOneAvailableRaisePrice.tr(),
+                          variant: TcButtonVariant.secondary,
+                          onPressed: () {},
+                        ),
+                        TcButton(
+                          label: LocaleKeys.noOneAvailableSchedule.tr(),
+                          variant: TcButtonVariant.secondary,
+                          onPressed: () {},
+                        ),
+                        TcButton(
+                          label: LocaleKeys.noOneAvailableCancel.tr(),
+                          variant: TcButtonVariant.tertiary,
+                          onPressed: () {},
+                        ),
+                      ],
                     ),
-                    TcButton(
-                      label: LocaleKeys.noOneAvailableRaisePrice.tr(),
-                      variant: TcButtonVariant.secondary,
-                      onPressed: () {},
-                    ),
-                    TcButton(
-                      label: LocaleKeys.noOneAvailableSchedule.tr(),
-                      variant: TcButtonVariant.secondary,
-                      onPressed: () {},
-                    ),
-                    TcButton(
-                      label: LocaleKeys.noOneAvailableCancel.tr(),
-                      variant: TcButtonVariant.tertiary,
-                      onPressed: () {},
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

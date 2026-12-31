@@ -30,49 +30,44 @@ class BookingCancelledView extends StatelessWidget {
         backgroundColor: colors.bgCanvas,
         body: Column(
           children: [
-            Expanded(
-              child: SafeArea(
+            SafeArea(
                 bottom: false,
-                child: Column(
-                  children: [
-                    TcAppBar(
-                      title: LocaleKeys.bookingCancelledAppBarTitle.tr(),
-                    ),
-                    Expanded(
-                      child: TcStatusMessage(
-                        badge: CancelledChip(
-                          label: LocaleKeys.bookingCancelledChip.tr(),
-                        ),
-                        icon: AppIcons.alertLarge,
-                        iconSize: _icon,
-                        iconColor: colors.textDanger,
-                        circleColor: colors.bgDangerSubtle,
-                        title: LocaleKeys.bookingCancelledTitle.tr(),
-                        message: LocaleKeys.bookingCancelledMessage.tr(),
-                      ),
-                    ),
-                  ],
+                child: TcAppBar(
+                  title: LocaleKeys.bookingCancelledAppBarTitle.tr(),
+                )),
+            Expanded(
+              child: TcPinnedActions(
+                content: TcStatusMessage(
+                  badge: CancelledChip(
+                    label: LocaleKeys.bookingCancelledChip.tr(),
+                  ),
+                  icon: AppIcons.alertLarge,
+                  iconSize: _icon,
+                  iconColor: colors.textDanger,
+                  circleColor: colors.bgDangerSubtle,
+                  title: LocaleKeys.bookingCancelledTitle.tr(),
+                  message: LocaleKeys.bookingCancelledMessage.tr(),
                 ),
-              ),
-            ),
-            TcStickyActions(
-              child: TcContentWidth(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: _buttonGap * scale,
-                  children: [
-                    // Resending needs the requests API, and the home screen
-                    // isn't reachable from here by design.
-                    TcButton(
-                      label: LocaleKeys.bookingCancelledSendAgain.tr(),
-                      onPressed: () {},
+                actions: TcStickyActions(
+                  child: TcContentWidth(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: _buttonGap * scale,
+                      children: [
+                        // Resending needs the requests API, and the home screen
+                        // isn't reachable from here by design.
+                        TcButton(
+                          label: LocaleKeys.bookingCancelledSendAgain.tr(),
+                          onPressed: () {},
+                        ),
+                        TcButton(
+                          label: LocaleKeys.bookingCancelledBackHome.tr(),
+                          variant: TcButtonVariant.secondary,
+                          onPressed: () {},
+                        ),
+                      ],
                     ),
-                    TcButton(
-                      label: LocaleKeys.bookingCancelledBackHome.tr(),
-                      variant: TcButtonVariant.secondary,
-                      onPressed: () {},
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -117,10 +112,12 @@ class CancelledChip extends StatelessWidget {
             ),
           ),
           Flexible(
-            child: Text(
-              label,
-              style: context.tcText.caption.copyWith(
-                color: colors.textSecondary,
+            child: TcWholeWords(
+              child: Text(
+                label,
+                style: context.tcText.caption.copyWith(
+                  color: colors.textSecondary,
+                ),
               ),
             ),
           ),

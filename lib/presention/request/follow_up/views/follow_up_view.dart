@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -112,6 +114,9 @@ class _QuestionBar extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onMic;
 
+  /// What Flutter keeps free for the caret.
+  static const double _caret = 3;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
@@ -120,70 +125,96 @@ class _QuestionBar extends StatelessWidget {
     final height = TcSizes.touchPrimary * scale;
     final hint = LocaleKeys.followUpInputHint.tr();
 
-    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
-          borderRadius: TcRadius.fullAll,
-          borderSide: BorderSide(color: color, width: width),
-          gapPadding: 0,
-        );
+    final hintStyle = text.bodyLarge.copyWith(color: colors.textSecondary);
 
-    return Row(
-      spacing: TcSpacing.s8 * scale,
-      children: [
-        Expanded(
-          child: Semantics(
-            label: hint,
-            textField: true,
-            child: TextField(
-              controller: controller,
-              textInputAction: TextInputAction.send,
-              style: text.bodyLarge.copyWith(color: colors.textPrimary),
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: text.bodyLarge.copyWith(color: colors.textSecondary),
-                filled: true,
-                fillColor: colors.bgSurfaceSunken,
-                isDense: true,
-                constraints: BoxConstraints(minHeight: height),
-                // Figma measures the 16 from inside the 1.5 border; Flutter
-                // keeps 3px free for the caret on the text's right.
-                contentPadding: EdgeInsetsDirectional.fromSTEB(
-                  TcSpacing.s16 * scale +
-                      TcBorders.regular -
-                      (context.isRtl ? 3 : 0),
-                  (height - text.bodyLarge.fontSize! * text.bodyLarge.height!) /
-                      2,
-                  TcSpacing.s16 * scale + TcBorders.regular,
-                  (height - text.bodyLarge.fontSize! * text.bodyLarge.height!) /
-                      2,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The question needs the width when its hint doesn't fit on one line:
+        // the hint wraps, and the rest keeps its size at 100%.
+        final room = constraints.maxWidth -
+            (TcSizes.touchPrimary + TcSpacing.s8 + TcSpacing.s16 * 2) * scale -
+            TcBorders.regular * 2 -
+            _caret;
+        final tight = measureText(context, hint, hintStyle).line > room;
+        final size = tight ? math.min(1.0, scale) : scale;
+
+        OutlineInputBorder border(Color color, double width) =>
+            OutlineInputBorder(
+              borderRadius: tight ? TcRadius.xlAll : TcRadius.fullAll,
+              borderSide: BorderSide(color: color, width: width),
+              gapPadding: 0,
+            );
+
+        return Row(
+          spacing: TcSpacing.s8 * size,
+          children: [
+            Expanded(
+              child: Semantics(
+                label: hint,
+                textField: true,
+                child: TextField(
+                  controller: controller,
+                  textInputAction: TextInputAction.send,
+                  style: text.bodyLarge.copyWith(color: colors.textPrimary),
+                  decoration: InputDecoration(
+                    hintText: tight ? null : hint,
+                    hintStyle: hintStyle,
+                    hint: tight
+                        ? TcWholeWords(child: Text(hint, style: hintStyle))
+                        : null,
+                    filled: true,
+                    fillColor: colors.bgSurfaceSunken,
+                    isDense: true,
+                    constraints: BoxConstraints(minHeight: height),
+                    // Figma measures the 16 from inside the 1.5 border; Flutter
+                    // keeps 3px free for the caret on the text's right.
+                    contentPadding: EdgeInsetsDirectional.fromSTEB(
+                      TcSpacing.s16 * size +
+                          TcBorders.regular -
+                          (context.isRtl ? 3 : 0),
+                      (height -
+                              text.bodyLarge.fontSize! *
+                                  text.bodyLarge.height!) /
+                          2,
+                      TcSpacing.s16 * size + TcBorders.regular,
+                      (height -
+                              text.bodyLarge.fontSize! *
+                                  text.bodyLarge.height!) /
+                          2,
+                    ),
+                    border: border(colors.borderDefault, TcBorders.regular),
+                    enabledBorder:
+                        border(colors.borderDefault, TcBorders.regular),
+                    focusedBorder: border(colors.borderFocus, TcBorders.focus),
+                  ),
                 ),
-                border: border(colors.borderDefault, TcBorders.regular),
-                enabledBorder: border(colors.borderDefault, TcBorders.regular),
-                focusedBorder: border(colors.borderFocus, TcBorders.focus),
               ),
             ),
-          ),
-        ),
-        Semantics(
-          button: true,
-          label: LocaleKeys.commonStartVoiceInput.tr(),
-          onTap: onMic,
-          excludeSemantics: true,
-          child: Material(
-            color: colors.bgBrand,
-            shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
+            Semantics(
+              button: true,
+              label: LocaleKeys.commonStartVoiceInput.tr(),
               onTap: onMic,
-              child: SizedBox.square(
-                dimension: height,
-                child: Center(
-                  child: TcIcon(AppIcons.mic, color: colors.textOnBrand),
+              excludeSemantics: true,
+              child: Material(
+                color: colors.bgBrand,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onMic,
+                  child: SizedBox.square(
+                    dimension: TcSizes.touchPrimary * size,
+                    child: Center(
+                      child: TcIcon(AppIcons.mic,
+                          size: TcSizes.icon * size / scale,
+                          color: colors.textOnBrand),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }

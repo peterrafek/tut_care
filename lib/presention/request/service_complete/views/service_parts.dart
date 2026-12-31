@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/constans/app_icons.dart';
@@ -43,10 +45,12 @@ class CompletedChip extends StatelessWidget {
               ),
             ),
             Flexible(
-              child: Text(
-                label,
-                style: context.tcText.caption.copyWith(
-                  color: colors.textSuccess,
+              child: TcWholeWords(
+                child: Text(
+                  label,
+                  style: context.tcText.caption.copyWith(
+                    color: colors.textSuccess,
+                  ),
                 ),
               ),
             ),
@@ -85,7 +89,11 @@ class ServiceDetailsCard extends StatelessWidget {
     final scale = context.tcScale;
 
     return Container(
-      padding: EdgeInsetsDirectional.all(TcSpacing.s16 * scale),
+      // The sides don't grow with large text, which needs the width.
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: TcSpacing.s16 * math.min(1, scale),
+        vertical: TcSpacing.s16 * scale,
+      ),
       decoration: BoxDecoration(
         color: colors.bgSurfaceRaised,
         borderRadius: TcRadius.lgAll,
@@ -135,32 +143,26 @@ class _DetailRow extends StatelessWidget {
     final scale = context.tcScale;
 
     return MergeSemantics(
-      child: LayoutBuilder(
-        builder: (context, box) => Padding(
-          // Figma: 2 above and below the text, so the row is 32 and 28 high in
-          // English and grows with Arabic's taller lines.
-          padding: EdgeInsets.symmetric(vertical: 2 * scale),
-          child: Row(
-            spacing: TcSpacing.s12 * scale,
-            children: [
-              ExcludeSemantics(
-                child: TcIcon(icon, size: 20, color: colors.textSecondary),
-              ),
-              Expanded(
-                child: Text(
-                  label,
-                  style: context.tcText.bodyMedium.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-              ),
-              // The value takes the room it needs, up to two thirds of the row,
-              // so a short label never wraps.
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth * 2 / 3),
-                child: Text(value, textAlign: TextAlign.end, style: valueStyle),
-              ),
-            ],
+      child: Padding(
+        // Figma: 2 above and below the text, so the row is 32 and 28 high in
+        // English and grows with Arabic's taller lines.
+        padding: EdgeInsets.symmetric(vertical: 2 * scale),
+        child: TcWordRow(
+          gap: TcSpacing.s12 * scale,
+          stackedGap: TcSpacing.s4 * scale,
+          whenStacked: TcWordRowTrailing.belowEnd,
+          // The value takes the room it needs, up to two thirds of the row,
+          // so a short label never wraps.
+          maxTrailingShare: 2 / 3,
+          leading: ExcludeSemantics(
+            child: TcIcon(icon, size: 20, color: colors.textSecondary),
+          ),
+          trailing: Text(value, textAlign: TextAlign.end, style: valueStyle),
+          child: Text(
+            label,
+            style: context.tcText.bodyMedium.copyWith(
+              color: colors.textSecondary,
+            ),
           ),
         ),
       ),
@@ -189,7 +191,6 @@ class RatingDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.tcColors;
     final scale = context.tcScale;
-    final target = TcSizes.touchMin * scale;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -202,7 +203,9 @@ class RatingDisplay extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, box) {
               // 12 between the targets, less on a narrow screen so all five
-              // keep their 48.
+              // keep their 48. Larger than fits, they shrink together.
+              final target =
+                  math.min(TcSizes.touchMin * scale, box.maxWidth / count);
               final gap = ((box.maxWidth - count * target) / (count - 1))
                   .clamp(0.0, TcSpacing.s12 * scale);
               return Row(
@@ -215,7 +218,7 @@ class RatingDisplay extends StatelessWidget {
                       child: Center(
                         child: TcIcon(
                           i < rating ? AppIcons.starFilled : AppIcons.star,
-                          size: _star,
+                          size: _star * target / (TcSizes.touchMin * scale),
                           color: i < rating
                               ? colors.textWarning
                               : colors.textDisabled,
@@ -227,10 +230,12 @@ class RatingDisplay extends StatelessWidget {
             },
           ),
         ),
-        Text(
-          valueLabel,
-          textAlign: TextAlign.center,
-          style: context.tcText.labelMedium.copyWith(color: colors.textBrand),
+        TcWholeWords(
+          child: Text(
+            valueLabel,
+            textAlign: TextAlign.center,
+            style: context.tcText.labelMedium.copyWith(color: colors.textBrand),
+          ),
         ),
       ],
     );
