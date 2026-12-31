@@ -18,11 +18,13 @@ import '../views_model/checkout_state.dart';
 import '../views_model/subscribed_args.dart';
 import 'checkout_parts.dart';
 
-/// "Subscription summary": the last look before buying a plan.
+/// "Upgrade to {plan}" / "Change to {plan}": the last look before replacing
+/// the current subscription. A first subscription doesn't come here: the plans
+/// screen opens Google Play directly.
 ///
-/// The plan, the billing period, the price and the renewal date, and the
-/// Subscribe button pinned below. There is no payment method to pick: Google
-/// Play shows its own sheet when the user subscribes.
+/// The plan, the billing period, the price, the renewal date and what changes,
+/// and the Subscribe button pinned below. There is no payment method to pick:
+/// Google Play shows its own sheet when the user subscribes.
 ///
 /// Subscribe opens Google Play's own sheet. While the backend checks the
 /// purchase the button waits; the plan is active only after that, and then the
@@ -77,12 +79,11 @@ class _CheckoutBody extends StatelessWidget {
           LocaleKeys.upgradeTitle.tr(args: [planName]),
         SubscriptionChange.downgrade =>
           LocaleKeys.downgradeTitle.tr(args: [planName]),
-        null => LocaleKeys.checkoutAppBarTitle.tr(),
       };
 
   /// What changes when this replaces the current plan: an upgrade starts at
   /// once; a downgrade starts when the current period ends, without a refund.
-  static Widget? _changeNote(
+  static Widget _changeNote(
     BuildContext context,
     CheckoutState state,
     String planName,
@@ -102,7 +103,6 @@ class _CheckoutBody extends StatelessWidget {
               ],
             ),
           ),
-        null => null,
       };
 
   /// The purchase message, if there is one. Closing the Google Play sheet
@@ -203,10 +203,7 @@ class _CheckoutBody extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                  // ignore: use_null_aware_elements
-                                  if (_changeNote(context, state, name)
-                                      case final note?)
-                                    note,
+                                  _changeNote(context, state, name),
                                   // ignore: use_null_aware_elements
                                   if (_notice(state) case final notice?) notice,
                                 ],

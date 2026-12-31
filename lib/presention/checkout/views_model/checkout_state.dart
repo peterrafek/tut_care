@@ -25,10 +25,10 @@ final class CheckoutState {
     required this.period,
     required this.priceEgp,
     required this.renewalDate,
+    required this.change,
     this.status = PurchaseStatus.idle,
     this.restored = false,
     this.subscription,
-    this.change,
     this.currentRenewsOn,
   });
 
@@ -36,7 +36,7 @@ final class CheckoutState {
   final BillingPeriod period;
   final int priceEgp;
 
-  /// When the plan renews if it is bought now (an estimate for the summary;
+  /// When the plan renews if it is bought now (an estimate for this screen;
   /// the subscribed screen shows the backend's date).
   final DateTime renewalDate;
 
@@ -48,8 +48,8 @@ final class CheckoutState {
   /// Set when [status] is [PurchaseStatus.subscribed]: the backend's answer.
   final ActiveSubscription? subscription;
 
-  /// Set when this purchase replaces the current subscription.
-  final SubscriptionChange? change;
+  /// How this purchase replaces the current subscription.
+  final SubscriptionChange change;
 
   /// When the current subscription ends: until then a downgrade keeps it.
   final DateTime? currentRenewsOn;

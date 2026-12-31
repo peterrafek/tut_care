@@ -18,7 +18,12 @@ CheckoutCubit _cubit(
   DateTime? now,
 }) =>
     CheckoutCubit(
-      CheckoutArgs(plan: plan, period: period, priceEgp: price),
+      CheckoutArgs(
+        plan: plan,
+        period: period,
+        priceEgp: price,
+        change: SubscriptionChange.upgrade,
+      ),
       repository: SubscriptionRepository(
         FakeBillingService(),
         FakeSubscriptionBackend(),
@@ -78,6 +83,7 @@ CheckoutCubit _buying(
         plan: PlanId.pro,
         period: BillingPeriod.monthly,
         priceEgp: 399,
+        change: SubscriptionChange.upgrade,
       ),
       repository: SubscriptionRepository(billing, backend, useLocal: true),
       now: () => DateTime(2026, 12, 30),

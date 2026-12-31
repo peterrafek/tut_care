@@ -11,7 +11,6 @@ import 'package:tut_care/core/billing/billing_service.dart';
 import 'package:tut_care/core/di/di.dart';
 import 'package:tut_care/core/theme/theme.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
-import 'package:tut_care/presention/checkout/views/checkout_parts.dart';
 import 'package:tut_care/presention/checkout/views/checkout_view.dart';
 import 'package:tut_care/presention/checkout/views/subscribed_view.dart';
 import 'package:tut_care/presention/checkout/views_model/checkout_args.dart';
@@ -24,6 +23,7 @@ const _args = CheckoutArgs(
   plan: PlanId.pro,
   period: BillingPeriod.monthly,
   priceEgp: 399,
+  change: SubscriptionChange.upgrade,
 );
 
 class _Words {
@@ -36,6 +36,9 @@ class _Words {
     required this.plan,
     required this.next,
     required this.start,
+    required this.active,
+    required this.amount,
+    required this.manage,
     required this.price,
     required this.date,
   });
@@ -48,6 +51,9 @@ class _Words {
   final String plan;
   final String next;
   final String start;
+  final String active;
+  final String amount;
+  final String manage;
   final String price;
   final String date;
 }
@@ -59,9 +65,12 @@ const _en = _Words(
   failed: "Payment didn't go through. Try again.",
   restored: 'Your subscription is restored',
   title: "You're subscribed to Pro",
-  plan: 'Pro',
+  plan: 'Pro, monthly',
   next: 'Next renewal',
   start: 'Start using the app',
+  active: 'Your subscription is active and all plan features are on.',
+  amount: 'Amount',
+  manage: 'You can manage or cancel anytime in Subscriptions on Google Play.',
   price: '399 EGP / month',
   date: 'March 14, 2027',
 );
@@ -72,9 +81,12 @@ const _ar = _Words(
   failed: 'الدفع ماتمش. جرب تاني.',
   restored: 'رجعنا اشتراكك',
   title: 'اشتركت في برو',
-  plan: 'برو',
-  next: 'التجديد القادم',
+  plan: 'برو، شهري',
+  next: 'التجديد الجاي',
   start: 'ابدأ استخدام التطبيق',
+  active: 'اشتراكك شغال وكل مميزات الباقة متاحة دلوقتي.',
+  amount: 'المبلغ',
+  manage: 'تقدر تدير اشتراكك أو تلغيه في أي وقت من الاشتراكات في Google Play.',
   price: '٣٩٩ ج.م / شهريًا',
   date: '١٤ مارس ٢٠٢٧',
 );
@@ -135,7 +147,7 @@ void main() {
     final w = locale.languageCode == 'ar' ? _ar : _en;
     final subscribe = locale.languageCode == 'ar' ? 'اشترك' : 'Subscribe';
 
-    group('Purchase from the summary (${locale.languageCode})', () {
+    group('Purchase from the upgrade screen (${locale.languageCode})', () {
       testWidgets('closing the Google Play sheet says nothing', (tester) async {
         final billing = FakeBillingService(
           onBuy: (_) => [const BillingCancelled()],
@@ -260,19 +272,24 @@ void main() {
       }
 
       testWidgets(
-          'shows the check, title, plan, price, the backend\'s '
-          'renewal date and the button', (tester) async {
+          'shows the design\'s text, with the backend\'s price and '
+          'renewal date, and no back button', (tester) async {
         await openSubscribed(tester);
         for (final text in [
+          locale.languageCode == 'ar' ? 'الاشتراك' : 'Subscription',
           w.title,
+          w.active,
           w.plan,
+          w.amount,
           w.price,
           w.next,
           w.date,
+          w.manage,
           w.start,
         ]) {
-          expect(find.text(text), findsWidgets, reason: text);
+          expect(find.text(text), findsOneWidget, reason: text);
         }
+        expect(find.byType(IconButton), findsNothing);
       });
 
       testWidgets('has no payment method row', (tester) async {
@@ -284,11 +301,18 @@ void main() {
         }
       });
 
-      testWidgets('reads top to bottom: title, plan, price, renewal, button',
-          (tester) async {
+      testWidgets('reads top to bottom in the design\'s order', (tester) async {
         await openSubscribed(tester);
         double top(String text) => tester.getTopLeft(find.text(text).first).dy;
-        final order = [w.title, w.price, w.next, w.start].map(top).toList();
+        final order = [
+          w.title,
+          w.active,
+          w.plan,
+          w.amount,
+          w.next,
+          w.manage,
+          w.start,
+        ].map(top).toList();
         expect(order, orderedEquals([...order]..sort()));
       });
 
@@ -310,6 +334,7 @@ void main() {
           (tester) async {
         await openSubscribed(tester, restored: true);
         expect(find.text(w.restored), findsOneWidget);
+        expect(find.text(w.active), findsNothing);
         await openSubscribed(tester);
         expect(find.text(w.restored), findsNothing);
       });
@@ -342,7 +367,7 @@ void main() {
           (tester) async {
         await openSubscribed(tester, size: const Size(1024, 1366));
         expect(
-          tester.getSize(find.byType(CheckoutSummaryCard)).width,
+          tester.getSize(find.byType(SubscribedDetails)).width,
           lessThanOrEqualTo(TcSizes.contentMaxWidth),
         );
         expect(
@@ -353,10 +378,13 @@ void main() {
 
       testWidgets('the layout mirrors in Arabic', (tester) async {
         await openSubscribed(tester);
-        final label = tester.getTopLeft(find.text(w.next)).dx;
-        final value = tester.getTopLeft(find.text(w.date)).dx;
-        // English: label at the start (left), value at the end. Arabic: mirrored.
-        expect(label < value, locale.languageCode == 'en');
+        // Margin 22, border 1, padding 18: label at the start edge, value at
+        // the end edge.
+        final label = tester.getRect(find.text(w.next));
+        final value = tester.getRect(find.text(w.date));
+        final english = locale.languageCode == 'en';
+        expect(english ? label.left : value.left, closeTo(40, 1.5));
+        expect(english ? value.right : label.right, closeTo(350, 1.5));
       });
     });
   }

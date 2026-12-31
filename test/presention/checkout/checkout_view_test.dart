@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tut_care/api/subscription/subscription_repository.dart';
+import 'package:tut_care/core/billing/billing_service.dart';
 import 'package:tut_care/core/l10n/tc_digits.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart';
@@ -17,8 +18,9 @@ import 'package:tut_care/presention/subscription/views/subscription_view.dart';
 import 'package:tut_care/presention/subscription/views_model/subscription_plan.dart';
 
 import '../../helpers/pump_app.dart';
+import '../../helpers/subscription_setup.dart';
 
-/// The summary's copy, per language.
+/// The upgrade screen's copy, per language.
 class _Copy {
   const _Copy({
     required this.title,
@@ -48,7 +50,7 @@ class _Copy {
 }
 
 const _en = _Copy(
-  title: 'Subscription summary',
+  title: 'Upgrade to Pro',
   plan: 'Plan',
   period: 'Billing period',
   price: 'Price',
@@ -61,7 +63,7 @@ const _en = _Copy(
 );
 
 const _ar = _Copy(
-  title: 'ملخص الاشتراك',
+  title: 'الترقية إلى برو',
   plan: 'الباقة',
   period: 'فترة الاشتراك',
   price: 'السعر',
@@ -77,6 +79,7 @@ const _args = CheckoutArgs(
   plan: PlanId.pro,
   period: BillingPeriod.monthly,
   priceEgp: 399,
+  change: SubscriptionChange.upgrade,
 );
 
 /// The renewal date the screen shows for [period] bought today.
@@ -118,7 +121,7 @@ void main() {
     for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
       final colors = mode == ThemeMode.light ? TcColors.light : TcColors.dark;
 
-      group('Summary (${locale.languageCode} ${mode.name})', () {
+      group('Plan change (${locale.languageCode} ${mode.name})', () {
         testWidgets('shows plan, period, price and renewal date in order',
             (tester) async {
           await _open(tester, locale: locale, themeMode: mode);
@@ -158,7 +161,7 @@ void main() {
       });
     }
 
-    group('Summary (${locale.languageCode})', () {
+    group('Plan change (${locale.languageCode})', () {
       testWidgets('has no payment method, no card and no refund text',
           (tester) async {
         await _open(tester, locale: locale);
@@ -252,6 +255,7 @@ void main() {
           plan: PlanId.pro,
           period: BillingPeriod.yearly,
           priceEgp: 3990,
+          change: SubscriptionChange.upgrade,
         ),
       );
       expect(find.text('Yearly'), findsOneWidget);
@@ -268,6 +272,7 @@ void main() {
           plan: PlanId.basic,
           period: BillingPeriod.weekly,
           priceEgp: 29,
+          change: SubscriptionChange.downgrade,
         ),
       );
       expect(find.text('أساسي'), findsOneWidget);
@@ -283,15 +288,18 @@ void main() {
           plan: PlanId.plus,
           period: BillingPeriod.monthly,
           priceEgp: 250,
+          change: SubscriptionChange.upgrade,
         ),
       );
       expect(find.text('250 EGP / month'), findsOneWidget);
     });
   });
 
-  group('Opening the summary', () {
-    testWidgets('a paid plan opens it with its period and price',
-        (tester) async {
+  group('Opening it', () {
+    testWidgets(
+        'a subscriber picking another plan opens it with its period '
+        'and price', (tester) async {
+      await registerRepository(tester, plan: PlanId.basic);
       setScreenSize(tester, const Size(390, 844));
       await pumpApp(tester, initialRoute: RouteNames.subscription);
       await settle(tester);

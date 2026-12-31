@@ -606,7 +606,6 @@
     "footer": "السنوي = شهرين ببلاش · إلغاء في أي وقت"
   },
   "checkout": {
-    "appBarTitle": "ملخص الاشتراك",
     "planLabel": "الباقة",
     "priceLabel": "السعر",
     "renewalLabel": "تاريخ التجديد",
@@ -618,7 +617,15 @@
   },
   "subscribed": {
     "title": "اشتركت في {}",
-    "nextRenewal": "التجديد القادم",
+    "active": "اشتراكك شغال وكل مميزات الباقة متاحة دلوقتي.",
+    "planLabel": "الباقة",
+    "planValue": "{}، {}",
+    "weekly": "أسبوعي",
+    "monthly": "شهري",
+    "yearly": "سنوي",
+    "amount": "المبلغ",
+    "nextRenewal": "التجديد الجاي",
+    "manage": "تقدر تدير اشتراكك أو تلغيه في أي وقت من الاشتراكات في Google Play.",
     "start": "ابدأ استخدام التطبيق"
   },
   "toPickup": {

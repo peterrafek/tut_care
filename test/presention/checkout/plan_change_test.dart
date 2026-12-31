@@ -34,7 +34,11 @@ Future<FakeBillingService> _open(
     locale: locale,
     home: CheckoutView(
       args: CheckoutArgs(
-          plan: to, period: BillingPeriod.monthly, priceEgp: price),
+        plan: to,
+        period: BillingPeriod.monthly,
+        priceEgp: price,
+        change: repo.changeFor(to)!,
+      ),
     ),
   );
   await settle(tester);
@@ -78,26 +82,6 @@ void main() {
     await tester.tap(find.widgetWithText(TcButton, 'Subscribe'));
     await settle(tester);
     expect(billing.changes.last, SubscriptionChange.downgrade);
-  });
-
-  testWidgets('a first subscription has no change note', (tester) async {
-    final billing = FakeBillingService();
-    await registerRepository(tester, billing: billing);
-    setScreenSize(tester, const Size(390, 844));
-    await pumpApp(
-      tester,
-      home: const CheckoutView(
-        args: CheckoutArgs(
-          plan: PlanId.pro,
-          period: BillingPeriod.monthly,
-          priceEgp: 399,
-        ),
-      ),
-    );
-    await settle(tester);
-    expect(find.text('Subscription summary'), findsOneWidget);
-    expect(find.textContaining('Google Play shows'), findsNothing);
-    expect(find.textContaining('No refund'), findsNothing);
   });
 
   testWidgets('Arabic copy', (tester) async {

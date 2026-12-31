@@ -810,8 +810,7 @@ abstract final class LocaleKeys {
   // Account, update, sign-in errors (added with the API).
   static const String authErrorTitle = 'authError.title';
 
-  // Subscription summary.
-  static const String checkoutAppBarTitle = 'checkout.appBarTitle';
+  // Upgrade / downgrade screen, and the purchase messages.
   static const String checkoutPlanLabel = 'checkout.planLabel';
   static const String checkoutPriceLabel = 'checkout.priceLabel';
   static const String checkoutRenewalLabel = 'checkout.renewalLabel';
@@ -821,6 +820,14 @@ abstract final class LocaleKeys {
   static const String checkoutFailed = 'checkout.failed';
   static const String checkoutRestored = 'checkout.restored';
   static const String subscribedTitle = 'subscribed.title';
+  static const String subscribedActive = 'subscribed.active';
+  static const String subscribedPlanLabel = 'subscribed.planLabel';
+  static const String subscribedPlanValue = 'subscribed.planValue';
+  static const String subscribedWeekly = 'subscribed.weekly';
+  static const String subscribedMonthly = 'subscribed.monthly';
+  static const String subscribedYearly = 'subscribed.yearly';
+  static const String subscribedAmount = 'subscribed.amount';
+  static const String subscribedManage = 'subscribed.manage';
   static const String subscribedNextRenewal = 'subscribed.nextRenewal';
   static const String subscribedStart = 'subscribed.start';
   static const String unitsImageOne = 'units.image.one';

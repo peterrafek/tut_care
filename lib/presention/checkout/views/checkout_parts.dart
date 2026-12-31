@@ -12,7 +12,7 @@ class CheckoutSummaryRow {
   final String value;
 }
 
-/// The card at the top of Checkout: plan, total and renewal.
+/// The card at the top of the upgrade / downgrade screen.
 ///
 /// Figma: a bordered card, 16 padding, each row a quiet label at the start and
 /// a bold value at the end. Read as one line per row, "Plan, Pro, monthly".

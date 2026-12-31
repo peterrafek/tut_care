@@ -11,6 +11,7 @@ import 'package:tut_care/presention/auth/account_unavailable/views/account_unava
 import 'package:tut_care/presention/auth/verification_code/views/verification_code_view.dart';
 import 'package:tut_care/presention/auth/verification_code/views_model/verification_cubit.dart';
 import 'package:tut_care/api/subscription/subscription_backend.dart';
+import 'package:tut_care/core/billing/billing_service.dart';
 import 'package:tut_care/presention/checkout/views/checkout_view.dart';
 import 'package:tut_care/presention/my_subscription/views/my_subscription_view.dart';
 import 'package:tut_care/presention/top_up/views/top_up_view.dart';
@@ -136,6 +137,7 @@ void main() {
               plan: PlanId.basic,
               period: period,
               priceEgp: 109,
+              change: SubscriptionChange.downgrade,
             ),
           ),
         const MySubscriptionView(),

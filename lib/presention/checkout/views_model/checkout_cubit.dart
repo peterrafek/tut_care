@@ -24,7 +24,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
               args.period,
               (now ?? DateTime.now)(),
             ),
-            change: repository.changeFor(args.plan),
+            change: args.change,
             currentRenewsOn: repository.activeSubscription?.renewsOn,
           ),
         );
@@ -64,7 +64,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
           case PurchaseFailed():
             emit(state.copyWith(status: PurchaseStatus.failed));
           case PurchaseClosed():
-            // The user closed Google Play's sheet: back to the summary, quietly.
+            // The user closed Google Play's sheet: back to this screen, quietly.
             emit(state.copyWith(status: PurchaseStatus.idle));
         }
       },

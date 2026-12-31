@@ -199,7 +199,7 @@ abstract class AppRoutes {
           builder: (_) => const SubscriptionView(),
         );
       case RouteNames.checkout:
-        // Checkout needs the plan; without it the plans are shown.
+        // Upgrade / downgrade. It needs the plan; without it, the plans.
         final checkoutArgs = settings.arguments;
         return MaterialPageRoute(
           settings: settings,

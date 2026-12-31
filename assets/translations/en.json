@@ -606,7 +606,6 @@
     "footer": "Yearly = 2 months free · Cancel anytime"
   },
   "checkout": {
-    "appBarTitle": "Subscription summary",
     "planLabel": "Plan",
     "priceLabel": "Price",
     "renewalLabel": "Renewal date",
@@ -618,7 +617,15 @@
   },
   "subscribed": {
     "title": "You're subscribed to {}",
+    "active": "Your subscription is active and all plan features are on.",
+    "planLabel": "Plan",
+    "planValue": "{}, {}",
+    "weekly": "weekly",
+    "monthly": "monthly",
+    "yearly": "yearly",
+    "amount": "Amount",
     "nextRenewal": "Next renewal",
+    "manage": "You can manage or cancel anytime in Subscriptions on Google Play.",
     "start": "Start using the app"
   },
   "toPickup": {
