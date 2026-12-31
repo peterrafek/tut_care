@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../api/client/api_error.dart';
@@ -17,6 +18,7 @@ import '../views_model/delete_account_cubit.dart';
 import '../views_model/delete_account_intent.dart';
 import '../views_model/delete_account_state.dart';
 import 'account_circle.dart';
+import 'account_title.dart';
 import 'subscription_note.dart';
 
 /// Delete account (Privacy & permissions → Delete account).
@@ -53,13 +55,24 @@ class _DeleteAccountBodyState extends State<_DeleteAccountBody> {
     super.dispose();
   }
 
+  void _announce(BuildContext context, String text) =>
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        text,
+        Directionality.of(context),
+      );
+
   void _onState(BuildContext context, DeleteAccountState state) {
     if (state.status == DeletionStatus.deleted) {
+      // The next screen says it: its title gets the focus.
       Navigator.of(context).pushNamedAndRemoveUntil(
         RouteNames.accountDeleted,
         (_) => false,
       );
-    } else if (state.error != null) {
+    } else if (state.deleting) {
+      _announce(context, LocaleKeys.deleteAccountDeleting.tr());
+    } else if (state.error case final error?) {
+      _announce(context, _message(context, error));
       // The message is the last thing above the buttons: show it and let a
       // screen reader go to it.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -91,7 +104,6 @@ class _DeleteAccountBodyState extends State<_DeleteAccountBody> {
   @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
-    final text = context.tcText;
     final scale = context.tcScale;
     final cubit = context.read<DeleteAccountCubit>();
 
@@ -129,18 +141,7 @@ class _DeleteAccountBodyState extends State<_DeleteAccountBody> {
                                 background: colors.bgDangerSubtle,
                               ),
                               SizedBox(height: TcSpacing.s12 * scale),
-                              Semantics(
-                                header: true,
-                                child: TcWholeWords(
-                                  child: Text(
-                                    LocaleKeys.deleteAccountTitle.tr(),
-                                    textAlign: TextAlign.center,
-                                    style: text.titleLarge.copyWith(
-                                      color: colors.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              AccountTitle(LocaleKeys.deleteAccountTitle.tr()),
                               SizedBox(height: TcSpacing.s16 * scale),
                               const _WhatHappens(),
                               if (state.showSubscription) ...[

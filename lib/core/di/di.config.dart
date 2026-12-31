@@ -20,6 +20,7 @@ import '../../presention/auth/terms/views_model/terms_cubit.dart' as _i9109;
 import '../cache/terms_consent_store.dart' as _i9116;
 import '../cache/cached_files.dart' as _i9117;
 import '../../api/user/account_deletion.dart' as _i9118;
+import '../../api/user/debug_account_deletion.dart' as _i9121;
 import '../../api/user/account_repository.dart' as _i9119;
 import '../../presention/profile/delete_account/views_model/delete_account_cubit.dart'
     as _i9120;
@@ -209,9 +210,10 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.lazySingleton<_i9117.CachedFiles>(() => _i9117.CachedFiles());
-    // The API has no endpoint for it yet, so it always fails.
+    // The API has no endpoint for it yet: it always fails, except in debug,
+    // where it is a pretend one that sends nothing.
     gh.lazySingleton<_i9118.AccountDeletion>(
-      () => const _i9118.UnavailableAccountDeletion(),
+      () => _i9121.accountDeletionForThisBuild(),
     );
     gh.lazySingleton<_i9119.AccountRepository>(
       () => _i9119.AccountRepository(

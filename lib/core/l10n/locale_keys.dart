@@ -603,6 +603,9 @@ abstract final class LocaleKeys {
   static const String deleteAccountOpenStore = 'deleteAccount.openStore';
   static const String deleteAccountUnderstood = 'deleteAccount.understood';
   static const String deleteAccountConfirm = 'deleteAccount.confirm';
+
+  /// Only for screen readers.
+  static const String deleteAccountDeleting = 'deleteAccount.deleting';
   static const String deleteAccountKeep = 'deleteAccount.keep';
   static const String deleteAccountDoneTitle = 'deleteAccount.doneTitle';
   static const String deleteAccountDoneMessage = 'deleteAccount.doneMessage';

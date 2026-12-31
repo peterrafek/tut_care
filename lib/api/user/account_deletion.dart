@@ -13,8 +13,9 @@ abstract interface class AccountDeletion {
   Future<Result<void>> deleteAccount();
 }
 
-/// Used in every build until the endpoint exists: it sends nothing and always
-/// fails, so nobody is told that an account is deleted when it isn't.
+/// Used in every build but debug until the endpoint exists: it sends nothing
+/// and always fails, so nobody is told that an account is deleted when it
+/// isn't.
 class UnavailableAccountDeletion implements AccountDeletion {
   const UnavailableAccountDeletion();
 

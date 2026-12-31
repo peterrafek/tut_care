@@ -13,8 +13,12 @@ import 'package:tut_care/api/client/api_error.dart';
 import 'package:tut_care/api/client/session_store.dart';
 import 'package:tut_care/api/subscription/subscription_plan.dart';
 import 'package:tut_care/api/subscription/subscription_repository.dart';
+import 'package:tut_care/api/user/account_repository.dart';
+import 'package:tut_care/api/user/debug_account_deletion.dart';
 import 'package:tut_care/core/accessibility/tc_ui_scale.dart';
 import 'package:tut_care/core/billing/subscription_page.dart';
+import 'package:tut_care/core/cache/cached_files.dart';
+import 'package:tut_care/core/cache/local_user_data.dart';
 import 'package:tut_care/core/cache/shared_preferences_helper.dart';
 import 'package:tut_care/core/di/di.dart';
 import 'package:tut_care/core/global_cubit/global_cubit.dart';
@@ -27,6 +31,7 @@ import 'package:tut_care/presention/profile/delete_account/views/account_circle.
 import 'package:tut_care/presention/profile/delete_account/views/account_deleted_view.dart';
 import 'package:tut_care/presention/profile/delete_account/views/delete_account_view.dart';
 import 'package:tut_care/presention/profile/delete_account/views/subscription_note.dart';
+import 'package:tut_care/presention/profile/delete_account/views_model/delete_account_cubit.dart';
 import 'package:tut_care/presention/profile/privacy/views/privacy_view.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
@@ -35,6 +40,7 @@ import '../../helpers/fake_services.dart';
 import '../../helpers/global_fixture.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/subscription_setup.dart';
+import '../../helpers/whole_words.dart';
 
 class _FakeLauncher extends UrlLauncherPlatform {
   final List<String> opened = [];
@@ -68,14 +74,14 @@ final _copy = {
     'Keep my account',
   ],
   _ar: [
-    'مسح الحساب',
-    'تمسح حسابك؟',
+    'حذف الحساب',
+    'تحذف حسابك؟',
     'إيه اللي هيحصل',
-    'هيتمسح ملفك وصورك ومستنداتك وتسجيلاتك الصوتية.',
+    'هيتحذف ملفك وصورك ومستنداتك وتسجيلاتك الصوتية.',
     'مش هتقدر تدخل على الحساب ده تاني.',
     'ممكن نحتفظ ببعض البيانات للمدة المذكورة في سياسة الخصوصية.',
     'أفهم إن مفيش رجوع بعد كده',
-    'امسح حسابي',
+    'احذف حسابي',
     'خلّي حسابي',
   ],
 };
@@ -83,7 +89,7 @@ final _copy = {
 final _subscription = {
   _en: "Deleting your account doesn't cancel your subscription. Cancel it in "
       'Google Play first. Open Google Play',
-  _ar: 'مسح الحساب مش بيلغي اشتراكك. الغيه من Google Play الأول. '
+  _ar: 'حذف الحساب مش بيلغي اشتراكك. الغيه من Google Play الأول. '
       'افتح Google Play',
 };
 
@@ -95,7 +101,7 @@ final _deletedCopy = {
     'Done',
   ],
   _ar: [
-    'حسابك اتمسح',
+    'حسابك اتحذف',
     'خرجت من الحساب على الموبايل ده. تقدر تعمل حساب جديد في أي وقت.',
     'تمام',
   ],
@@ -124,6 +130,7 @@ Future<TestHarness> _open(
   ThemeMode mode = ThemeMode.light,
   Size size = const Size(390, 844),
   double scale = 1,
+  double? uiScale,
   PlanId? plan,
   bool statusKnown = true,
 }) async {
@@ -159,7 +166,7 @@ Future<TestHarness> _open(
             textScaler: TextScaler.linear(scale),
             padding: scale == 1 ? const EdgeInsets.only(top: 47) : null,
           ),
-          child: TcUiScale(factor: scale, child: child),
+          child: TcUiScale(factor: uiScale ?? scale, child: child),
         ),
       ),
     ),
@@ -170,6 +177,28 @@ Future<TestHarness> _open(
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await settle(tester);
+}
+
+/// What was sent to the screen reader: ('announce', text) or ('focus', node).
+List<(String, Object)> _captureAccessibility(WidgetTester tester) {
+  final sent = <(String, Object)>[];
+  final messenger = tester.binding.defaultBinaryMessenger;
+  void handle(Future<Object?> Function(Object?)? handler) =>
+      messenger.setMockDecodedMessageHandler<Object?>(
+        SystemChannels.accessibility,
+        handler,
+      );
+  handle((message) async {
+    switch (message) {
+      case {'type': 'announce', 'data': {'message': final String text}}:
+        sent.add(('announce', text));
+      case {'type': 'focus', 'nodeId': final int node}:
+        sent.add(('focus', node));
+    }
+    return null;
+  });
+  addTearDown(() => handle(null));
+  return sent;
 }
 
 /// Opens "Delete account" from Privacy & permissions, as the user does.
@@ -444,6 +473,39 @@ void main() {
     }
   });
 
+  testWidgets('a release build never says that the account is deleted', (
+    tester,
+  ) async {
+    DebugAccountDeletion.simulateRelease = true;
+    addTearDown(() => DebugAccountDeletion.simulateRelease = false);
+    final services = await _open(tester, route: RouteNames.privacy);
+    getIt.unregister<DeleteAccountCubit>();
+    getIt.registerFactory<DeleteAccountCubit>(
+      () => DeleteAccountCubit(
+        AccountRepository(
+          accountDeletionForThisBuild(),
+          getIt<SessionStore>(),
+          getIt<LocalUserData>(),
+          getIt<SubscriptionRepository>(),
+          CachedFiles(folders: () async => const []),
+        ),
+        getIt<SubscriptionRepository>(),
+      ),
+    );
+    await _tap(tester, find.text('Delete account'));
+    await _tap(tester, _checkbox);
+    for (var i = 0; i < 3; i++) {
+      await _tap(tester, _button('Delete my account'));
+      // Longer than the pretend answer takes.
+      await tester.pump(const Duration(seconds: 2));
+      expect(_deleted, findsNothing);
+      expect(_delete, findsOneWidget);
+      expect(find.byType(TcBanner), findsOneWidget);
+    }
+    expect(await getIt<SessionStore>().hasSession, isTrue);
+    expect(services.profile.name, 'Mona');
+  });
+
   group('the subscription card', () {
     late _FakeLauncher launcher;
     setUp(() {
@@ -553,6 +615,124 @@ void main() {
           expect(tester.getRect(last).bottom, lessThanOrEqualTo(640));
           expect(tester.takeException(), isNull);
         });
+      }
+    }
+
+    for (final locale in [_en, _ar]) {
+      final code = locale.languageCode;
+
+      testWidgets('$code: the title gets the focus on each screen', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        for (final (route, title) in [
+          (RouteNames.deleteAccount, _copy[locale]![1]),
+          (RouteNames.accountDeleted, _deletedCopy[locale]!.first),
+        ]) {
+          final sent = _captureAccessibility(tester);
+          await _open(tester, route: route, locale: locale);
+          final node = tester.getSemantics(find.text(title));
+          expect(node, isSemantics(label: title, isHeader: true));
+          expect(sent, [('focus', node.id)], reason: route);
+        }
+        semantics.dispose();
+      });
+
+      testWidgets('$code: also when it is opened from Privacy', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await _open(tester, route: RouteNames.privacy, locale: locale);
+        final sent = _captureAccessibility(tester);
+        await _tap(tester, find.text(_copy[locale]!.first));
+        final title = find.text(_copy[locale]![1]);
+        expect(sent, [('focus', tester.getSemantics(title).id)]);
+        semantics.dispose();
+      });
+
+      testWidgets('$code: loading, errors and the end are said', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        final services = await _open(tester, locale: locale);
+        final sent = _captureAccessibility(tester);
+        final confirm = _button(_copy[locale]![7]);
+        final deleting = locale == _en
+            ? 'Deleting your account\u2026'
+            : 'جارٍ حذف حسابك\u2026';
+
+        services.deletion.failure = ApiErrorKind.network;
+        await _tap(tester, _checkbox);
+        await _tap(tester, confirm);
+        final error = tester.widget<TcBanner>(find.byType(TcBanner)).message;
+        expect(sent, [('announce', deleting), ('announce', error)]);
+
+        sent.clear();
+        services.deletion.failure = null;
+        await _tap(tester, confirm);
+        // Moving the focus to the title reads it: "Your account is deleted".
+        final title = find.text(_deletedCopy[locale]!.first);
+        expect(sent, [
+          ('announce', deleting),
+          ('focus', tester.getSemantics(title).id),
+        ]);
+        semantics.dispose();
+      });
+
+      // The phone's text size alone, and the app's "Text & button size".
+      for (final buttonsToo in [false, true]) {
+        testWidgets(
+          '$code: whole words at 200% on 320, buttons too: $buttonsToo',
+          (tester) async {
+            const size = Size(320, 568);
+            void check(String reason) {
+              expect(tester.takeException(), isNull, reason: reason);
+              expect(brokenTexts(tester), isEmpty, reason: reason);
+            }
+
+            Future<TestHarness> open(String route) => _open(
+                  tester,
+                  route: route,
+                  locale: locale,
+                  size: size,
+                  scale: 2,
+                  uiScale: buttonsToo ? 2 : 1,
+                  statusKnown: false,
+                );
+
+            final services = await open(RouteNames.deleteAccount);
+            check('open');
+            await tester.ensureVisible(_checkbox);
+            await _tap(tester, _checkbox);
+            final confirm = find.byType(TcButton).first;
+            await tester.ensureVisible(confirm);
+            await settle(tester);
+
+            final gate = services.deletion.gate = Completer<void>();
+            services.deletion.failure = ApiErrorKind.network;
+            await _tap(tester, confirm);
+            expect(_confirm(tester).loading, isTrue);
+            check('loading');
+            gate.complete();
+            await settle(tester);
+            expect(find.byType(TcBanner), findsOneWidget);
+            check('error');
+            for (final finder in [_note, confirm, find.byType(TcButton).last]) {
+              await tester.ensureVisible(finder);
+              await settle(tester);
+              final rect = tester.getRect(finder);
+              expect(rect.left, greaterThanOrEqualTo(0));
+              expect(rect.right, lessThanOrEqualTo(size.width));
+              check('$finder');
+            }
+
+            await open(RouteNames.accountDeleted);
+            check('deleted');
+            await tester.ensureVisible(find.byType(TcButton));
+            await _tap(tester, find.byType(TcButton));
+            expect(_welcome, findsOneWidget);
+          },
+        );
       }
     }
 

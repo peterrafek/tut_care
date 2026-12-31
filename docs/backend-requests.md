@@ -1,13 +1,13 @@
 # What the app needs from the backend
 
-31 December 2026. For the backend team, from the Flutter app (client side).
+1 January 2027. For the backend team, from the Flutter app (client side).
 
 The most urgent request comes first. Endpoints marked *suggested* are only a
 proposal: use the names and shapes that suit you, and tell us.
 
 | # | Topic | What it blocks | Today |
 |---|---|---|---|
-| 1 | Account deletion | Publishing in either store | No endpoint for the user |
+| 1 | **Account deletion** | **The release, in either store** | No endpoint for the user |
 | 2 | Terms and consent | Release: sign-up shows terms and records consent | Placeholder text; consent recorded only at sign-in |
 | 3 | Subscriptions and usage | Selling any plan | API has one plan (Pro) and no store purchases |
 | 4 | AI session for Ask | Live Assist (off in release builds) | Endpoint exists; the details to connect are missing |
@@ -20,7 +20,7 @@ and 5 don't stop a release, because their screens are switched off there.
 production server, so we have not called any endpoint that writes data. Points
 below that depend on one are read from the API file, not tested.
 
-## 1. Account deletion
+## 1. Account deletion (blocks the release)
 
 Both stores require an app with accounts to let people delete them.
 [Google Play](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en)
@@ -28,26 +28,74 @@ asks for a way inside the app **and** a web page; deactivating an account does
 not count. [Apple](https://developer.apple.com/news/?id=12m75xbj) asks for a
 way inside the app. Clause 16.4 of our terms promises it too.
 
-Today only an admin can delete a user (`DELETE /admin/users/{userId}`).
+Today only an admin can delete a user (`DELETE /admin/users/{userId}`), and the
+app must not call that. The app's screens are ready. Until the endpoint exists,
+"Delete my account" in a release build always shows an error, sends nothing, and
+never says that the account is deleted.
 
-**Please add**
+**Please add: the endpoint, confirmed with an OTP**
 
-- [ ] An endpoint for signed-in users to delete their own account. *Suggested:*
-      `DELETE /users/me`, confirmed with a new OTP code.
-- [ ] On success: end all sessions, remove the push token, and delete the
-      profile, photo, proof documents, AI documents and messages.
+- [ ] A way for signed-in users to delete their own account. It takes the user
+      from the token, never from an id in the request. *Suggested:*
+  1. `POST /users/me/deletion/otp` sends a code to the account's own phone
+     number and returns `expiresIn` and `resendAfter`, like
+     `/auth/otp/request`.
+  2. `DELETE /users/me` with `{ "code": "..." }` deletes the account. The code
+     works only for deletion, and a sign-in code does not work here.
+- [ ] Success means that the account is deleted, or that its deletion can no
+      longer fail. The app then signs out and says "Your account is deleted".
+- [ ] The same request again, after a lost connection, does not become a
+      confusing error: the app must be able to tell "already deleted" from
+      "not deleted".
+- [ ] Clear error codes: wrong code, expired code, too many tries, and anything
+      that prevents deletion, such as a trip in progress.
+- [ ] On success, end all sessions on every device and remove the push token.
 - [ ] A public web page where someone can ask for deletion without the app.
-- [ ] Clear error codes, for example when a booking is in progress.
 
-**Please answer**
+The app has no screen for the code yet. We will add it once you confirm the
+steps.
 
-1. What happens to an open request, a booked trip or an unpaid amount?
-2. Is deletion immediate, or after a waiting period? Can it be undone?
-3. Which data must be kept, and for how long? The Privacy Policy has to say so.
-4. Can the same phone number sign up again?
+**Please confirm: what is deleted, what is kept, and for how long**
 
-Deleting an account does not stop a store subscription. The app will tell people
-to cancel it in the store, so we need to know whether one is active (topic 3).
+The app tells people that their profile, photos, documents and voice recordings
+are deleted, and that some data may be kept for the periods in the Privacy
+Policy. That has to be true. Please fill in the last column.
+
+| Data | What the app says | Kept for how long, and why |
+|---|---|---|
+| Name, phone number, area, profile photo | Deleted | |
+| Services card and other proof documents | Deleted | |
+| Pictures, documents and voice recordings used with the AI | Deleted | |
+| Messages, suggestions and complaints | Not mentioned | |
+| Requests, trips and ratings, which the assistant also has | Not mentioned | |
+| Payments and invoices | Not mentioned | |
+| Record of consent to the terms (topic 2) | Not mentioned | |
+| Server logs and backups | Not mentioned | |
+
+1. Is deletion immediate, or after a waiting period? Can it be undone?
+2. Is what you keep separated from the person's name and phone number?
+3. Do the AI provider and other companies we use delete their copies too?
+4. Can the same phone number sign up again, and does it start empty?
+5. What happens to an open request, a booked trip or an unpaid amount?
+
+**Please confirm: an active subscription**
+
+Deleting an account does not cancel a store subscription. Only the user can
+cancel it, in Google Play or the App Store. The app says so before deletion and
+opens the store's page.
+
+- [ ] Tell the app whether a subscription is active (topic 3). Until then a
+      release build shows this warning to everyone.
+- [ ] Deletion must not wait for the cancellation: the user may delete the
+      account anyway.
+- [ ] After deletion, keep accepting the store's notifications for that purchase
+      (renewal, cancellation, refund) without recreating the account.
+- [ ] Decide what happens when the store keeps charging a deleted account. We
+      suggest cancelling the subscription from the server where the store allows
+      it, and keeping only what a refund needs. Clause 9.2 allows a refund within
+      30 days of a payment.
+- [ ] Say whether someone who signs up again can restore a subscription that is
+      still paid for.
 
 ## 2. Terms and consent
 

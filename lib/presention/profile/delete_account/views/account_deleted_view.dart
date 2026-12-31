@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/accessibility/tc_focus_on_open.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import 'account_circle.dart';
+import 'account_title.dart';
 
 /// "Your account is deleted", after the backend confirmed it. The user is
 /// already signed out; Done and the phone's Back both open Welcome.
@@ -41,15 +41,7 @@ class AccountDeletedView extends StatelessWidget {
           ring: true,
         ),
         SizedBox(height: TcSpacing.s16 * scale),
-        TcFocusOnOpen(
-          child: TcWholeWords(
-            child: Text(
-              LocaleKeys.deleteAccountDoneTitle.tr(),
-              textAlign: TextAlign.center,
-              style: text.titleLarge.copyWith(color: colors.textPrimary),
-            ),
-          ),
-        ),
+        AccountTitle(LocaleKeys.deleteAccountDoneTitle.tr()),
         SizedBox(height: TcSpacing.s8 * scale),
         Center(
           child: ConstrainedBox(

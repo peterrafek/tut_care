@@ -826,6 +826,7 @@
     "openStore": "Open {}",
     "understood": "I understand this can't be undone",
     "confirm": "Delete my account",
+    "deleting": "Deleting your account…",
     "keep": "Keep my account",
     "doneTitle": "Your account is deleted",
     "doneMessage": "You're signed out on this phone. You can create a new account at any time.",
