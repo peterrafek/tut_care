@@ -250,14 +250,19 @@ class _ProfileViewState extends State<ProfileView> {
                             ),
                           ],
                         ),
-                        SizedBox(height: _logOutGap * scale),
-                        TcListRow(
-                          title: LocaleKeys.profileLogOut.tr(),
-                          leadingIcon: AppIcons.logOut,
-                          trailing: TcListRowTrailing.none,
-                          onTap: () => Navigator.of(
-                            context,
-                          ).pushNamed(RouteNames.logOut),
+                        ProfileSection(
+                          gap: _logOutGap,
+                          labelGap: 0,
+                          rows: [
+                            TcListRow(
+                              title: LocaleKeys.profileLogOut.tr(),
+                              leadingIcon: AppIcons.logOut,
+                              trailing: TcListRowTrailing.none,
+                              onTap: () => Navigator.of(
+                                context,
+                              ).pushNamed(RouteNames.logOut),
+                            ),
+                          ],
                         ),
                       ],
                     ),

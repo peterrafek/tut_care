@@ -95,7 +95,7 @@ Finder _row(String title) =>
 
 Rect _rowRect(WidgetTester tester, String title) => tester.getRect(_row(title));
 
-/// The three rounded cards, top to bottom.
+/// The three rounded cards and the one of Log out, top to bottom.
 Finder get _cards => find.byWidgetPredicate(
       (w) =>
           w is Container &&
@@ -236,11 +236,11 @@ void main() {
           expect(widget.icon, isNotNull);
         });
 
-        testWidgets('three cards, edge to edge, with an outline', (
+        testWidgets('four cards, edge to edge, rounded, with an outline', (
           tester,
         ) async {
           await _open(tester, locale: locale, themeMode: mode);
-          expect(_cards, findsNWidgets(3));
+          expect(_cards, findsNWidgets(4));
           for (final e in _cards.evaluate()) {
             final r = tester.getRect(find.byWidget(e.widget));
             expect(r.left, 24);
@@ -249,6 +249,7 @@ void main() {
                 (e.widget as Container).foregroundDecoration! as BoxDecoration;
             expect((deco.border! as Border).top.color, colors.borderSubtle);
             expect((deco.border! as Border).top.width, 1);
+            expect(deco.borderRadius, TcRadius.lgAll);
           }
         });
 
@@ -365,13 +366,13 @@ void main() {
       expect(tester.getRect(find.text(_en[4])).left, closeTo(97, 0.5));
     });
 
-    testWidgets('Log out is a plain row under the cards with no outline', (
+    testWidgets('Log out is a card of its own under the others', (
       tester,
     ) async {
       await _open(tester);
       await _show(tester, _en[24]);
-      final logOut = _rowRect(tester, _en[24]);
-      expect(logOut.height, 64);
+      expect(_rowRect(tester, _en[24]).height, 64);
+      final logOut = tester.getRect(_cards.at(3));
       expect(logOut.left, 24);
       expect(logOut.right, 366);
       expect(logOut.top - tester.getRect(_cards.at(2)).bottom, 15);
@@ -559,7 +560,7 @@ void main() {
       );
       await tester.pump();
       expect(
-        _nav(tester).top - _rowRect(tester, _en[24]).bottom,
+        _nav(tester).top - tester.getRect(_cards.at(3)).bottom,
         closeTo(24, 1),
       );
     });
