@@ -77,6 +77,6 @@
 		<key>NSSpeechRecognitionUsageDescription</key>
 		<string>Tut Care turns your voice into text so you can speak your request, address, profile details and support messages.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-	<string>Tut Care opens your photos so you can choose one to scan or to use as your profile picture.</string>
+	<string>Tut Care opens your photos so you can choose photos to scan or a profile picture.</string>
 </dict>
 </plist>
