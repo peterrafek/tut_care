@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -48,63 +50,80 @@ class HomeView extends StatelessWidget {
               child: SafeArea(
                 bottom: false,
                 child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      TcSpacing.s24 * scale,
-                      _top * scale,
-                      TcSpacing.s24 * scale,
-                      TcSpacing.s24 * scale,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight -
-                            (_top + TcSpacing.s24) * scale,
+                  builder: (context, constraints) {
+                    final cards = HomeCardLayout.of(
+                      context,
+                      width: math.min(
+                        constraints.maxWidth - TcSpacing.s24 * 2 * scale,
+                        TcSizes.contentMaxWidth * scale,
                       ),
-                      child: IntrinsicHeight(
-                        child: TcContentWidth(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const _Header(),
-                              SizedBox(height: _gap * scale),
-                              const TcSizeControl(),
-                              SizedBox(height: _gap * scale),
-                              Expanded(
-                                child: HomeActionCard(
-                                  icon: AppIcons.users,
-                                  title: LocaleKeys.homeRequestPerson.tr(),
-                                  style: HomeCardStyle.outlined,
-                                  // C20 · Request a person.
-                                  onTap: () => Navigator.of(
-                                    context,
-                                  ).pushNamed(RouteNames.requestPerson),
+                      titles: [
+                        LocaleKeys.homeRequestPerson.tr(),
+                        LocaleKeys.homeAskAi.tr(),
+                        LocaleKeys.homeShareScreen.tr(),
+                      ],
+                    );
+                    return SingleChildScrollView(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        TcSpacing.s24 * scale,
+                        _top * scale,
+                        TcSpacing.s24 * scale,
+                        TcSpacing.s24 * scale,
+                      ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight -
+                              (_top + TcSpacing.s24) * scale,
+                        ),
+                        child: IntrinsicHeight(
+                          child: TcContentWidth(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const _Header(),
+                                SizedBox(height: _gap * scale),
+                                const TcSizeControl(),
+                                SizedBox(height: _gap * scale),
+                                Expanded(
+                                  child: HomeActionCard(
+                                    icon: AppIcons.users,
+                                    title: LocaleKeys.homeRequestPerson.tr(),
+                                    style: HomeCardStyle.outlined,
+                                    layout: cards,
+                                    // C20 · Request a person.
+                                    onTap: () => Navigator.of(
+                                      context,
+                                    ).pushNamed(RouteNames.requestPerson),
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: _cardGap * scale),
-                              Expanded(
-                                child: HomeActionCard(
-                                  icon: AppIcons.camera,
-                                  title: LocaleKeys.homeAskAi.tr(),
-                                  style: HomeCardStyle.filled,
-                                  onTap: () => openLiveAssist(context),
+                                SizedBox(height: _cardGap * scale),
+                                Expanded(
+                                  child: HomeActionCard(
+                                    icon: AppIcons.camera,
+                                    title: LocaleKeys.homeAskAi.tr(),
+                                    style: HomeCardStyle.filled,
+                                    layout: cards,
+                                    onTap: () => openLiveAssist(context),
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: _cardGap * scale),
-                              Expanded(
-                                child: HomeActionCard(
-                                  icon: AppIcons.screenShare,
-                                  title: LocaleKeys.homeShareScreen.tr(),
-                                  style: HomeCardStyle.filled,
-                                  // Its screen isn't connected yet.
-                                  onTap: () {},
+                                SizedBox(height: _cardGap * scale),
+                                Expanded(
+                                  child: HomeActionCard(
+                                    icon: AppIcons.screenShare,
+                                    title: LocaleKeys.homeShareScreen.tr(),
+                                    style: HomeCardStyle.filled,
+                                    layout: cards,
+                                    // Its screen isn't connected yet.
+                                    onTap: () {},
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
             ),

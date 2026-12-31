@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +15,7 @@ import 'package:tut_care/core/theme/theme.dart' show TcSizes;
 import 'package:tut_care/core/widgets/widgets.dart';
 import 'package:tut_care/presention/home/views/home_cards.dart';
 import 'package:tut_care/presention/home/views/home_view.dart';
+import 'package:tut_care/presention/live_assist/views/live_assist_view.dart';
 import 'package:tut_care/presention/profile/views/profile_view.dart';
 import 'package:tut_care/presention/request/request_person/views/request_person_view.dart';
 
@@ -388,6 +390,98 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.getRect(find.byType(TcSizeControlView)).height, 68);
       expect(find.byType(SingleChildScrollView), findsOneWidget);
+    });
+  });
+
+  group('Cards with large text', () {
+    for (final (locale, titles) in [
+      (const Locale('en'), _en.sublist(2)),
+      (const Locale('ar'), _ar.sublist(2)),
+    ]) {
+      final arabic = locale.languageCode == 'ar';
+      for (final (width, scale) in [
+        (320.0, 2.0),
+        (320.0, 1.5),
+        (360.0, 2.0),
+        (390.0, 2.0),
+        (834.0, 2.0),
+      ]) {
+        testWidgets('$locale ${scale}x on $width: whole words, inside', (
+          tester,
+        ) async {
+          await _open(
+            tester,
+            locale: locale,
+            size: Size(width, 844),
+            uiScale: scale,
+          );
+          expect(tester.takeException(), isNull);
+          final stacked = <bool>{};
+          for (final title in titles) {
+            final card = _card(tester, title);
+            final tile = _tile(tester, title, scale: scale);
+            final text = tester.getRect(find.text(title));
+            final chevron = tester.getRect(
+              find
+                  .descendant(
+                    of: find.ancestor(
+                      of: find.text(title),
+                      matching: find.byType(HomeActionCard),
+                    ),
+                    matching: find.byType(TcIcon),
+                  )
+                  .last,
+            );
+            for (final r in [tile, text, chevron]) {
+              expect(card.deflate(17).contains(r.topLeft), isTrue);
+              expect(card.deflate(17).contains(r.bottomRight), isTrue);
+            }
+            expect(tile.overlaps(text), isFalse);
+            expect(tile.overlaps(chevron), isFalse);
+            expect(chevron.overlaps(text), isFalse);
+            expect(tile.center.dx < chevron.center.dx, !arabic);
+            stacked.add(text.top >= tile.bottom);
+            // No word is broken up: the text is as wide as its longest word.
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find.descendant(
+                of: find.text(title),
+                matching: find.byType(RichText),
+              ),
+            );
+            expect(
+              paragraph.getMinIntrinsicWidth(double.infinity),
+              lessThanOrEqualTo(paragraph.constraints.maxWidth + .5),
+              reason: title,
+            );
+          }
+          // The three cards look the same.
+          expect(stacked, {width < 834});
+        });
+      }
+
+      testWidgets('$locale: the titles stay beside the icons at 100%', (
+        tester,
+      ) async {
+        for (final width in [320.0, 390.0]) {
+          await _open(tester, locale: locale, size: Size(width, 844));
+          for (final title in titles) {
+            expect(
+              tester.getRect(find.text(title)).center.dy,
+              closeTo(_tile(tester, title).center.dy, .5),
+            );
+          }
+        }
+      });
+    }
+
+    testWidgets('a stacked card still opens its screen', (tester) async {
+      await setUpServices(tester);
+      await _open(tester, size: const Size(320, 844), uiScale: 2);
+      await tester.ensureVisible(find.text(_en[3]));
+      await settle(tester);
+      await tester.tap(find.text(_en[3]));
+      await settle(tester);
+      expect(find.byType(LiveAssistView), findsOneWidget);
     });
   });
 
