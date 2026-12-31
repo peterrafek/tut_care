@@ -73,10 +73,10 @@
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Tut Care uses your location to show where you need help and to fill in your address.</string>
 		<key>NSMicrophoneUsageDescription</key>
-		<string>Tut Care uses the microphone so you can speak your request and your address.</string>
+		<string>Tut Care uses the microphone so you can speak instead of typing, for example your request, address, profile details and support messages.</string>
 		<key>NSSpeechRecognitionUsageDescription</key>
-		<string>Tut Care turns your voice into text so you can speak your request and your address.</string>
+		<string>Tut Care turns your voice into text so you can speak your request, address, profile details and support messages.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-	<string>Tut Care opens your photos so you can choose one to scan.</string>
+	<string>Tut Care opens your photos so you can choose one to scan or to use as your profile picture.</string>
 </dict>
 </plist>
