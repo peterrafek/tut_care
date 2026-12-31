@@ -172,34 +172,30 @@ class _Payment extends StatelessWidget {
                 top: _sectionGap,
                 bottom: _sectionGap,
                 children: [
-                  Row(
-                    spacing: _tileGap * scale,
-                    children: [
-                      const DemoStoreTile(
-                        icon: AppIcons.sparkle,
-                        size: _planTile,
-                        iconSize: TcSizes.icon,
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TcFocusOnOpen(
-                              child: Text(
-                                LocaleKeys.demoStorePlanTitle.tr(
-                                  args: [plan.nameKey.tr()],
-                                ),
-                                style: text.titleMedium.copyWith(
-                                  color: colors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                  TcWordRow(
+                    gap: _tileGap * scale,
+                    leading: const DemoStoreTile(
+                      icon: AppIcons.sparkle,
+                      size: _planTile,
+                      iconSize: TcSizes.icon,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TcFocusOnOpen(
+                          child: Text(
+                            LocaleKeys.demoStorePlanTitle.tr(
+                              args: [plan.nameKey.tr()],
                             ),
-                            Text(LocaleKeys.demoStoreApp.tr(), style: small),
-                          ],
+                            style: text.titleMedium.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                        Text(LocaleKeys.demoStoreApp.tr(), style: small),
+                      ],
+                    ),
                   ),
                   SizedBox(height: _sectionGap * scale),
                   MergeSemantics(
@@ -229,29 +225,25 @@ class _Payment extends StatelessWidget {
                 top: _sectionGap,
                 bottom: _tileGap,
                 children: [
-                  Row(
-                    spacing: _tileGap * scale,
-                    children: [
-                      const DemoStoreTile(
-                        icon: AppIcons.creditCard,
-                        size: _cardTile,
-                        iconSize: _cardIcon,
+                  TcWordRow(
+                    gap: _tileGap * scale,
+                    leading: const DemoStoreTile(
+                      icon: AppIcons.creditCard,
+                      size: _cardTile,
+                      iconSize: _cardIcon,
+                    ),
+                    trailing: TcIcon(
+                      AppIcons.chevronRight,
+                      size: _chevron,
+                      color: colors.textPrimary,
+                      matchTextDirection: true,
+                    ),
+                    child: Text(
+                      LocaleKeys.demoStoreCard.tr(
+                        args: [context.localDigits(_sampleCard)],
                       ),
-                      Expanded(
-                        child: Text(
-                          LocaleKeys.demoStoreCard.tr(
-                            args: [context.localDigits(_sampleCard)],
-                          ),
-                          style: strong,
-                        ),
-                      ),
-                      TcIcon(
-                        AppIcons.chevronRight,
-                        size: _chevron,
-                        color: colors.textPrimary,
-                        matchTextDirection: true,
-                      ),
-                    ],
+                      style: strong,
+                    ),
                   ),
                   SizedBox(height: TcSpacing.s16 * scale),
                   DemoAddCardButton(onPressed: onAddCard),
@@ -264,7 +256,7 @@ class _Payment extends StatelessWidget {
         ),
         Padding(
           padding: EdgeInsetsDirectional.symmetric(
-            horizontal: SubscriptionSheet.margin * scale,
+            horizontal: SubscriptionSheet.side(context),
           ),
           child: TcButton(
             label: LocaleKeys.checkoutSubscribe.tr(),
@@ -314,9 +306,9 @@ class _ChargeNote extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
-              SubscriptionSheet.margin * scale,
+              SubscriptionSheet.side(context),
               _top * scale,
-              SubscriptionSheet.margin * scale,
+              SubscriptionSheet.side(context),
               _bottom * scale,
             ),
             child: Text.rich(

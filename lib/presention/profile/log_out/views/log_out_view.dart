@@ -64,6 +64,8 @@ class _LogOutViewState extends State<LogOutView> {
     final colors = context.tcColors;
     final text = context.tcText;
     final scale = context.tcScale;
+    // The sides don't grow with large text, which needs the width.
+    final side = math.min(1.0, scale);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // The scrim is dark in both themes, so the bar icons are light.
@@ -85,7 +87,7 @@ class _LogOutViewState extends State<LogOutView> {
             final vertical = math.max(insets.top, insets.bottom);
             return SingleChildScrollView(
               padding: EdgeInsets.symmetric(
-                horizontal: _sideMargin * scale,
+                horizontal: _sideMargin * side,
                 vertical: vertical,
               ),
               child: ConstrainedBox(
@@ -109,7 +111,10 @@ class _LogOutViewState extends State<LogOutView> {
                           borderRadius: BorderRadius.circular(_radius * scale),
                         ),
                         child: Padding(
-                          padding: EdgeInsets.all(_padding * scale),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: _padding * side,
+                            vertical: _padding * scale,
+                          ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,17 +122,21 @@ class _LogOutViewState extends State<LogOutView> {
                             children: [
                               Semantics(
                                 header: true,
-                                child: Text(
-                                  LocaleKeys.logOutTitle.tr(),
-                                  style: text.titleLarge.copyWith(
-                                    color: colors.textPrimary,
+                                child: TcWholeWords(
+                                  child: Text(
+                                    LocaleKeys.logOutTitle.tr(),
+                                    style: text.titleLarge.copyWith(
+                                      color: colors.textPrimary,
+                                    ),
                                   ),
                                 ),
                               ),
-                              Text(
-                                LocaleKeys.logOutMessage.tr(),
-                                style: text.bodyLarge.copyWith(
-                                  color: colors.textSecondary,
+                              TcWholeWords(
+                                child: Text(
+                                  LocaleKeys.logOutMessage.tr(),
+                                  style: text.bodyLarge.copyWith(
+                                    color: colors.textSecondary,
+                                  ),
                                 ),
                               ),
                               // Figma: the same red (#DC2626) in light and

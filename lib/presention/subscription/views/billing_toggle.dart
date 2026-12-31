@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -36,7 +38,11 @@ class BillingToggle extends StatelessWidget {
       container: true,
       label: LocaleKeys.subscriptionBillingPeriod.tr(),
       child: Container(
-        padding: EdgeInsets.all(TcSpacing.s4 * scale),
+        padding: EdgeInsets.symmetric(
+          // The sides don't grow with large text, which needs the width.
+          horizontal: TcSpacing.s4 * math.min(1, scale),
+          vertical: TcSpacing.s4 * scale,
+        ),
         decoration: BoxDecoration(
           color: colors.bgSurfaceRaised,
           borderRadius: TcRadius.fullAll,
@@ -102,7 +108,7 @@ class _Segment extends StatelessWidget {
             child: Container(
               constraints: BoxConstraints(minHeight: TcSizes.touchMin * scale),
               padding: EdgeInsetsDirectional.symmetric(
-                horizontal: TcSpacing.s8 * scale,
+                horizontal: TcSpacing.s8 * math.min(1, scale),
               ),
               alignment: Alignment.center,
               decoration: BoxDecoration(

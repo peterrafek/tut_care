@@ -65,26 +65,35 @@ class DemoCardForm extends StatelessWidget {
               hint: LocaleKeys.demoStoreNameHint.tr(),
             ),
             SizedBox(height: _fieldGap * scale),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: _columnGap * scale,
-              children: [
-                Expanded(
-                  child: _CardField(
-                    label: LocaleKeys.addCardExpiry.tr(),
-                    hint: LocaleKeys.addCardExpiryHint.tr(),
-                    formatters: const [expiryFormatter],
-                  ),
-                ),
-                Expanded(
-                  child: _CardField(
-                    label: LocaleKeys.addCardCvv.tr(),
-                    hint: LocaleKeys.demoStoreCvvHint.tr(),
-                    formatters: cvvFormatters,
-                    last: true,
-                  ),
-                ),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final expiry = _CardField(
+                  label: LocaleKeys.addCardExpiry.tr(),
+                  hint: LocaleKeys.addCardExpiryHint.tr(),
+                  formatters: const [expiryFormatter],
+                );
+                final cvv = _CardField(
+                  label: LocaleKeys.addCardCvv.tr(),
+                  hint: LocaleKeys.demoStoreCvvHint.tr(),
+                  formatters: cvvFormatters,
+                  last: true,
+                );
+                final gap = _columnGap * scale;
+                final half = (constraints.maxWidth - gap) / 2;
+                // Under each other once large text doesn't fit in a half.
+                if (isLargeText(context) &&
+                    [expiry, cvv].any((f) => f.minWidth(context) > half)) {
+                  return Column(
+                    spacing: _fieldGap * scale,
+                    children: [expiry, cvv],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: gap,
+                  children: [Expanded(child: expiry), Expanded(child: cvv)],
+                );
+              },
             ),
             SizedBox(height: TcSpacing.s20 * scale),
             TcButton(
@@ -127,6 +136,17 @@ class _CardField extends StatelessWidget {
   static const double _border = 1;
   static const double _labelGap = 7;
 
+  /// The sides don't grow with large text, which needs the width.
+  static double _side(BuildContext context) =>
+      TcSpacing.s16 * math.min(1, context.tcScale);
+
+  /// With its hint on one line and the words of its label whole.
+  double minWidth(BuildContext context) => math.max(
+        measureText(context, label, context.tcText.caption).word,
+        measureText(context, hint, context.tcText.bodyMedium).line +
+            2 * _side(context),
+      );
+
   @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
@@ -151,46 +171,68 @@ class _CardField extends StatelessWidget {
       children: [
         // Read as the field's name, not as separate text.
         ExcludeSemantics(
-          child: Text(
-            label,
-            style: text.caption.copyWith(
-              color: colors.textSecondary,
-              fontWeight: FontWeight.w400,
+          child: TcWholeWords(
+            child: Text(
+              label,
+              style: text.caption.copyWith(
+                color: colors.textSecondary,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
         ),
         SizedBox(height: _labelGap * scale),
         Semantics(
           label: label,
-          child: TextField(
-            inputFormatters: formatters,
-            keyboardType: isNumber ? TextInputType.number : TextInputType.name,
-            textInputAction: last ? TextInputAction.done : TextInputAction.next,
-            textDirection: direction,
-            textAlign:
-                isNumber && context.isRtl ? TextAlign.end : TextAlign.start,
-            autofillHints: null,
-            autocorrect: false,
-            enableSuggestions: false,
-            enableIMEPersonalizedLearning: false,
-            style: style.copyWith(color: colors.textPrimary),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintTextDirection: direction,
-              hintStyle: style.copyWith(color: colors.textDisabled),
-              isDense: true,
-              filled: true,
-              fillColor: colors.bgSurfaceRaised,
-              contentPadding: EdgeInsetsDirectional.symmetric(
-                horizontal: TcSpacing.s16 * scale,
-                vertical: math.max(
-                  TcSpacing.s12 * scale,
-                  (_height * scale - line) / 2,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // A hint that is too long for the field is drawn smaller.
+              final fits = !isLargeText(context) ||
+                  measureText(context, hint, style).line <=
+                      constraints.maxWidth - 2 * _side(context);
+              return TextField(
+                inputFormatters: formatters,
+                keyboardType:
+                    isNumber ? TextInputType.number : TextInputType.name,
+                textInputAction:
+                    last ? TextInputAction.done : TextInputAction.next,
+                textDirection: direction,
+                textAlign:
+                    isNumber && context.isRtl ? TextAlign.end : TextAlign.start,
+                autofillHints: null,
+                autocorrect: false,
+                enableSuggestions: false,
+                enableIMEPersonalizedLearning: false,
+                style: style.copyWith(color: colors.textPrimary),
+                decoration: InputDecoration(
+                  hintText: fits ? hint : null,
+                  hint: fits
+                      ? null
+                      : TcWholeWords(
+                          oneLine: true,
+                          child: Text(
+                            hint,
+                            textDirection: direction,
+                            style: style.copyWith(color: colors.textDisabled),
+                          ),
+                        ),
+                  hintTextDirection: direction,
+                  hintStyle: style.copyWith(color: colors.textDisabled),
+                  isDense: true,
+                  filled: true,
+                  fillColor: colors.bgSurfaceRaised,
+                  contentPadding: EdgeInsetsDirectional.symmetric(
+                    horizontal: _side(context),
+                    vertical: math.max(
+                      TcSpacing.s12 * scale,
+                      (_height * scale - line) / 2,
+                    ),
+                  ),
+                  enabledBorder: border(colors.borderDefault, _border),
+                  focusedBorder: border(colors.borderFocus, TcBorders.focus),
                 ),
-              ),
-              enabledBorder: border(colors.borderDefault, _border),
-              focusedBorder: border(colors.borderFocus, TcBorders.focus),
-            ),
+              );
+            },
           ),
         ),
       ],

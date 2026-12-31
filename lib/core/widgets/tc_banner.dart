@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../constans/app_icons.dart';
 import '../theme/theme.dart';
 import 'tc_icon.dart';
+import 'tc_word_row.dart';
 
 /// Figma "Banner" types in use. Success and Warning can be added when a
 /// screen needs them.
@@ -36,6 +39,8 @@ class TcBanner extends StatelessWidget {
     final colors = context.tcColors;
     final text = context.tcText;
     final scale = context.tcScale;
+    // The sides don't grow with large text, which needs the width.
+    final side = TcSpacing.s16 * math.min(1.0, scale);
     final isError = type == TcBannerType.error;
     final background = isError ? colors.bgDangerSubtle : colors.bgBrandSubtle;
     final accent = isError ? colors.borderDanger : colors.bgBrand;
@@ -51,42 +56,38 @@ class TcBanner extends StatelessWidget {
           children: [
             Padding(
               padding: EdgeInsetsDirectional.only(
-                start: TcSpacing.s16 * scale + _accentWidth,
-                end: TcSpacing.s16 * scale,
+                start: side + _accentWidth,
+                end: side,
                 top: _verticalPadding * scale,
                 bottom: _verticalPadding * scale,
               ),
               child: MergeSemantics(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: TcSpacing.s12 * scale,
-                  children: [
-                    TcIcon(
-                      isError ? AppIcons.alert : AppIcons.info,
-                      color: foreground,
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: _titleGap * scale,
-                        children: [
-                          if (title != null)
-                            Text(
-                              title!,
-                              style: text.labelMedium.copyWith(
-                                color: foreground,
-                              ),
-                            ),
-                          Text(
-                            message,
-                            style: text.bodyMedium.copyWith(
-                              color: colors.textPrimary,
-                            ),
+                child: TcWordRow(
+                  alignTop: true,
+                  gap: TcSpacing.s12 * scale,
+                  leading: TcIcon(
+                    isError ? AppIcons.alert : AppIcons.info,
+                    color: foreground,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: _titleGap * scale,
+                    children: [
+                      if (title != null)
+                        Text(
+                          title!,
+                          style: text.labelMedium.copyWith(
+                            color: foreground,
                           ),
-                        ],
+                        ),
+                      Text(
+                        message,
+                        style: text.bodyMedium.copyWith(
+                          color: colors.textPrimary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

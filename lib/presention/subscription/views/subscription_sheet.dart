@@ -39,7 +39,7 @@ Future<T?> showSubscriptionSheet<T>(
 
 /// The sheet's surface: raised background, rounded top, scrolls when tall,
 /// lifted over the keyboard. [children] set their own side margins
-/// ([margin]), so a line can run from edge to edge.
+/// ([side]), so a line can run from edge to edge.
 ///
 /// The sizes below are the design's own where no token has that value.
 class SubscriptionSheet extends StatelessWidget {
@@ -50,7 +50,12 @@ class SubscriptionSheet extends StatelessWidget {
   /// How much the screen behind is darkened in light mode.
   static const double lightScrim = 0.43;
 
-  static const double margin = 22;
+  static const double _margin = 22;
+
+  /// The side margins. They don't grow with large text, which needs the width.
+  static double side(BuildContext context) =>
+      _margin * math.min(1, context.tcScale);
+
   static const double _bottomGap = 28;
 
   @override

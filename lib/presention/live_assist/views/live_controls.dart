@@ -360,13 +360,7 @@ class _LabelledButton extends StatelessWidget {
   /// fits on a line: a label may wrap, but never inside a word.
   TextScaler _fitted(BuildContext context, TextStyle style) {
     final scaler = MediaQuery.textScalerOf(context);
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: scaler,
-    )..layout();
-    final longest = painter.minIntrinsicWidth;
-    painter.dispose();
+    final longest = measureText(context, label, style).word;
     return longest <= labelWidth
         ? scaler
         : TextScaler.linear(scaler.scale(1) * labelWidth / longest);

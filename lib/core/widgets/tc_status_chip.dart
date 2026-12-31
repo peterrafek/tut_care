@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
@@ -32,7 +34,8 @@ class TcStatusChip extends StatelessWidget {
 
     return Container(
       padding: EdgeInsetsDirectional.symmetric(
-        horizontal: TcSpacing.s12 * scale,
+        // The sides don't grow with large text, which needs the width.
+        horizontal: TcSpacing.s12 * math.min(1, scale),
         vertical: 6 * scale,
       ),
       decoration: BoxDecoration(
@@ -41,7 +44,7 @@ class TcStatusChip extends StatelessWidget {
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: TcSpacing.s8 * scale,
+        spacing: TcSpacing.s8 * math.min(1, scale),
         children: [
           ExcludeSemantics(
             child: TcIcon(icon, size: _iconSize, color: foreground),

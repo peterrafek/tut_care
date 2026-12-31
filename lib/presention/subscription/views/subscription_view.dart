@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -172,9 +174,11 @@ class _SubscriptionBody extends StatelessWidget {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: EdgeInsetsDirectional.fromSTEB(
-                      TcSpacing.s24 * scale,
+                      // The sides don't grow with large text, which needs
+                      // the width.
+                      TcSpacing.s24 * math.min(1, scale),
                       TcSpacing.s16 * scale,
-                      TcSpacing.s24 * scale,
+                      TcSpacing.s24 * math.min(1, scale),
                       TcSpacing.s24 * scale + bottomInset,
                     ),
                     child: TcContentWidth(

@@ -123,23 +123,27 @@ class _RequestPersonCard extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: _height * scale),
             child: Padding(
-              padding: EdgeInsets.all(TcSpacing.s16 * scale),
+              padding: EdgeInsets.symmetric(vertical: TcSpacing.s16 * scale),
               child: Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: TcSpacing.s8 * scale,
-                  children: [
-                    TcIcon(AppIcons.plus, color: colors.textOnBrand),
-                    Flexible(
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: context.tcText.labelLarge.copyWith(
-                          color: colors.textOnBrand,
+                child: TcWholeWords(
+                  sidePadding: TcSpacing.s16 * scale,
+                  minSidePadding: TcSpacing.s8,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: TcSpacing.s8 * scale,
+                    children: [
+                      TcIcon(AppIcons.plus, color: colors.textOnBrand),
+                      Flexible(
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: context.tcText.labelLarge.copyWith(
+                            color: colors.textOnBrand,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

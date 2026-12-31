@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 import 'tc_button.dart';
+import 'tc_whole_words.dart';
 
 /// Opens [builder]'s dialog over the current screen, dimming it like the
 /// bottom sheets do.
@@ -84,6 +87,8 @@ class TcDialog extends StatelessWidget {
     final c = context.tcColors;
     final t = context.tcText;
     final scale = context.tcScale;
+    // The sides don't grow with large text, which needs the width.
+    final side = math.min(1.0, scale);
     final screen = MediaQuery.sizeOf(context);
 
     return PopScope(
@@ -106,7 +111,10 @@ class TcDialog extends StatelessWidget {
             SafeArea(
               child: Center(
                 child: Padding(
-                  padding: EdgeInsets.all(_margin * scale),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: _margin * side,
+                    vertical: _margin * scale,
+                  ),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       maxWidth: maxWidth * scale,
@@ -119,28 +127,36 @@ class TcDialog extends StatelessWidget {
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: SingleChildScrollView(
-                        padding: EdgeInsets.all(TcSpacing.s24 * scale),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: TcSpacing.s24 * side,
+                          vertical: TcSpacing.s24 * scale,
+                        ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Semantics(
                               header: true,
-                              child: Text(
-                                title,
-                                style: t.titleMedium.copyWith(
-                                  color: c.textPrimary,
+                              child: TcWholeWords(
+                                child: Text(
+                                  title,
+                                  style: t.titleMedium.copyWith(
+                                    color: c.textPrimary,
+                                  ),
                                 ),
                               ),
                             ),
                             SizedBox(height: TcSpacing.s8 * scale),
                             Semantics(
                               liveRegion: isAlert,
-                              child: Text(
-                                message,
-                                style: t.bodyMedium.copyWith(
-                                  color:
-                                      isAlert ? c.textDanger : c.textSecondary,
+                              child: TcWholeWords(
+                                child: Text(
+                                  message,
+                                  style: t.bodyMedium.copyWith(
+                                    color: isAlert
+                                        ? c.textDanger
+                                        : c.textSecondary,
+                                  ),
                                 ),
                               ),
                             ),

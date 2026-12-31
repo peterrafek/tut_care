@@ -152,6 +152,8 @@ class _SubscribedBody extends StatelessWidget {
     final colors = context.tcColors;
     final text = context.tcText;
     final scale = context.tcScale;
+    // The sides don't grow with large text, which needs the width.
+    final side = _margin * math.min(1.0, scale);
     final sub = context.watch<SubscribedCubit>().state;
     final planName = _plan(sub.plan).nameKey.tr();
     final price = _priceLine(sub.period).tr(
@@ -199,9 +201,9 @@ class _SubscribedBody extends StatelessWidget {
                       Expanded(
                         child: SingleChildScrollView(
                           padding: EdgeInsetsDirectional.fromSTEB(
-                            _margin * scale,
+                            side,
                             _checkGap * scale,
-                            _margin * scale,
+                            side,
                             TcSpacing.s24 * scale,
                           ),
                           child: TcContentWidth(
@@ -237,12 +239,14 @@ class _SubscribedBody extends StatelessWidget {
                                 Semantics(
                                   header: true,
                                   liveRegion: true,
-                                  child: Text(
-                                    LocaleKeys.subscribedTitle
-                                        .tr(args: [planName]),
-                                    textAlign: TextAlign.center,
-                                    style: text.titleLarge.copyWith(
-                                      color: colors.textPrimary,
+                                  child: TcWholeWords(
+                                    child: Text(
+                                      LocaleKeys.subscribedTitle
+                                          .tr(args: [planName]),
+                                      textAlign: TextAlign.center,
+                                      style: text.titleLarge.copyWith(
+                                        color: colors.textPrimary,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -285,9 +289,9 @@ class _SubscribedBody extends StatelessWidget {
               // Not TcStickyActions: the design has no line above the button.
               Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
-                  _margin * scale,
+                  side,
                   TcSpacing.s16 * scale,
-                  _margin * scale,
+                  side,
                   // From the screen's edge, and always clear of the system bar.
                   math.max(
                     _bottomGap * scale,
@@ -382,7 +386,7 @@ class SubscribedDetails extends StatelessWidget {
 
     return _Card(
       padding: EdgeInsetsDirectional.symmetric(
-        horizontal: _horizontal * scale,
+        horizontal: _horizontal * math.min(1, scale),
         vertical: _vertical * scale,
       ),
       child: Column(
@@ -441,23 +445,19 @@ class _ManageNote extends StatelessWidget {
     return _Card(
       minHeight: _minHeight * scale,
       padding: EdgeInsetsDirectional.symmetric(
-        horizontal: TcSpacing.s16 * scale,
+        horizontal: TcSpacing.s16 * math.min(1, scale),
         vertical: TcSpacing.s12 * scale,
       ),
-      child: Row(
-        spacing: TcSpacing.s12 * scale,
-        children: [
-          TcIcon(AppIcons.clock, size: _icon, color: colors.bgBrand),
-          Expanded(
-            child: Text(
-              LocaleKeys.subscribedManage.tr(),
-              style: context.tcText.caption.copyWith(
-                color: colors.textPrimary,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
+      child: TcWordRow(
+        gap: TcSpacing.s12 * scale,
+        leading: TcIcon(AppIcons.clock, size: _icon, color: colors.bgBrand),
+        child: Text(
+          LocaleKeys.subscribedManage.tr(),
+          style: context.tcText.caption.copyWith(
+            color: colors.textPrimary,
+            fontWeight: FontWeight.w400,
           ),
-        ],
+        ),
       ),
     );
   }

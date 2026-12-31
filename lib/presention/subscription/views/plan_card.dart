@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/constans/app_icons.dart';
@@ -76,7 +78,11 @@ class PlanCard extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       child: Container(
-        padding: EdgeInsets.all(TcSpacing.s20 * scale),
+        padding: EdgeInsets.symmetric(
+          // The sides don't grow with large text, which needs the width.
+          horizontal: TcSpacing.s20 * math.min(1, scale),
+          vertical: TcSpacing.s20 * scale,
+        ),
         decoration: BoxDecoration(
           // A dimmed card keeps the plain surface so its disabled button
           // (bg/disabled) still shows as a button.
@@ -97,17 +103,10 @@ class PlanCard extends StatelessWidget {
           children: [
             ConstrainedBox(
               constraints: BoxConstraints(minHeight: _titleRowMin * scale),
-              child: Row(
-                spacing: TcSpacing.s8 * scale,
-                children: [
-                  Expanded(
-                    child: Text(
-                      name,
-                      style: t.titleMedium.copyWith(color: primary),
-                    ),
-                  ),
-                  if (badge != null) Flexible(child: _Badge(label: badge!)),
-                ],
+              child: _TitleRow(
+                name: name,
+                style: t.titleMedium.copyWith(color: primary),
+                badge: badge,
               ),
             ),
             Text(
@@ -119,14 +118,19 @@ class PlanCard extends StatelessWidget {
             Semantics(
               label: priceSemanticLabel,
               excludeSemantics: priceSemanticLabel != null,
-              child: Text(price, style: t.titleLarge.copyWith(color: primary)),
+              child: TcWholeWords(
+                child: Text(
+                  price,
+                  style: t.titleLarge.copyWith(color: primary),
+                ),
+              ),
             ),
             for (final feature in features)
               ConstrainedBox(
                 constraints: BoxConstraints(minHeight: 24 * scale),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: TcSpacing.s8 * scale,
+                  spacing: TcSpacing.s8 * math.min(1, scale),
                   children: [
                     // Centred on the first line of text.
                     ExcludeSemantics(
@@ -148,9 +152,11 @@ class PlanCard extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: Text(
-                        feature.text,
-                        style: t.bodyMedium.copyWith(color: primary),
+                      child: TcWholeWords(
+                        child: Text(
+                          feature.text,
+                          style: t.bodyMedium.copyWith(color: primary),
+                        ),
                       ),
                     ),
                   ],
@@ -174,12 +180,65 @@ class PlanCard extends StatelessWidget {
   }
 }
 
+/// The name with the badge next to it, or under it once a word of either
+/// doesn't fit in its half.
+class _TitleRow extends StatelessWidget {
+  const _TitleRow({
+    required this.name,
+    required this.style,
+    required this.badge,
+  });
+
+  final String name;
+  final TextStyle style;
+  final String? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = context.tcScale;
+    final gap = TcSpacing.s8 * scale;
+    final title = Text(name, style: style);
+    final label = badge;
+    if (label == null) return TcWholeWords(child: title);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final half = (constraints.maxWidth - gap) / 2;
+        final fits = measureText(context, name, style).word <= half &&
+            _Badge.minWidth(context, label) <= half;
+        if (!fits) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: TcSpacing.s4 * scale,
+            children: [
+              TcWholeWords(child: title),
+              _Badge(label: label),
+            ],
+          );
+        }
+        return Row(
+          spacing: gap,
+          children: [
+            Expanded(child: title),
+            Flexible(child: _Badge(label: label)),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// "Most popular": a `bg/brand` pill, 12px either side, 4px above and below
 /// the Caption text (28 high in English).
 class _Badge extends StatelessWidget {
   const _Badge({required this.label});
 
   final String label;
+
+  /// With its longest word whole.
+  static double minWidth(BuildContext context, String label) =>
+      measureText(context, label, context.tcText.caption).word +
+      2 * TcSpacing.s12 * context.tcScale;
 
   @override
   Widget build(BuildContext context) {
@@ -195,9 +254,11 @@ class _Badge extends StatelessWidget {
         color: c.bgBrand,
         borderRadius: TcRadius.fullAll,
       ),
-      child: Text(
-        label,
-        style: context.tcText.caption.copyWith(color: c.textOnBrand),
+      child: TcWholeWords(
+        child: Text(
+          label,
+          style: context.tcText.caption.copyWith(color: c.textOnBrand),
+        ),
       ),
     );
   }

@@ -3,22 +3,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tut_care/api/auth/auth_models.dart';
+import 'package:tut_care/api/subscription/subscription_backend.dart';
+import 'package:tut_care/api/subscription/usage.dart';
 import 'package:tut_care/core/accessibility/app_preferences.dart';
 import 'package:tut_care/core/accessibility/app_preferences_cubit.dart';
 import 'package:tut_care/core/accessibility/tc_accessibility_scope.dart';
 import 'package:tut_care/core/cache/shared_preferences_helper.dart';
+import 'package:tut_care/core/l10n/locale_keys.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
+import 'package:tut_care/presention/auth/verification_code/views/verification_code_view.dart';
+import 'package:tut_care/presention/auth/verification_code/views_model/verification_cubit.dart';
+import 'package:tut_care/presention/checkout/views/cancel_subscription_sheet.dart';
+import 'package:tut_care/presention/checkout/views/subscribed_view.dart';
+import 'package:tut_care/presention/checkout/views_model/subscribed_args.dart';
+import 'package:tut_care/presention/payment/add_card/views/add_card_sheet.dart';
+import 'package:tut_care/presention/payment/payment_data/payment_models.dart';
+import 'package:tut_care/presention/payment/remove_card/views/remove_card_sheet.dart';
 import 'package:tut_care/presention/request/request_person/views/request_map.dart';
 import 'package:tut_care/presention/request/request_person/views/request_person_cards.dart';
+import 'package:tut_care/presention/subscription/demo_store/demo_card_form.dart';
+import 'package:tut_care/presention/subscription/demo_store/demo_payment_sheet.dart';
+import 'package:tut_care/presention/subscription/views/limit_notice.dart';
+import 'package:tut_care/presention/subscription/views_model/subscription_plan.dart';
+import 'package:tut_care/presention/update_required/views/update_required_view.dart';
 
 import '../helpers/pump_app.dart';
 import '../helpers/whole_words.dart';
 
-/// The screen [route] with the "Text & button size" setting turned up.
+/// The screen [route], or [home], with the "Text & button size" setting turned up.
 Future<TestHarness> _open(
   WidgetTester tester,
   String route, {
+  Widget? home,
   required Locale locale,
   required double width,
   required double uiScale,
@@ -37,6 +55,7 @@ Future<TestHarness> _open(
     tester,
     locale: locale,
     initialRoute: route,
+    home: home,
     wrap: (child) => BlocProvider<AppPreferencesCubit>.value(
       value: cubit,
       child: BlocBuilder<AppPreferencesCubit, AppPreferences>(
@@ -57,21 +76,118 @@ const _wholeAt100 = [
   RouteNames.tripMap,
 ];
 
-/// Screens that keep their words whole at any text size.
+/// Screens, sheets and messages that aren't opened by a route alone.
+List<Widget> _withoutRoute() => [
+      VerificationCodeView(
+        args: VerificationArgs(
+          phone: '+201012345678',
+          challenge: const OtpChallenge(expiresIn: 300, resendAfter: 60),
+          sentAt: DateTime.now(),
+          language: 'en',
+        ),
+      ),
+      DemoPaymentSheet(
+        plan: SubscriptionCatalogue.plans[1],
+        period: BillingPeriod.monthly,
+        priceEgp: 109,
+      ),
+      DemoCardForm(onDone: () {}),
+      const CancelSubscriptionSheet(
+        planName: 'Basic',
+        endDate: 'December 30, 2027',
+      ),
+      for (final manage in [false, true])
+        SubscribedView(
+          args: SubscribedArgs(
+            ActiveSubscription(
+              plan: PlanId.plus,
+              period: BillingPeriod.yearly,
+              priceEgp: 2290,
+              renewsOn: DateTime(2027, 12, 30),
+            ),
+            manage: manage,
+          ),
+        ),
+      const UpdateRequiredView(),
+      const AddCardSheet(),
+      const RemoveCardSheet(card: SavedCard(id: '1', last4: '4421')),
+      for (final kind in LimitKind.values)
+        Scaffold(
+          body: LimitNotice(
+            limit: LimitReached(kind: kind, renewsOn: DateTime(2027, 12, 30)),
+            onSeePlans: () {},
+          ),
+        ),
+      for (final problem in [false, true])
+        Builder(
+          builder: (context) => TcDialog(
+            title: (problem
+                    ? LocaleKeys.endTripProblemTitle
+                    : LocaleKeys.endTripConfirmTitle)
+                .tr(),
+            message: (problem
+                    ? LocaleKeys.endTripProblemBody
+                    : LocaleKeys.endTripConfirmBody)
+                .tr(),
+            primaryLabel: (problem
+                    ? LocaleKeys.endTripProblemPrimary
+                    : LocaleKeys.endTripConfirmPrimary)
+                .tr(),
+            onPrimary: () {},
+            secondaryLabel: (problem
+                    ? LocaleKeys.endTripProblemSecondary
+                    : LocaleKeys.endTripConfirmSecondary)
+                .tr(),
+            onSecondary: () {},
+          ),
+        ),
+    ];
+
+/// Every screen keeps its words whole at any text size.
 const _wholeAtAnySize = [
-  RouteNames.home,
-  RouteNames.requestPerson,
-  RouteNames.payment,
-  RouteNames.bookingStatus,
-  RouteNames.tripMap,
+  RouteNames.welcome,
+  RouteNames.role,
   RouteNames.phone,
+  RouteNames.yourName,
+  RouteNames.locationPermission,
+  RouteNames.requestPerson,
+  RouteNames.counteroffer,
+  RouteNames.yourRequest,
   RouteNames.noOneAvailable,
+  RouteNames.requestCancelled,
   RouteNames.bookingCancelled,
+  RouteNames.offline,
+  RouteNames.accountUnavailable,
+  RouteNames.reportSheet,
+  RouteNames.paymentFailed,
   RouteNames.assistantProfile,
+  RouteNames.bookingStatus,
+  RouteNames.notifications,
   RouteNames.serviceComplete,
   RouteNames.followUp,
-  RouteNames.toPickup,
+  RouteNames.home,
+  RouteNames.smartScan,
+  RouteNames.liveAssist,
+  RouteNames.profile,
+  RouteNames.editProfile,
+  RouteNames.accessibility,
+  RouteNames.notificationSettings,
+  RouteNames.appearance,
   RouteNames.privacy,
+  RouteNames.language,
+  RouteNames.helpSupport,
+  RouteNames.logOut,
+  RouteNames.servicesCard,
+  RouteNames.aiSettings,
+  RouteNames.bookings,
+  RouteNames.tripMap,
+  RouteNames.toPickup,
+  RouteNames.inTrip,
+  RouteNames.subscription,
+  RouteNames.payment,
+  RouteNames.paymentDone,
+  RouteNames.login,
+  RouteNames.terms,
 ];
 
 void main() {
@@ -115,6 +231,28 @@ void main() {
         expect(brokenTexts(tester), isEmpty);
       });
     }
+
+    testWidgets('$locale: sheets, dialogs and messages at any size', (
+      tester,
+    ) async {
+      for (final width in [320.0, 390.0]) {
+        for (final uiScale in [1.3, 1.6, 2.0]) {
+          for (final (i, screen) in _withoutRoute().indexed) {
+            await _open(
+              tester,
+              RouteNames.home,
+              home: screen,
+              locale: locale,
+              width: width,
+              uiScale: uiScale,
+            );
+            final reason = '$i ${screen.runtimeType}, $uiScale on $width';
+            expect(tester.takeException(), isNull, reason: reason);
+            expect(brokenTexts(tester), isEmpty, reason: reason);
+          }
+        }
+      }
+    });
 
     testWidgets('$locale: whole words at 100% on the smallest phone', (
       tester,

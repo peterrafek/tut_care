@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -89,18 +91,28 @@ class SmartScanView extends StatelessWidget {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    Center(
-                                      child: _DropBox(
-                                        palette: palette,
-                                        onTap: () =>
-                                            picker.pick(SmartScanSource.any),
+                                    Padding(
+                                      // Large text would push the box to the
+                                      // screen's edges.
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: TcSpacing.s16,
+                                      ),
+                                      child: Center(
+                                        child: _DropBox(
+                                          palette: palette,
+                                          onTap: () =>
+                                              picker.pick(SmartScanSource.any),
+                                        ),
                                       ),
                                     ),
                                     SizedBox(height: _panelGap * scale),
                                     Expanded(
                                       child: Padding(
                                         padding: EdgeInsets.symmetric(
-                                          horizontal: _panelInset * scale,
+                                          // The sides don't grow with large text, which needs
+                                          // the width.
+                                          horizontal:
+                                              _panelInset * math.min(1, scale),
                                         ),
                                         child: _SourcePanel(
                                           palette: palette,
@@ -336,6 +348,24 @@ class _SourcePanel extends StatelessWidget {
       ),
     ];
 
+    // Once one of the labels has to go under its icon, they all do.
+    final scale = context.tcScale;
+    final style = _SourceRow.style(context);
+    final room = math.min(
+          MediaQuery.sizeOf(context).width,
+          TcSizes.contentMaxWidth,
+        ) -
+        (SmartScanView._panelInset + _SourceRow._side) *
+            2 *
+            math.min(1, scale) -
+        _SourceRow._gap * math.min(1, scale);
+    final stacked = isLargeText(context) &&
+        rows.any(
+          (row) =>
+              measureText(context, row.$4.tr(), style).word >
+              room - row.$3 * scale,
+        );
+
     return Container(
       clipBehavior: Clip.antiAlias,
       padding: EdgeInsets.only(bottom: tuck),
@@ -351,6 +381,7 @@ class _SourcePanel extends StatelessWidget {
               _SourceRow(
                 icon: icon,
                 iconSize: size,
+                stacked: stacked,
                 label: key.tr(),
                 color: palette.text,
                 onTap: () => onPick(source),
@@ -367,6 +398,7 @@ class _SourceRow extends StatelessWidget {
   const _SourceRow({
     required this.icon,
     required this.iconSize,
+    required this.stacked,
     required this.label,
     required this.color,
     required this.onTap,
@@ -374,16 +406,34 @@ class _SourceRow extends StatelessWidget {
 
   final String icon;
   final double iconSize;
+
+  /// The label under the icon instead of beside it.
+  final bool stacked;
   final String label;
   final Color color;
   final VoidCallback onTap;
 
   static const double _height = 61;
+  static const double _side = TcSpacing.s16;
+  static const double _gap = TcSpacing.s32;
+
+  static TextStyle style(BuildContext context) =>
+      context.tcText.bodyLarge.copyWith(
+        fontSize: 24,
+        fontWeight: FontWeight.w400,
+        height: (context.isRtl ? 38 : 30) / 24,
+      );
 
   @override
   Widget build(BuildContext context) {
     final scale = context.tcScale;
-    final arabic = context.isRtl;
+    final image = Image.asset(
+      icon,
+      width: iconSize * scale,
+      height: iconSize * scale,
+      filterQuality: FilterQuality.medium,
+    );
+    final text = Text(label, style: style(context).copyWith(color: color));
 
     return Semantics(
       button: true,
@@ -395,32 +445,30 @@ class _SourceRow extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: _height * scale),
             child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: TcSpacing.s16 * scale,
-                end: TcSpacing.s16 * scale,
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: _side * math.min(1, scale),
+                vertical: TcSpacing.s8 * scale,
               ),
-              child: Row(
-                spacing: TcSpacing.s32 * scale,
-                children: [
-                  Image.asset(
-                    icon,
-                    width: iconSize * scale,
-                    height: iconSize * scale,
-                    filterQuality: FilterQuality.medium,
-                  ),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: context.tcText.bodyLarge.copyWith(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w400,
-                        height: (arabic ? 38 : 30) / 24,
-                        color: color,
-                      ),
+              child: stacked
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: TcSpacing.s4 * scale,
+                      children: [
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: image,
+                        ),
+                        TcWholeWords(child: text),
+                      ],
+                    )
+                  : Row(
+                      spacing: _gap * math.min(1, scale),
+                      children: [
+                        image,
+                        Expanded(child: TcWholeWords(child: text)),
+                      ],
                     ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),

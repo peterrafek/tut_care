@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -178,7 +180,8 @@ class _PaymentDetailsCard extends StatelessWidget {
     final scale = context.tcScale;
     return Container(
       padding: EdgeInsetsDirectional.symmetric(
-        horizontal: TcSpacing.s16 * scale,
+        // The sides don't grow with large text, which needs the width.
+        horizontal: TcSpacing.s16 * math.min(1, scale),
         vertical: TcSpacing.s8 * scale,
       ),
       decoration: BoxDecoration(
@@ -194,27 +197,23 @@ class _PaymentDetailsCard extends StatelessWidget {
                 padding: EdgeInsetsDirectional.symmetric(
                   vertical: TcSpacing.s8 * scale,
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  spacing: TcSpacing.s12 * scale,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        label,
-                        style: t.caption.copyWith(color: c.textSecondary),
-                      ),
+                child: TcWordRow(
+                  gap: TcSpacing.s12 * scale,
+                  stackedGap: TcSpacing.s4 * scale,
+                  maxTextShare: .5,
+                  whenStacked: TcWordRowTrailing.belowEnd,
+                  trailing: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style: t.caption.copyWith(
+                      color: c.textPrimary,
+                      fontWeight: FontWeight.w700,
                     ),
-                    Flexible(
-                      child: Text(
-                        value,
-                        textAlign: TextAlign.end,
-                        style: t.caption.copyWith(
-                          color: c.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
+                  child: Text(
+                    label,
+                    style: t.caption.copyWith(color: c.textSecondary),
+                  ),
                 ),
               ),
             ),

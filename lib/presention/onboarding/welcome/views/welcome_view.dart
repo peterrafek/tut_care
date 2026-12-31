@@ -66,10 +66,12 @@ class WelcomeView extends StatelessWidget {
                         const _WelcomeLogo(),
                         Semantics(
                           header: true,
-                          child: Text(
-                            LocaleKeys.welcomeTitle.tr(),
-                            style: text.display.copyWith(
-                              color: colors.textPrimary,
+                          child: TcWholeWords(
+                            child: Text(
+                              LocaleKeys.welcomeTitle.tr(),
+                              style: text.display.copyWith(
+                                color: colors.textPrimary,
+                              ),
                             ),
                           ),
                         ),

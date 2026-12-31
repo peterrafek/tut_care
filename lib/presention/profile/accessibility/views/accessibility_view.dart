@@ -317,9 +317,11 @@ class _Preview extends StatelessWidget {
         border: Border.all(color: c.borderSubtle),
         boxShadow: TcShadows.elevation1(c.shadow),
       ),
-      child: Text(
-        LocaleKeys.accessibilityPreview.tr(),
-        style: context.tcText.bodyLarge.copyWith(color: c.textPrimary),
+      child: TcWholeWords(
+        child: Text(
+          LocaleKeys.accessibilityPreview.tr(),
+          style: context.tcText.bodyLarge.copyWith(color: c.textPrimary),
+        ),
       ),
     );
   }

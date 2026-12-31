@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -219,6 +221,8 @@ class _TripPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = context.tcScale;
+    // The sides don't grow with large text, which needs the width.
+    final side = _side * math.min(1.0, scale);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -232,9 +236,9 @@ class _TripPanel extends StatelessWidget {
         child: TcContentWidth(
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
-              _side * scale,
+              side,
               _top * scale,
-              _side * scale,
+              side,
               _bottom * scale,
             ),
             child: Column(
@@ -527,71 +531,62 @@ class _ClientRow extends StatelessWidget {
     final t = context.tcText;
     final scale = context.tcScale;
 
-    return Row(
-      spacing: _avatarToName * scale,
-      children: [
-        Expanded(
-          child: MergeSemantics(
-            child: Semantics(
-              label: info.clientSemantics,
-              child: ExcludeSemantics(
-                child: Row(
-                  spacing: _avatarToName * scale,
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: colors.avatar,
-                        shape: BoxShape.circle,
-                      ),
-                      child: SizedBox.square(
-                        dimension: _avatar * scale,
-                        child: Center(
-                          child: Text(
-                            info.initial,
-                            style: t.titleMedium.copyWith(
-                              color: colors.onAvatar,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ),
+    return TcWordRow(
+      gap: _avatarToName * scale,
+      trailing: _CallButton(colors: colors, size: _call * scale),
+      child: MergeSemantics(
+        child: Semantics(
+          label: info.clientSemantics,
+          child: ExcludeSemantics(
+            child: TcWordRow(
+              gap: _avatarToName * scale,
+              leading: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.avatar,
+                  shape: BoxShape.circle,
+                ),
+                child: SizedBox.square(
+                  dimension: _avatar * scale,
+                  child: Center(
+                    child: Text(
+                      info.initial,
+                      style: t.titleMedium.copyWith(
+                        color: colors.onAvatar,
+                        letterSpacing: 0,
                       ),
                     ),
-                    Expanded(
-                      child: Padding(
-                        // Figma: in Arabic the pair sits 2.4 lower than centred.
-                        padding: EdgeInsets.only(
-                          top: (context.isRtl ? _arabicDrop * 2 : 0) * scale,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              info.clientName,
-                              style: t.bodyLarge.copyWith(
-                                color: colors.ink,
-                                fontSize:
-                                    context.isRtl ? _arabicNameSize : _nameSize,
-                                height: context.isRtl
-                                    ? _arabicNameLine / _arabicNameSize
-                                    : _nameLine / _nameSize,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            Text(
-                              info.status,
-                              style: t.bodyMedium.copyWith(
-                                color: colors.muted,
-                                fontSize: context.isRtl
-                                    ? _arabicStatusSize
-                                    : _statusSize,
-                                height: context.isRtl
-                                    ? _arabicStatusLine / _arabicStatusSize
-                                    : _statusLine / _statusSize,
-                              ),
-                            ),
-                          ],
-                        ),
+                  ),
+                ),
+              ),
+              child: Padding(
+                // Figma: in Arabic the pair sits 2.4 lower than centred.
+                padding: EdgeInsets.only(
+                  top: (context.isRtl ? _arabicDrop * 2 : 0) * scale,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      info.clientName,
+                      style: t.bodyLarge.copyWith(
+                        color: colors.ink,
+                        fontSize: context.isRtl ? _arabicNameSize : _nameSize,
+                        height: context.isRtl
+                            ? _arabicNameLine / _arabicNameSize
+                            : _nameLine / _nameSize,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Text(
+                      info.status,
+                      style: t.bodyMedium.copyWith(
+                        color: colors.muted,
+                        fontSize:
+                            context.isRtl ? _arabicStatusSize : _statusSize,
+                        height: context.isRtl
+                            ? _arabicStatusLine / _arabicStatusSize
+                            : _statusLine / _statusSize,
                       ),
                     ),
                   ],
@@ -600,8 +595,7 @@ class _ClientRow extends StatelessWidget {
             ),
           ),
         ),
-        _CallButton(colors: colors, size: _call * scale),
-      ],
+      ),
     );
   }
 }

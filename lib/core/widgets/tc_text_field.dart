@@ -256,7 +256,10 @@ class TcTextField extends StatelessWidget {
     final mic = onMicTap == null
         ? TcSpacing.s8 * scale
         : (TcSizes.touchMin + TcSpacing.s8) * scale;
-    final room = width - (TcSpacing.s16 * scale + TcBorders.regular * 2) - mic;
+    // Flutter keeps this free for the caret.
+    const caret = 3;
+    final room =
+        width - (TcSpacing.s16 * scale + TcBorders.regular * 2) - mic - caret;
     final hintWidth =
         hint == null ? 0.0 : measureText(context, hint!, style).line;
     final fewLetters =

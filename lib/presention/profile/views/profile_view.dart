@@ -299,27 +299,23 @@ class _Header extends StatelessWidget {
     final t = context.tcText;
     final scale = context.tcScale;
 
-    return Row(
-      spacing: TcSpacing.s16 * scale,
-      children: [
-        ProfileAvatar(initials: initials, photo: photo),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2 * scale,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  name,
-                  style: t.titleLarge.copyWith(color: c.textPrimary),
-                ),
-              ),
-              Text(phone, style: t.bodyMedium.copyWith(color: c.textSecondary)),
-            ],
+    return TcWordRow(
+      gap: TcSpacing.s16 * scale,
+      leading: ProfileAvatar(initials: initials, photo: photo),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2 * scale,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              name,
+              style: t.titleLarge.copyWith(color: c.textPrimary),
+            ),
           ),
-        ),
-      ],
+          Text(phone, style: t.bodyMedium.copyWith(color: c.textSecondary)),
+        ],
+      ),
     );
   }
 }

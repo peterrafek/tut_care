@@ -21,22 +21,26 @@ class SpeedLabels extends StatelessWidget {
 
     // The slider announces the value; these are only visual.
     return ExcludeSemantics(
-      child: Row(
-        spacing: TcSpacing.s8 * scale,
-        children: [
-          Expanded(
-            child: Text(LocaleKeys.aiSettingsSlower.tr(), style: label),
-          ),
-          Text(
-            AiSettingsStore.formatSpeed(value),
-            textDirection: TextDirection.ltr,
-            style: t.bodyMedium.copyWith(
-              color: c.textBrand,
-              fontWeight: FontWeight.w700,
+      child: TcWordRow(
+        gap: TcSpacing.s8 * scale,
+        stackedGap: TcSpacing.s4 * scale,
+        whenStacked: TcWordRowTrailing.belowEnd,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: TcSpacing.s8 * scale,
+          children: [
+            Text(
+              AiSettingsStore.formatSpeed(value),
+              textDirection: TextDirection.ltr,
+              style: t.bodyMedium.copyWith(
+                color: c.textBrand,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          Text(LocaleKeys.aiSettingsFaster.tr(), style: label),
-        ],
+            Text(LocaleKeys.aiSettingsFaster.tr(), style: label),
+          ],
+        ),
+        child: Text(LocaleKeys.aiSettingsSlower.tr(), style: label),
       ),
     );
   }

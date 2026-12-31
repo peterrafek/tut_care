@@ -47,20 +47,22 @@ class CancelSubscriptionSheet extends StatelessWidget {
       children: [
         Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            SubscriptionSheet.margin * scale,
+            SubscriptionSheet.side(context),
             _top * scale,
-            SubscriptionSheet.margin * scale,
+            SubscriptionSheet.side(context),
             0,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TcFocusOnOpen(
-                child: Text(
-                  LocaleKeys.cancelSubscriptionTitle.tr(args: [planName]),
-                  style: text.titleMedium.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w700,
+                child: TcWholeWords(
+                  child: Text(
+                    LocaleKeys.cancelSubscriptionTitle.tr(args: [planName]),
+                    style: text.titleMedium.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),

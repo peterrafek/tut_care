@@ -41,9 +41,10 @@ class DemoStoreHeader extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsetsDirectional.only(
-              start: (back == null ? SubscriptionSheet.margin : _backStart) *
-                  scale,
-              end: SubscriptionSheet.margin * scale,
+              start: back == null
+                  ? SubscriptionSheet.side(context)
+                  : _backStart * scale,
+              end: SubscriptionSheet.side(context),
             ),
             child: Row(
               spacing: _backGap * scale,
@@ -112,9 +113,9 @@ class DemoStoreSection extends StatelessWidget {
     final scale = context.tcScale;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
-        SubscriptionSheet.margin * scale,
+        SubscriptionSheet.side(context),
         top * scale,
-        SubscriptionSheet.margin * scale,
+        SubscriptionSheet.side(context),
         bottom * scale,
       ),
       child: Column(

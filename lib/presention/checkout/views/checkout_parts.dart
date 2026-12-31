@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/constans/app_icons.dart';
@@ -55,7 +57,11 @@ class CheckoutNotice extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsetsDirectional.all(TcSpacing.s16 * scale),
+      padding: EdgeInsetsDirectional.symmetric(
+        // The sides don't grow with large text, which needs the width.
+        horizontal: TcSpacing.s16 * math.min(1, scale),
+        vertical: TcSpacing.s16 * scale,
+      ),
       decoration: BoxDecoration(
         color: background,
         borderRadius: TcRadius.mdAll,
@@ -66,24 +72,20 @@ class CheckoutNotice extends StatelessWidget {
       child: Column(
         spacing: TcSpacing.s12 * scale,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: TcSpacing.s12 * scale,
-            children: [
-              TcIcon(icon, color: foreground),
-              Expanded(
-                child: Semantics(
-                  liveRegion: true,
-                  container: true,
-                  label: message,
-                  excludeSemantics: true,
-                  child: Text(
-                    message,
-                    style: t.bodyMedium.copyWith(color: c.textPrimary),
-                  ),
-                ),
+          TcWordRow(
+            alignTop: true,
+            gap: TcSpacing.s12 * scale,
+            leading: TcIcon(icon, color: foreground),
+            child: Semantics(
+              liveRegion: true,
+              container: true,
+              label: message,
+              excludeSemantics: true,
+              child: Text(
+                message,
+                style: t.bodyMedium.copyWith(color: c.textPrimary),
               ),
-            ],
+            ),
           ),
           if (actionLabel != null && onAction != null)
             TcButton(

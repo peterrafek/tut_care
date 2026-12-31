@@ -157,23 +157,27 @@ class _UploadCard extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: _height * scale),
             child: Padding(
-              padding: EdgeInsets.all(TcSpacing.s16 * scale),
+              padding: EdgeInsets.symmetric(vertical: TcSpacing.s16 * scale),
               child: Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: TcSpacing.s8 * scale,
-                  children: [
-                    TcIcon(AppIcons.plus, color: colors.bgCanvas),
-                    Flexible(
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: text.titleMedium.copyWith(
-                          color: colors.bgCanvas,
+                child: TcWholeWords(
+                  sidePadding: TcSpacing.s16 * scale,
+                  minSidePadding: TcSpacing.s8,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: TcSpacing.s8 * scale,
+                    children: [
+                      TcIcon(AppIcons.plus, color: colors.bgCanvas),
+                      Flexible(
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: text.titleMedium.copyWith(
+                            color: colors.bgCanvas,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -221,25 +225,30 @@ class _ScanButton extends StatelessWidget {
           onTap: onTap,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: _height * scale),
-            child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                _start * scale,
-                TcSpacing.s12 * scale,
-                TcSpacing.s16 * scale,
-                TcSpacing.s12 * scale,
-              ),
-              child: Row(
-                spacing: _iconGap * scale,
-                children: [
-                  TcIcon(AppIcons.camera, color: colors.bgBrand),
-                  Flexible(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final room = constraints.maxWidth -
+                    (_start + TcSizes.icon + _iconGap + TcSpacing.s16) * scale;
+                // The camera moves to the edge when a word needs the room.
+                final fits =
+                    measureText(context, label, text.titleMedium).word <= room;
+                return Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    fits ? _start * scale : TcSpacing.s16,
+                    TcSpacing.s12 * scale,
+                    fits ? TcSpacing.s16 * scale : TcSpacing.s16,
+                    TcSpacing.s12 * scale,
+                  ),
+                  child: TcWordRow(
+                    gap: _iconGap * scale,
+                    leading: TcIcon(AppIcons.camera, color: colors.bgBrand),
                     child: Text(
                       label,
                       style: text.titleMedium.copyWith(color: colors.bgBrand),
                     ),
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ),
