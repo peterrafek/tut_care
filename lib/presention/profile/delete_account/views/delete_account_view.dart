@@ -47,6 +47,9 @@ class _DeleteAccountBodyState extends State<_DeleteAccountBody> {
   /// Design: the size of the bin.
   static const double _icon = 32;
 
+  /// "Wi-Fi" with a word joiner, so that it isn't split over two lines.
+  static const _wiFi = 'Wi-\u2060Fi';
+
   final _errorFocus = FocusNode();
 
   @override
@@ -166,7 +169,8 @@ class _DeleteAccountBodyState extends State<_DeleteAccountBody> {
                                       child: TcBanner(
                                         type: TcBannerType.error,
                                         title: LocaleKeys.authErrorTitle.tr(),
-                                        message: _message(context, error),
+                                        message: _message(context, error)
+                                            .replaceAll('Wi-Fi', _wiFi),
                                       ),
                                     ),
                                   ),

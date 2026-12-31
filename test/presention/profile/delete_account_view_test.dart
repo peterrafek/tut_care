@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -452,7 +453,10 @@ void main() {
 
         expect(_delete, findsOneWidget);
         expect(find.text('Something went wrong'), findsOneWidget);
-        expect(find.text(message), findsOneWidget);
+        expect(
+          find.text(message.replaceAll('Wi-', 'Wi-\u2060')),
+          findsOneWidget,
+        );
         // Scrolled into view, above the buttons.
         expect(
           tester.getRect(find.byType(TcBanner)).bottom,
@@ -664,7 +668,10 @@ void main() {
         services.deletion.failure = ApiErrorKind.network;
         await _tap(tester, _checkbox);
         await _tap(tester, confirm);
-        final error = tester.widget<TcBanner>(find.byType(TcBanner)).message;
+        final error = tester
+            .widget<TcBanner>(find.byType(TcBanner))
+            .message
+            .replaceAll('\u2060', '');
         expect(sent, [('announce', deleting), ('announce', error)]);
 
         sent.clear();
@@ -735,6 +742,43 @@ void main() {
         );
       }
     }
+
+    testWidgets('"Wi-Fi" is never split over two lines', (tester) async {
+      for (final width in [320.0, 360.0, 390.0, 412.0]) {
+        for (final scale in [1.0, 1.3, 1.6, 2.0]) {
+          final services = await _open(
+            tester,
+            size: Size(width, 844),
+            scale: scale,
+          );
+          services.deletion.failure = ApiErrorKind.network;
+          await tester.ensureVisible(_checkbox);
+          await _tap(tester, _checkbox);
+          final confirm = find.byType(TcButton).first;
+          await tester.ensureVisible(confirm);
+          await _tap(tester, confirm);
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.textContaining('Fi or mobile'),
+              matching: find.byType(RichText),
+            ),
+          );
+          final text = paragraph.text.toPlainText();
+          final start = text.indexOf('Wi-');
+          final boxes = paragraph.getBoxesForSelection(
+            TextSelection(
+              baseOffset: start,
+              extentOffset: text.indexOf(' ', start),
+            ),
+          );
+          expect(
+            boxes.map((box) => box.top).toSet(),
+            hasLength(1),
+            reason: '$width at $scale',
+          );
+        }
+      }
+    });
 
     testWidgets('the checkbox says its state', (tester) async {
       final semantics = tester.ensureSemantics();
