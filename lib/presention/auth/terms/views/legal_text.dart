@@ -1,14 +1,18 @@
 import 'dart:math' as math;
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/theme/theme.dart';
 import '../terms_data/terms_document.dart';
 
 /// One clause, bullet or paragraph of the legal text.
 ///
-/// Its email addresses and web address open the mail app or the browser. A
+/// Its email addresses and web address open the mail app or the browser; on a
+/// phone without one the address is copied, and a message says so. A
 /// screen reader reads the whole clause, then each address as a link. Words
 /// stay whole with large text: a long address may continue on the next line
 /// after a dot or the @, and what still doesn't fit is drawn smaller.
@@ -28,15 +32,30 @@ class LegalText extends StatelessWidget {
       ? Uri(scheme: 'mailto', path: address)
       : Uri.https(address);
 
-  static Future<void> _open(String address) async {
+  static Future<void> _open(BuildContext context, String address) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = LocaleKeys.termsAddressCopied.tr();
     try {
-      await launchUrl(
+      if (await launchUrl(
         uriFor(address),
         mode: LaunchMode.externalApplication,
-      );
+      )) {
+        return;
+      }
     } on Object {
-      // No app on the phone can open it. The address stays readable.
+      // No app on the phone can open it, the same as false.
     }
+    try {
+      await Clipboard.setData(ClipboardData(text: address));
+    } on Object {
+      // Not copied, so don't say it was. The address stays readable.
+      return;
+    }
+    if (!messenger.mounted) return;
+    // Screen readers read it out when it appears.
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// The text in pieces, each an address or not.
@@ -181,7 +200,7 @@ class LegalText extends StatelessWidget {
             excludeFromSemantics: true,
             onTapUp: (details) {
               final tapped = _nearest(areas, details.localPosition);
-              if (tapped != null) _open(tapped);
+              if (tapped != null) _open(context, tapped);
             },
             child: SizedBox(
               width: width,
@@ -206,7 +225,7 @@ class LegalText extends StatelessWidget {
                         container: true,
                         link: true,
                         label: address,
-                        onTap: () => _open(address),
+                        onTap: () => _open(context, address),
                         child: const SizedBox.expand(),
                       ),
                     ),

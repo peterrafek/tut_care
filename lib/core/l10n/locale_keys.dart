@@ -788,6 +788,7 @@ abstract final class LocaleKeys {
   static String termsSection(int number) => 'terms.sections.$number';
   static const String termsConsent = 'terms.consent';
   static const String termsAgree = 'terms.agree';
+  static const String termsAddressCopied = 'terms.addressCopied';
   static const String authErrorNoNetwork = 'authError.noNetwork';
   static const String authErrorTimeout = 'authError.timeout';
   static const String authErrorTermsUnavailable = 'authError.termsUnavailable';

@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tut_care/core/accessibility/app_preferences.dart';
@@ -23,6 +24,9 @@ import '../../../helpers/whole_words.dart';
 class _FakeLauncher extends UrlLauncherPlatform {
   final List<String> opened = [];
 
+  /// Whether the phone has an app for it; null throws, as Android does.
+  bool? hasApp = true;
+
   @override
   LinkDelegate? get linkDelegate => null;
 
@@ -30,7 +34,7 @@ class _FakeLauncher extends UrlLauncherPlatform {
   Future<bool> launchUrl(String url, LaunchOptions options) async {
     expect(options.mode, PreferredLaunchMode.externalApplication);
     opened.add(url);
-    return true;
+    return hasApp ?? (throw PlatformException(code: 'ACTIVITY_NOT_FOUND'));
   }
 }
 
@@ -381,6 +385,100 @@ void main() {
         expect(launcher.opened, ['https://reportaproblem.apple.com']);
       });
     }
+
+    /// What the app copied, with a phone that accepts it or not.
+    List<String> clipboard(WidgetTester tester, {bool works = true}) {
+      final copied = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          if (!works) throw PlatformException(code: 'error');
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      return copied;
+    }
+
+    for (final (locale, message) in const [
+      (_en, "Couldn't open it. The address was copied."),
+      (_ar, 'ما قدرناش نفتحه. العنوان اتنسخ.'),
+    ]) {
+      for (final hasApp in const [false, null]) {
+        testWidgets(
+            '$locale: without an app (${hasApp ?? 'throws'}) the '
+            'address is copied, shown and announced', (tester) async {
+          final copied = clipboard(tester);
+          await _open(tester, locale: locale);
+          launcher.hasApp = hasApp;
+
+          await _tapSection(tester, 22);
+          await tapAddress(tester, 'info@tutcare.com');
+          await settle(tester);
+          expect(copied, ['info@tutcare.com']);
+          expect(find.text(message), findsOneWidget);
+          final node = tester.getSemantics(find.text(message));
+          expect(node.flagsCollection.isLiveRegion, isTrue);
+          await _tapSection(tester, 22);
+
+          await _tapSection(tester, 9);
+          copied.clear();
+          await tapAddress(tester, 'reportaproblem.apple.com');
+          await settle(tester);
+          expect(copied, ['reportaproblem.apple.com']);
+          expect(find.text(message), findsOneWidget);
+        });
+      }
+    }
+
+    testWidgets('the message fits with 200% text on a phone 320 wide', (
+      tester,
+    ) async {
+      clipboard(tester);
+      launcher.hasApp = false;
+      await _open(
+        tester,
+        locale: _ar,
+        size: const Size(320, 568),
+        preferences: const AppPreferences(uiScale: 2),
+      );
+      await _tapSection(tester, 22);
+      // Broken over two lines here, so by its link.
+      final link = find.bySemanticsLabel('info@tutcare.com');
+      await tester.ensureVisible(link);
+      await tester.pump();
+      await tester.tap(link);
+      await settle(tester);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(brokenTexts(tester), isEmpty);
+    });
+
+    testWidgets('an address that opens is not copied', (tester) async {
+      final copied = clipboard(tester);
+      await _open(tester);
+      await _tapSection(tester, 22);
+      await tapAddress(tester, 'info@tutcare.com');
+      await settle(tester);
+      expect(copied, isEmpty);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('says nothing when it could not be copied either', (
+      tester,
+    ) async {
+      clipboard(tester, works: false);
+      launcher.hasApp = false;
+      await _open(tester);
+      await _tapSection(tester, 22);
+      await tapAddress(tester, 'info@tutcare.com');
+      await settle(tester);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('the words around an address open nothing', (tester) async {
       await _open(tester);

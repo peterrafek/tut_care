@@ -730,7 +730,8 @@
       "22": "22. Contact us"
     },
     "consent": "I have read and agree to the Terms and Privacy Policy",
-    "agree": "Agree & continue"
+    "agree": "Agree & continue",
+    "addressCopied": "Couldn't open it. The address was copied."
   },
   "authError": {
     "noNetwork": "No internet connection. Check Wi-Fi or mobile data and try again.",
