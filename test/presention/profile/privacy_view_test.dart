@@ -9,6 +9,7 @@ import 'package:tut_care/core/permissions/permission_status_service.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
+import 'package:tut_care/presention/profile/delete_account/views/delete_account_view.dart';
 import 'package:tut_care/presention/profile/privacy/views/privacy_view.dart';
 import 'package:tut_care/presention/profile/views/profile_section.dart';
 import 'package:tut_care/presention/profile/views/profile_view.dart';
@@ -219,11 +220,11 @@ void main() {
       expect(find.text('Not allowed'), findsOneWidget);
     });
 
-    testWidgets('Delete account does nothing yet', (tester) async {
+    testWidgets('Delete account opens its screen', (tester) async {
       final services = await _open(tester);
       await tester.tap(_row('Delete account'));
       await settle(tester);
-      expect(find.byType(PrivacyView), findsOneWidget);
+      expect(find.byType(DeleteAccountView), findsOneWidget);
       expect(services.permissions.openSettingsCalls, 0);
     });
 

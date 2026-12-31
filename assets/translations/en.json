@@ -814,5 +814,21 @@
     "offTitle": "Camera access is off",
     "offMessage": "To read with the camera, turn it on in your phone settings: Settings → Tut Care → Camera.",
     "openSettings": "Open phone settings"
+  },
+  "deleteAccount": {
+    "appBarTitle": "Delete account",
+    "title": "Delete your account?",
+    "whatHappens": "What happens",
+    "dataDeleted": "Your profile, photos, documents and voice recordings are deleted.",
+    "noSignIn": "You won't be able to sign in to this account again.",
+    "dataKept": "Some data may be kept for the periods in our Privacy Policy.",
+    "subscription": "Deleting your account doesn't cancel your subscription. Cancel it in {} first.",
+    "openStore": "Open {}",
+    "understood": "I understand this can't be undone",
+    "confirm": "Delete my account",
+    "keep": "Keep my account",
+    "doneTitle": "Your account is deleted",
+    "doneMessage": "You're signed out on this phone. You can create a new account at any time.",
+    "done": "Done"
   }
 }

@@ -158,6 +158,28 @@ class SubscriptionRepository {
   /// The subscription the backend verified, if any.
   ActiveSubscription? get activeSubscription => _active;
 
+  /// Whether the user has a subscription. Null when it can't be checked: a
+  /// release build only knows of one bought since the app was opened, until
+  /// the backend has an endpoint for it.
+  bool? get hasSubscription =>
+      _active != null ? true : (_useLocal ? false : null);
+
+  /// The store's product for the current subscription. Null without one, or
+  /// while the product isn't defined in [StoreProducts].
+  String? get activeStoreProduct => switch (_active) {
+        final current? =>
+          StoreProducts.subscriptions[(current.plan, current.period)],
+        null => null,
+      };
+
+  /// Forgets the user's plan and balance: they belong to a deleted account.
+  /// The subscription in the store is not touched.
+  void forgetUser() {
+    _active = null;
+    _extra = null;
+    trialEndsOn = null;
+  }
+
   /// The plan the signed-in user is on: the verified subscription's, else
   /// Free. (The backend will also say it at sign-in once it has the endpoint.)
   PlanId get currentPlan => _active?.plan ?? PlanId.free;

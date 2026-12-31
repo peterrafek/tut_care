@@ -6,16 +6,22 @@ import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 
-/// "I have read and agree…" with its checkbox. The whole row is the target.
+/// "I have read and agree…", or another [label], with its checkbox. The whole
+/// row is the target.
 class TermsConsentRow extends StatelessWidget {
   const TermsConsentRow({
     super.key,
+    this.label,
     required this.checked,
     required this.onTap,
   });
 
+  /// Null: the consent to the terms.
+  final String? label;
   final bool checked;
-  final VoidCallback onTap;
+
+  /// Null while it can't be changed.
+  final VoidCallback? onTap;
 
   /// Design: a 28 box with radius 6 and a check of 20.
   static const double _box = 28;
@@ -59,7 +65,7 @@ class TermsConsentRow extends StatelessWidget {
                       : null,
                 ),
                 child: Text(
-                  LocaleKeys.termsConsent.tr(),
+                  label ?? LocaleKeys.termsConsent.tr(),
                   style: context.tcText.bodyMedium.copyWith(
                     color: colors.textPrimary,
                   ),

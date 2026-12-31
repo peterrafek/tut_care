@@ -5,6 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:tut_care/api/subscription/subscription_backend.dart';
 import 'package:tut_care/api/subscription/subscription_plan.dart';
 import 'package:tut_care/api/subscription/usage.dart';
+import 'package:tut_care/api/client/api_error.dart';
+import 'package:tut_care/api/client/api_result.dart';
+import 'package:tut_care/api/user/account_deletion.dart';
 import 'package:tut_care/core/billing/billing_service.dart';
 import 'package:tut_care/core/camera/live_camera.dart';
 import 'package:tut_care/core/device/screen_awake.dart';
@@ -14,9 +17,35 @@ import 'package:tut_care/core/location/location_service.dart';
 import 'package:tut_care/core/map/map_tile_source.dart';
 import 'package:tut_care/core/media/photo_picker.dart';
 import 'package:tut_care/core/permissions/permission_status_service.dart';
+import 'package:tut_care/core/exceptions/response_exceptions.dart';
 import 'package:tut_care/core/speech/speech_service.dart';
 import 'package:tut_care/core/trips/trip_ending_service.dart';
 import 'package:tut_care/presention/auth/services_card/views_model/services_card_picker.dart';
+
+/// The backend's account deletion, answered by hand: no request is sent.
+class FakeAccountDeletion implements AccountDeletion {
+  int calls = 0;
+
+  /// Why it fails; null confirms the deletion.
+  ApiErrorKind? failure;
+
+  /// Holds the answer until completed.
+  Completer<void>? gate;
+
+  @override
+  Future<Result<void>> deleteAccount() async {
+    calls++;
+    await gate?.future;
+    return switch (failure) {
+      null => Success(null),
+      final kind => Failure(
+          responseException: ResponseException.fromApiError(
+            ApiError(kind: kind),
+          ),
+        ),
+    };
+  }
+}
 
 /// A [SpeechService] a test drives by hand: no microphone involved.
 class FakeSpeechService implements SpeechService {

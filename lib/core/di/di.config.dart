@@ -18,6 +18,11 @@ import '../cache/local_user_data.dart' as _i9107;
 import '../../presention/auth/phone/views_model/phone_cubit.dart' as _i9108;
 import '../../presention/auth/terms/views_model/terms_cubit.dart' as _i9109;
 import '../cache/terms_consent_store.dart' as _i9116;
+import '../cache/cached_files.dart' as _i9117;
+import '../../api/user/account_deletion.dart' as _i9118;
+import '../../api/user/account_repository.dart' as _i9119;
+import '../../presention/profile/delete_account/views_model/delete_account_cubit.dart'
+    as _i9120;
 import '../../presention/auth/your_name/views_model/your_name_cubit.dart'
     as _i9110;
 import '../../api/user/user_repository.dart' as _i9104;
@@ -201,6 +206,26 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i9101.SessionStore>(),
         gh<_i9107.LocalUserData>(),
         gh<_i87.ProfileStore>(),
+      ),
+    );
+    gh.lazySingleton<_i9117.CachedFiles>(() => _i9117.CachedFiles());
+    // The API has no endpoint for it yet, so it always fails.
+    gh.lazySingleton<_i9118.AccountDeletion>(
+      () => const _i9118.UnavailableAccountDeletion(),
+    );
+    gh.lazySingleton<_i9119.AccountRepository>(
+      () => _i9119.AccountRepository(
+        gh<_i9118.AccountDeletion>(),
+        gh<_i9101.SessionStore>(),
+        gh<_i9107.LocalUserData>(),
+        gh<_i9203.SubscriptionRepository>(),
+        gh<_i9117.CachedFiles>(),
+      ),
+    );
+    gh.factory<_i9120.DeleteAccountCubit>(
+      () => _i9120.DeleteAccountCubit(
+        gh<_i9119.AccountRepository>(),
+        gh<_i9203.SubscriptionRepository>(),
       ),
     );
     gh.factory<_i9108.PhoneCubit>(

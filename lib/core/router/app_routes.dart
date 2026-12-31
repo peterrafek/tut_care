@@ -13,6 +13,8 @@ import 'package:tut_care/presention/profile/ai_settings/views/ai_settings_view.d
 import 'package:tut_care/presention/bookings/views/bookings_view.dart';
 import 'package:tut_care/presention/trip_map/views/trip_map_view.dart';
 import 'package:tut_care/presention/auth/services_card/views/services_card_view.dart';
+import 'package:tut_care/presention/profile/delete_account/views/account_deleted_view.dart';
+import 'package:tut_care/presention/profile/delete_account/views/delete_account_view.dart';
 import 'package:tut_care/presention/profile/privacy/views/privacy_view.dart';
 import 'package:tut_care/presention/profile/appearance/views/appearance_view.dart';
 import 'package:tut_care/presention/profile/notification_settings/views/notification_settings_view.dart';
@@ -238,6 +240,16 @@ abstract class AppRoutes {
         );
       case RouteNames.privacy:
         return MaterialPageRoute(builder: (_) => const PrivacyView());
+      case RouteNames.deleteAccount:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const DeleteAccountView(),
+        );
+      case RouteNames.accountDeleted:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const AccountDeletedView(),
+        );
       case RouteNames.appearance:
         return MaterialPageRoute(builder: (_) => const AppearanceView());
       case RouteNames.accessibility:

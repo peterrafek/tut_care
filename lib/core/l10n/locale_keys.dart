@@ -592,6 +592,22 @@ abstract final class LocaleKeys {
   static const String privacyNotAllowed = 'privacy.notAllowed';
   static const String privacyDeleteAccount = 'privacy.deleteAccount';
 
+  // deleteAccount (Privacy & permissions → Delete account)
+  static const String deleteAccountAppBarTitle = 'deleteAccount.appBarTitle';
+  static const String deleteAccountTitle = 'deleteAccount.title';
+  static const String deleteAccountWhatHappens = 'deleteAccount.whatHappens';
+  static const String deleteAccountDataDeleted = 'deleteAccount.dataDeleted';
+  static const String deleteAccountNoSignIn = 'deleteAccount.noSignIn';
+  static const String deleteAccountDataKept = 'deleteAccount.dataKept';
+  static const String deleteAccountSubscription = 'deleteAccount.subscription';
+  static const String deleteAccountOpenStore = 'deleteAccount.openStore';
+  static const String deleteAccountUnderstood = 'deleteAccount.understood';
+  static const String deleteAccountConfirm = 'deleteAccount.confirm';
+  static const String deleteAccountKeep = 'deleteAccount.keep';
+  static const String deleteAccountDoneTitle = 'deleteAccount.doneTitle';
+  static const String deleteAccountDoneMessage = 'deleteAccount.doneMessage';
+  static const String deleteAccountDone = 'deleteAccount.done';
+
   // language (Profile → Language)
   static const String languageTitle = 'language.title';
   static const String languageArabicSubtitle = 'language.arabicSubtitle';

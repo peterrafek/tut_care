@@ -5,6 +5,7 @@ import '../../../../core/constans/app_icons.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/permissions/permission_status_service.dart';
+import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../views/profile_section.dart';
@@ -14,8 +15,8 @@ import '../../views/back_to_profile.dart';
 ///
 /// Permissions shows how Location, Camera, Microphone and Notifications are
 /// set on the phone; tapping one opens the app's page in phone Settings, and
-/// the values refresh on return. Delete account is pinned at the bottom;
-/// its screen isn't designed yet.
+/// the values refresh on return. Delete account is pinned at the bottom
+/// and opens its own screen.
 class PrivacyView extends StatefulWidget {
   const PrivacyView({super.key});
 
@@ -160,8 +161,9 @@ class _PrivacyViewState extends State<PrivacyView> with WidgetsBindingObserver {
                       TcListRow(
                         title: LocaleKeys.privacyDeleteAccount.tr(),
                         leadingIcon: AppIcons.cross,
-                        // Its screen isn't designed yet.
-                        onTap: () {},
+                        onTap: () => Navigator.of(
+                          context,
+                        ).pushNamed(RouteNames.deleteAccount),
                       ),
                     ],
                   ),

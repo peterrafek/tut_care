@@ -53,6 +53,7 @@ const _englishArabicOnly = [
   'liveAssist.',
   'camera.',
   'cameraAccess.',
+  'deleteAccount.',
   'trial.',
   'helpSupport.',
   'logOut.',

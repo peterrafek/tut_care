@@ -22,6 +22,9 @@ import 'package:tut_care/api/subscription/subscription_repository.dart';
 import 'package:tut_care/api/client/api_http.dart';
 import 'package:tut_care/api/client/api_module.dart';
 import 'package:tut_care/api/user/user_repository.dart';
+import 'package:tut_care/api/user/account_repository.dart';
+import 'package:tut_care/core/cache/cached_files.dart';
+import 'package:tut_care/presention/profile/delete_account/views_model/delete_account_cubit.dart';
 import 'package:tut_care/core/cache/local_user_data.dart';
 import 'package:tut_care/presention/auth/phone/views_model/phone_cubit.dart';
 import 'package:tut_care/presention/auth/terms/terms_data/terms_document.dart';
@@ -123,6 +126,7 @@ class TestHarness {
     required this.camera,
     required this.torch,
     required this.screen,
+    required this.deletion,
   });
 
   final FakeSpeechService speech;
@@ -140,6 +144,7 @@ class TestHarness {
   /// Share Screen's torch.
   final FakeTorch torch;
   final FakeScreenAwake screen;
+  final FakeAccountDeletion deletion;
 }
 
 /// The language screen lists what the config offers. Most screen tests want
@@ -282,6 +287,20 @@ Future<TestHarness> setUpServices(
       () => HelpSupportCubit(speech, suggestions),
     );
   registerAuthServices(preferences, profile);
+  final deletion = FakeAccountDeletion();
+  getIt.registerFactory<DeleteAccountCubit>(
+    () => DeleteAccountCubit(
+      AccountRepository(
+        deletion,
+        getIt<SessionStore>(),
+        getIt<LocalUserData>(),
+        getIt<SubscriptionRepository>(),
+        // Never the computer's own temporary folder.
+        CachedFiles(folders: () async => const []),
+      ),
+      getIt<SubscriptionRepository>(),
+    ),
+  );
   addTearDown(getIt.reset);
 
   return TestHarness(
@@ -298,6 +317,7 @@ Future<TestHarness> setUpServices(
     camera: camera,
     torch: torch,
     screen: screen,
+    deletion: deletion,
   );
 }
 

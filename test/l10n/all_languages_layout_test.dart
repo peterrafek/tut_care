@@ -56,6 +56,8 @@ const _routes = [
   RouteNames.notificationSettings,
   RouteNames.appearance,
   RouteNames.privacy,
+  RouteNames.deleteAccount,
+  RouteNames.accountDeleted,
   RouteNames.language,
   RouteNames.helpSupport,
   RouteNames.logOut,

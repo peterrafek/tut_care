@@ -23,6 +23,8 @@ abstract class RouteNames {
   static const String accessibility = "/accessibilityView";
   static const String appearance = "/appearanceView";
   static const String privacy = "/privacyView";
+  static const String deleteAccount = "/deleteAccountView";
+  static const String accountDeleted = "/accountDeletedView";
   static const String language = "/languageView";
   static const String helpSupport = "/helpSupportView";
   static const String logOut = "/logOutView";
