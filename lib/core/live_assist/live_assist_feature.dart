@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 
 import '../router/route_names.dart';
 
-/// The switch for Live Assist: on in debug, off in release until the AI is
-/// connected. While it is off, its entry points do nothing and its route
-/// doesn't exist.
+/// The switch for Live Assist and Share Screen: on in debug, off in release until the AI is
+/// connected. While it is off, their entry points do nothing and their routes
+/// don't exist.
 abstract final class LiveAssistFeature {
   /// Lets a test check what a release build does.
   @visibleForTesting
@@ -19,7 +19,14 @@ abstract final class LiveAssistFeature {
 ///
 /// Does nothing while the feature is off, or when Live Assist is already the
 /// top screen (a double tap).
-void openLiveAssist(BuildContext context) {
+void openLiveAssist(BuildContext context) =>
+    _openOnce(context, RouteNames.liveAssist);
+
+/// Opens Share Screen, in the same way, from Home's "Share Screen".
+void openShareScreen(BuildContext context) =>
+    _openOnce(context, RouteNames.shareScreen);
+
+void _openOnce(BuildContext context, String name) {
   if (!LiveAssistFeature.isEnabled) return;
   final navigator = Navigator.of(context);
   String? top;
@@ -28,6 +35,6 @@ void openLiveAssist(BuildContext context) {
     top = route.settings.name;
     return true;
   });
-  if (top == RouteNames.liveAssist) return;
-  navigator.pushNamed(RouteNames.liveAssist);
+  if (top == name) return;
+  navigator.pushNamed(name);
 }

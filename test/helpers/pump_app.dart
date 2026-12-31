@@ -48,6 +48,7 @@ import 'package:tut_care/core/speech/speech_service.dart';
 import 'package:tut_care/core/trips/trip_ending_service.dart';
 import 'package:tut_care/presention/in_trip/views_model/end_trip_cubit.dart';
 import 'package:tut_care/presention/live_assist/views_model/live_assist_cubit.dart';
+import 'package:tut_care/presention/share_screen/views_model/share_screen_cubit.dart';
 import 'package:tut_care/core/theme/theme.dart';
 import 'fake_http.dart';
 import 'package:tut_care/presention/profile/edit_profile/views_model/edit_profile_cubit.dart';
@@ -106,6 +107,7 @@ class TestHarness {
     required this.servicesCards,
     required this.tripEnding,
     required this.camera,
+    required this.torch,
     required this.screen,
   });
 
@@ -120,6 +122,9 @@ class TestHarness {
   final FakeServicesCardPicker servicesCards;
   final ScriptedTripEndingService tripEnding;
   final FakeLiveCamera camera;
+
+  /// Share Screen's torch.
+  final FakeTorch torch;
   final FakeScreenAwake screen;
 }
 
@@ -204,6 +209,7 @@ Future<TestHarness> setUpServices(
   final suggestions = SuggestionStore(SharedPreferencesHelper(preferences));
   final servicesCards = FakeServicesCardPicker();
   final camera = FakeLiveCamera();
+  final torch = FakeTorch();
   final screen = FakeScreenAwake();
   final tripEnding = ScriptedTripEndingService();
 
@@ -244,6 +250,9 @@ Future<TestHarness> setUpServices(
         screen,
       ),
     )
+    ..registerFactory<ShareScreenCubit>(
+      () => ShareScreenCubit(torch, const UnavailableLiveAssistant()),
+    )
     ..registerSingleton<AiSettingsStore>(
       AiSettingsStore(SharedPreferencesHelper(preferences)),
     )
@@ -266,6 +275,7 @@ Future<TestHarness> setUpServices(
     servicesCards: servicesCards,
     tripEnding: tripEnding,
     camera: camera,
+    torch: torch,
     screen: screen,
   );
 }

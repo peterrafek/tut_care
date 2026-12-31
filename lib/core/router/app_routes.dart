@@ -21,6 +21,7 @@ import 'package:tut_care/presention/profile/edit_profile/views/edit_profile_view
 import 'package:tut_care/presention/smart_scan/views/smart_scan_view.dart';
 import 'package:tut_care/core/live_assist/live_assist_feature.dart';
 import 'package:tut_care/presention/live_assist/views/live_assist_view.dart';
+import 'package:tut_care/presention/share_screen/views/share_screen_view.dart';
 import 'package:tut_care/presention/onboarding/role/views/role_view.dart';
 import 'package:tut_care/presention/notifications/views/notifications_view.dart';
 import 'package:tut_care/presention/request/request_cancelled/views/request_cancelled_view.dart';
@@ -249,6 +250,11 @@ abstract class AppRoutes {
       case RouteNames.liveAssist when LiveAssistFeature.isEnabled:
         return MaterialPageRoute(
           builder: (_) => const LiveAssistView(),
+          settings: settings,
+        );
+      case RouteNames.shareScreen when LiveAssistFeature.isEnabled:
+        return MaterialPageRoute(
+          builder: (_) => const ShareScreenView(),
           settings: settings,
         );
       case RouteNames.home:

@@ -520,17 +520,6 @@ void main() {
   });
 
   group('Behaviour and accessibility', () {
-    testWidgets('Share Screen does nothing yet', (
-      tester,
-    ) async {
-      await _open(tester);
-      for (final t in [_en[4]]) {
-        await tester.tap(find.text(t));
-        await settle(tester);
-        expect(find.byType(HomeView), findsOneWidget, reason: t);
-      }
-    });
-
     for (final (locale, card, back) in [
       (const Locale('en'), _en[2], 'Back'),
       (const Locale('ar'), _ar[2], 'رجوع'),

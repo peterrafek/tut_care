@@ -69,9 +69,12 @@ import '../../tut_care_app.dart' as _i9208;
 import '../camera/camera_module.dart' as _i9301;
 import '../camera/live_camera.dart' as _i9302;
 import '../device/screen_awake.dart' as _i9305;
+import '../device/torch.dart' as _i9306;
 import '../live_assist/live_assistant.dart' as _i9303;
 import '../../presention/live_assist/views_model/live_assist_cubit.dart'
     as _i9304;
+import '../../presention/share_screen/views_model/share_screen_cubit.dart'
+    as _i9307;
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import '../secure_storage/secure_storage.dart' as _i23;
 import '../speech/speech_service.dart' as _i926;
@@ -88,6 +91,7 @@ extension GetItInjectableX on _i174.GetIt {
     final sharedPreferencesModule = _$SharedPreferencesModule();
     final apiModule = _$ApiModule();
     final cameraModule = _$CameraModule();
+    final torchModule = _$TorchModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => sharedPreferencesModule.prefs,
       preResolve: true,
@@ -160,6 +164,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i9303.LiveAssistant>(),
         gh<_i995.PermissionStatusService>(),
         gh<_i9305.ScreenAwake>(),
+      ),
+    );
+    gh.factory<_i9306.Torch>(() => torchModule.torch());
+    gh.factory<_i9307.ShareScreenCubit>(
+      () => _i9307.ShareScreenCubit(
+        gh<_i9306.Torch>(),
+        gh<_i9303.LiveAssistant>(),
       ),
     );
     gh.lazySingleton<_i9105.AppInfo>(() => _i9105.AppInfo());
@@ -268,6 +279,8 @@ class _$SharedPreferencesModule extends _i912.SharedPreferencesModule {}
 class _$ApiModule extends _i272.ApiModule {}
 
 class _$CameraModule extends _i9301.CameraModule {}
+
+class _$TorchModule extends _i9306.TorchModule {}
 
 /// Release builds always use Google Play; a debug build does only when run
 /// with `--dart-define=REAL_BILLING=true`.

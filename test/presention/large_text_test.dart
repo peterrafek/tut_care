@@ -168,6 +168,7 @@ const _wholeAtAnySize = [
   RouteNames.home,
   RouteNames.smartScan,
   RouteNames.liveAssist,
+  RouteNames.shareScreen,
   RouteNames.profile,
   RouteNames.editProfile,
   RouteNames.accessibility,

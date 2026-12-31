@@ -66,6 +66,9 @@ abstract final class AppIcons {
   /// Back and Ask as the Live Assist design draws them.
   static const String liveBack = "assets/icons/live_back.svg";
   static const String liveMic = "assets/icons/live_mic.svg";
+
+  /// Filled screen with an arrow: the large sign on Share Screen.
+  static const String screenSharing = "assets/icons/screen_sharing.svg";
   static const String volume = "assets/icons/volume.svg";
   static const String star = "assets/icons/star.svg";
 

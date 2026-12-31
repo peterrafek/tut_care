@@ -12,13 +12,14 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        // Whether the back camera has a torch (DeviceLiveCamera).
+        // Whether the back camera has a torch (DeviceLiveCamera), and the torch
+        // without the camera (DeviceTorch).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tut_care/torch")
             .setMethodCallHandler { call, result ->
-                if (call.method == "isAvailable") {
-                    result.success(backCameraHasTorch())
-                } else {
-                    result.notImplemented()
+                when (call.method) {
+                    "isAvailable" -> result.success(backCameraHasTorch())
+                    "set" -> result.success(setTorch(call.arguments == true))
+                    else -> result.notImplemented()
                 }
             }
         // Whether the screen may turn off on its own (DeviceScreenAwake).
@@ -37,15 +38,32 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    private val cameras: CameraManager
+        get() = getSystemService(Context.CAMERA_SERVICE) as CameraManager
+
+    private fun backCamera(): String? = cameras.cameraIdList.firstOrNull {
+        cameras.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) ==
+            CameraCharacteristics.LENS_FACING_BACK
+    }
+
     private fun backCameraHasTorch(): Boolean = try {
-        val cameras = getSystemService(Context.CAMERA_SERVICE) as CameraManager
-        cameras.cameraIdList
-            .map { cameras.getCameraCharacteristics(it) }
-            .firstOrNull {
-                it.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
-            }
-            ?.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) ?: false
+        backCamera()?.let {
+            cameras.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE)
+        } ?: false
     } catch (e: CameraAccessException) {
+        false
+    }
+
+    /** Whether the torch is now as asked. */
+    private fun setTorch(on: Boolean): Boolean = try {
+        backCamera()?.let {
+            cameras.setTorchMode(it, on)
+            true
+        } ?: false
+    } catch (e: CameraAccessException) {
+        false
+    } catch (e: IllegalArgumentException) {
+        // This camera has no torch.
         false
     }
 }

@@ -159,12 +159,16 @@ class LiveBottomControls extends StatelessWidget {
     required this.onEnd,
     required this.onPause,
     required this.onAsk,
+    this.askColor,
   });
 
   final LiveStatus status;
   final VoidCallback onEnd;
   final VoidCallback onPause;
   final VoidCallback onAsk;
+
+  /// Replaces Ask's own colour where it would vanish into the background.
+  final Color? askColor;
 
   static const double _side = 64;
   static const double _middle = 80;
@@ -259,7 +263,7 @@ class LiveBottomControls extends StatelessWidget {
                       label: LocaleKeys.liveAssistAsk.tr(),
                       icon: AppIcons.liveMic,
                       size: _side,
-                      fill: colors.ask,
+                      fill: askColor ?? colors.ask,
                       iconColor: colors.onAsk,
                       outline: colors.outline,
                       onTap: onAsk,

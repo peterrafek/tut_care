@@ -8,6 +8,7 @@ import 'package:tut_care/api/subscription/usage.dart';
 import 'package:tut_care/core/billing/billing_service.dart';
 import 'package:tut_care/core/camera/live_camera.dart';
 import 'package:tut_care/core/device/screen_awake.dart';
+import 'package:tut_care/core/device/torch.dart';
 import 'package:tut_care/core/live_assist/live_assistant.dart';
 import 'package:tut_care/core/location/location_service.dart';
 import 'package:tut_care/core/map/map_tile_source.dart';
@@ -256,6 +257,32 @@ class FakeLiveCamera implements LiveCamera {
 
   @override
   Widget buildPreview() => const SizedBox.expand(key: previewKey);
+}
+
+/// A [Torch] without a light. [log] has what it was told, in order.
+class FakeTorch implements Torch {
+  bool available = true;
+
+  /// The torch doesn't do what it is told.
+  bool fails = false;
+
+  /// While set, [set] waits for it.
+  Completer<void>? hold;
+
+  final log = <bool>[];
+  bool isOn = false;
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<bool> set({required bool on}) async {
+    log.add(on);
+    await hold?.future;
+    if (fails) return false;
+    isOn = on;
+    return true;
+  }
 }
 
 /// A [ScreenAwake] that remembers what it was told, in order.

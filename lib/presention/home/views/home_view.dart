@@ -114,8 +114,7 @@ class HomeView extends StatelessWidget {
                                     title: LocaleKeys.homeShareScreen.tr(),
                                     style: HomeCardStyle.filled,
                                     layout: cards,
-                                    // Its screen isn't connected yet.
-                                    onTap: () {},
+                                    onTap: () => openShareScreen(context),
                                   ),
                                 ),
                               ],
