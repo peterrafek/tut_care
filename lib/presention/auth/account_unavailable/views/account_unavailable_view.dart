@@ -67,6 +67,7 @@ class AccountUnavailableView extends StatelessWidget {
                   circleColor: colors.bgWarningSubtle,
                   title: title,
                   message: shown,
+                  focusTitle: true,
                 ),
               ),
             ),

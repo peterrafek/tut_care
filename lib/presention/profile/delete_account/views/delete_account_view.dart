@@ -6,6 +6,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../api/client/api_error.dart';
+import '../../../../core/accessibility/tc_focus_on_open.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
@@ -18,7 +19,6 @@ import '../views_model/delete_account_cubit.dart';
 import '../views_model/delete_account_intent.dart';
 import '../views_model/delete_account_state.dart';
 import 'account_circle.dart';
-import 'account_title.dart';
 import 'subscription_note.dart';
 
 /// Delete account (Privacy & permissions → Delete account).
@@ -123,7 +123,10 @@ class _DeleteAccountBodyState extends State<_DeleteAccountBody> {
               bottom: false,
               child: Column(
                 children: [
-                  TcAppBar(title: LocaleKeys.deleteAccountAppBarTitle.tr()),
+                  TcAppBar(
+                    title: LocaleKeys.deleteAccountAppBarTitle.tr(),
+                    focusTitle: false,
+                  ),
                   Expanded(
                     child: TcPinnedActions(
                       content: SingleChildScrollView(
@@ -144,7 +147,17 @@ class _DeleteAccountBodyState extends State<_DeleteAccountBody> {
                                 background: colors.bgDangerSubtle,
                               ),
                               SizedBox(height: TcSpacing.s12 * scale),
-                              AccountTitle(LocaleKeys.deleteAccountTitle.tr()),
+                              TcFocusOnOpen(
+                                child: TcWholeWords(
+                                  child: Text(
+                                    LocaleKeys.deleteAccountTitle.tr(),
+                                    textAlign: TextAlign.center,
+                                    style: context.tcText.titleLarge.copyWith(
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ),
                               SizedBox(height: TcSpacing.s16 * scale),
                               const _WhatHappens(),
                               if (state.showSubscription) ...[

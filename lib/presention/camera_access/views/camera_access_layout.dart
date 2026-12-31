@@ -52,7 +52,8 @@ class CameraAccessLayout extends StatelessWidget {
                 bottom: false,
                 child: Column(
                   children: [
-                    if (appBarTitle case final title?) TcAppBar(title: title),
+                    if (appBarTitle case final title?)
+                      TcAppBar(title: title, focusTitle: false),
                     Expanded(
                       child: Container(
                         constraints: BoxConstraints(

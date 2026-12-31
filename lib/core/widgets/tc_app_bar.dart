@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../accessibility/tc_focus_on_open.dart';
 import '../constans/app_icons.dart';
 import '../l10n/locale_keys.dart';
 import '../theme/theme.dart';
@@ -20,6 +21,7 @@ class TcAppBar extends StatelessWidget {
     required this.title,
     this.onBack,
     this.titleStyle,
+    this.focusTitle = true,
   });
 
   final String title;
@@ -30,6 +32,10 @@ class TcAppBar extends StatelessWidget {
   /// Replaces the default Title/Medium style (some screens use a lighter one).
   final TextStyle? titleStyle;
 
+  /// Moves a screen reader's focus to the title when the screen opens. Off
+  /// when the screen has another title that takes it.
+  final bool focusTitle;
+
   static const double _minHeight = 64;
 
   @override
@@ -39,6 +45,13 @@ class TcAppBar extends StatelessWidget {
     final slotSize = TcSizes.touchMin * scale;
     final style = titleStyle ?? context.tcText.titleMedium;
     final longestWord = measureText(context, title, style).word;
+    final heading = TcWholeWords(
+      child: Text(
+        title,
+        textAlign: TextAlign.center,
+        style: style.copyWith(color: colors.textPrimary),
+      ),
+    );
 
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: _minHeight * scale),
@@ -69,16 +82,9 @@ class TcAppBar extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: Semantics(
-                  header: true,
-                  child: TcWholeWords(
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: style.copyWith(color: colors.textPrimary),
-                    ),
-                  ),
-                ),
+                child: focusTitle
+                    ? TcFocusOnOpen(child: heading)
+                    : Semantics(header: true, child: heading),
               ),
               if (longestWord <=
                   constraints.maxWidth - (slotSize + TcSpacing.s4 * scale) * 2)

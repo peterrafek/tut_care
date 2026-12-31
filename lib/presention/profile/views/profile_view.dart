@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../api/subscription/subscription_plan.dart' show PlanId;
 
+import '../../../core/accessibility/tc_focus_on_open.dart';
 import '../../../core/constans/app_icons.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/locale_keys.dart';
@@ -313,8 +314,7 @@ class _Header extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 2 * scale,
         children: [
-          Semantics(
-            header: true,
+          TcFocusOnOpen(
             child: Text(
               name,
               style: t.titleLarge.copyWith(color: c.textPrimary),

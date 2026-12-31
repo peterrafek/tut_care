@@ -153,16 +153,12 @@ void main() {
         expect(order, orderedEquals([...order]..sort()));
       });
 
-      testWidgets('the title is a header and a live region', (tester) async {
+      testWidgets('the title is a header', (tester) async {
         await openSubscribed(tester);
         final handle = tester.ensureSemantics();
         expect(
           tester.getSemantics(find.text(w.title)),
-          matchesSemantics(
-            label: w.title,
-            isHeader: true,
-            isLiveRegion: true,
-          ),
+          matchesSemantics(label: w.title, isHeader: true),
         );
         handle.dispose();
       });

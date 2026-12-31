@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 /// A title that takes the screen reader's focus as soon as it is on screen:
-/// for a sheet, or a new step inside one, so the user hears where they are
-/// instead of staying on the button that opened it.
+/// for a full screen, a sheet, or a new step inside one, so the user hears
+/// where they are instead of staying on the button that opened it.
 class TcFocusOnOpen extends StatefulWidget {
   const TcFocusOnOpen({super.key, required this.child});
 
@@ -17,10 +17,22 @@ class _TcFocusOnOpenState extends State<TcFocusOnOpen> {
   Animation<double>? _opening;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_opening != null) return;
-    // After the sheet has slid in: a node that is still moving loses focus.
+  void initState() {
+    super.initState();
+    // Flutter lays a pushed screen out hidden for one frame, as if it had
+    // already opened, and focus given then is lost. Start in the next one.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _afterNextFrame(_waitUntilOpen),
+    );
+  }
+
+  static void _afterNextFrame(VoidCallback callback) => WidgetsBinding.instance
+    ..addPostFrameCallback((_) => callback())
+    ..ensureVisualUpdate();
+
+  void _waitUntilOpen() {
+    if (!mounted) return;
+    // After the screen has slid in: a node that is still moving loses focus.
     final opening =
         ModalRoute.of(context)?.animation ?? kAlwaysCompleteAnimation;
     _opening = opening;
@@ -37,7 +49,8 @@ class _TcFocusOnOpenState extends State<TcFocusOnOpen> {
     _focus();
   }
 
-  void _focus() => WidgetsBinding.instance.addPostFrameCallback((_) {
+  /// After this frame, so that the title is where it will stay.
+  void _focus() => _afterNextFrame(() {
         if (!mounted) return;
         context.findRenderObject()?.sendSemanticsEvent(
               const FocusSemanticEvent(),

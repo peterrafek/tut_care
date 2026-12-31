@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../api/auth/auth_repository.dart';
+import '../../../../core/accessibility/tc_focus_on_open.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/router/route_names.dart';
@@ -120,8 +121,7 @@ class _LogOutViewState extends State<LogOutView> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             spacing: _gap * scale,
                             children: [
-                              Semantics(
-                                header: true,
+                              TcFocusOnOpen(
                                 child: TcWholeWords(
                                   child: Text(
                                     LocaleKeys.logOutTitle.tr(),

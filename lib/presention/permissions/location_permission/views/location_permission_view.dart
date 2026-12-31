@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/accessibility/tc_focus_on_open.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
@@ -56,8 +57,7 @@ class LocationPermissionView extends StatelessWidget {
                             children: [
                               const _LocationBadge(),
                               SizedBox(height: TcSpacing.s20 * scale),
-                              Semantics(
-                                header: true,
+                              TcFocusOnOpen(
                                 child: Text(
                                   LocaleKeys.locationPermissionTitle.tr(),
                                   textAlign: TextAlign.center,

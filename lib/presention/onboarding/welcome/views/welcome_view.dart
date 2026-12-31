@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/accessibility/tc_focus_on_open.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/constans/app_images.dart';
 import '../../../../core/global_cubit/global_cubit.dart';
@@ -64,8 +65,7 @@ class WelcomeView extends StatelessWidget {
                       spacing: TcSpacing.s16 * scale,
                       children: [
                         const _WelcomeLogo(),
-                        Semantics(
-                          header: true,
+                        TcFocusOnOpen(
                           child: TcWholeWords(
                             child: Text(
                               LocaleKeys.welcomeTitle.tr(),

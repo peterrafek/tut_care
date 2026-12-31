@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/accessibility/tc_focus_on_open.dart';
 import '../../../core/constans/app_icons.dart';
 import '../../../core/l10n/locale_keys.dart';
 import '../../../core/live_assist/live_assist_feature.dart';
@@ -172,8 +173,7 @@ class _Header extends StatelessWidget {
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
+        TcFocusOnOpen(
           child: TcWholeWords(
             child: Text(
               greeting,

@@ -90,6 +90,7 @@ class _OfflineViewState extends State<OfflineView> {
                   circleColor: colors.bgWarningSubtle,
                   title: LocaleKeys.offlineTitle.tr(),
                   message: LocaleKeys.offlineMessage.tr(),
+                  focusTitle: true,
                 ),
               ),
             ),

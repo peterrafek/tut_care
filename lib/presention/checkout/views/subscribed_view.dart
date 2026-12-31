@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../api/subscription/subscription_backend.dart';
 import '../../../api/subscription/subscription_repository.dart';
+import '../../../core/accessibility/tc_focus_on_open.dart';
 import '../../../core/constans/app_icons.dart';
 import '../../../core/di/di.dart';
 import '../../../core/l10n/locale_keys.dart';
@@ -176,6 +177,7 @@ class _SubscribedBody extends StatelessWidget {
                       if (manage)
                         TcAppBar(
                           title: LocaleKeys.subscriptionAppBarTitle.tr(),
+                          focusTitle: false,
                         )
                       else
                         // An app bar without a back button: there is nothing
@@ -234,11 +236,7 @@ class _SubscribedBody extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(height: _titleGap * scale),
-                                // A live region: read out as soon as the
-                                // screen opens.
-                                Semantics(
-                                  header: true,
-                                  liveRegion: true,
+                                TcFocusOnOpen(
                                   child: TcWholeWords(
                                     child: Text(
                                       LocaleKeys.subscribedTitle

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/accessibility/tc_focus_on_open.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/theme/theme.dart';
@@ -52,6 +53,7 @@ class PaymentDoneView extends StatelessWidget {
                       TcAppBar(
                         title: LocaleKeys.paymentAppBarTitle.tr(),
                         onBack: () => backToHome(context),
+                        focusTitle: false,
                       ),
                       Expanded(
                         child: SingleChildScrollView(
@@ -89,8 +91,7 @@ class PaymentDoneView extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(height: TcSpacing.s16 * scale),
-                                Semantics(
-                                  header: true,
+                                TcFocusOnOpen(
                                   child: Text(
                                     LocaleKeys.paymentDoneTitle.tr(),
                                     textAlign: TextAlign.center,

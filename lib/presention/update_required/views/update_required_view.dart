@@ -51,6 +51,7 @@ class UpdateRequiredView extends StatelessWidget {
                     circleColor: colors.bgWarningSubtle,
                     title: LocaleKeys.updateRequiredTitle.tr(),
                     message: LocaleKeys.updateRequiredMessage.tr(),
+                    focusTitle: true,
                   ),
                 ),
               ),

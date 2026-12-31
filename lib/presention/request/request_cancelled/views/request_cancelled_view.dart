@@ -39,6 +39,7 @@ class RequestCancelledView extends StatelessWidget {
                   circleColor: colors.bgBrandSubtle,
                   title: LocaleKeys.requestCancelledTitle.tr(),
                   message: LocaleKeys.requestCancelledMessage.tr(),
+                  focusTitle: true,
                 ),
               ),
             ),

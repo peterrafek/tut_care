@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/accessibility/tc_focus_on_open.dart';
 import '../../../core/constans/app_icons.dart';
 import '../../../core/l10n/locale_keys.dart';
 import '../../../core/router/route_names.dart';
@@ -49,8 +50,7 @@ class BookingsView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Semantics(
-                          header: true,
+                        TcFocusOnOpen(
                           child: Text(
                             LocaleKeys.bookingsTitle.tr(),
                             style: context.tcText.titleLarge.copyWith(
