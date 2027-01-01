@@ -106,6 +106,12 @@ void main() {
     }
     plans().trialEndsOn = DateTime(2027, 2);
     await getIt<PaymentService>().addCard(last4: '1111');
+    // Nothing of a card is ever written to the phone.
+    final saved = await SharedPreferences.getInstance();
+    expect(
+      [for (final key in saved.getKeys()) '$key=${saved.get(key)}'].join(),
+      isNot(contains('1111')),
+    );
     File('${temp.path}/scaled_mona.jpg').writeAsBytesSync([1, 2, 3]);
 
     // All of it is really there before anyone signs out.
