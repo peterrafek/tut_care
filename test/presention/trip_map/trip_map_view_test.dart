@@ -294,6 +294,27 @@ void main() {
     }
   });
 
+  testWidgets('the map credit never covers Back', (tester) async {
+    for (final locale in const [Locale('en'), Locale('ar')]) {
+      await _open(tester, locale: locale);
+      final credit = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(SimpleAttributionWidget),
+              matching: find.byType(ColoredBox),
+            )
+            .first,
+      );
+      final back = tester.getCenter(
+        find
+            .bySemanticsLabel(locale.languageCode == 'ar' ? 'رجوع' : 'Back')
+            .first,
+      );
+      expect(credit.contains(back), isFalse, reason: '$locale');
+      expect((credit.center.dx < 195) == (back.dx > 195), isTrue);
+    }
+  });
+
   group('Accessibility', () {
     testWidgets('tap targets are at least 48 × 48 and labelled', (
       tester,

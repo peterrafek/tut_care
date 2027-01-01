@@ -80,6 +80,11 @@ class TripMapView extends StatelessWidget {
                         route: route,
                         trip: trip,
                         tileSource: getIt<MapTileSource>(),
+                        // The Back button is at the start, so the attribution
+                        // takes the other top corner.
+                        attributionAlignment: context.isRtl
+                            ? Alignment.topLeft
+                            : Alignment.topRight,
                         padding: EdgeInsets.fromLTRB(
                           _mapMargin,
                           _mapTop * scale + MediaQuery.paddingOf(context).top,
