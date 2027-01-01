@@ -15,7 +15,8 @@ enum SmartScanSource { any, photos, files, powerpoint, excel, word }
 /// isn't designed yet, so for now the result isn't used and the app's copies
 /// are deleted.
 abstract interface class SmartScanPicker {
-  Future<void> pick(SmartScanSource source);
+  /// True when something was chosen.
+  Future<bool> pick(SmartScanSource source);
 }
 
 /// The device's photo picker (image_picker) and document picker
@@ -39,26 +40,28 @@ class DeviceSmartScanPicker implements SmartScanPicker {
   };
 
   @override
-  Future<void> pick(SmartScanSource source) async {
+  Future<bool> pick(SmartScanSource source) async {
     try {
       switch (source) {
         case SmartScanSource.photos:
-          await ImagePicker().pickMultiImage();
+          return (await ImagePicker().pickMultiImage()).isNotEmpty;
         case SmartScanSource.files:
-          await FilePicker.pickFiles(allowMultiple: true);
+          return await FilePicker.pickFiles(allowMultiple: true) != null;
         case SmartScanSource.any:
         case SmartScanSource.powerpoint:
         case SmartScanSource.excel:
         case SmartScanSource.word:
-          await FilePicker.pickFiles(
+          final picked = await FilePicker.pickFiles(
             type: FileType.custom,
             allowedExtensions: extensions[source],
             allowMultiple: true,
           );
+          return picked != null;
       }
     } on PlatformException catch (e) {
       // Permission denied or the picker is busy: the screen stays as it is.
       debugPrint('Smart Scan picker failed: ${e.code}');
+      return false;
     } finally {
       await _files.clearPicked();
     }

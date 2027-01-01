@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/accessibility/tc_focus_on_open.dart';
 import '../../../core/cache/profile_store.dart';
+import '../../../core/availability/bookings_feature.dart';
 import '../../../core/constans/app_icons.dart';
 import '../../../core/di/di.dart';
 import '../../../core/l10n/locale_keys.dart';
@@ -103,9 +104,10 @@ class HomeView extends StatelessWidget {
                                     style: HomeCardStyle.outlined,
                                     layout: cards,
                                     // C20 · Request a person.
-                                    onTap: () => Navigator.of(
+                                    onTap: () => openBookings(
                                       context,
-                                    ).pushNamed(RouteNames.requestPerson),
+                                      RouteNames.requestPerson,
+                                    ),
                                   ),
                                 ),
                                 SizedBox(height: _cardGap * scale),
@@ -198,10 +200,11 @@ class _Header extends StatelessWidget {
         ),
       ],
     );
+    void openNotifications() => openBookings(context, RouteNames.notifications);
     final bell = Semantics(
       button: true,
       label: LocaleKeys.notificationsAppBarTitle.tr(),
-      onTap: () {},
+      onTap: openNotifications,
       child: ExcludeSemantics(
         child: Material(
           color: Colors.transparent,
@@ -213,8 +216,7 @@ class _Header extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            // The notifications screen isn't linked from here yet.
-            onTap: () {},
+            onTap: openNotifications,
             child: SizedBox(
               width: size,
               height: size,

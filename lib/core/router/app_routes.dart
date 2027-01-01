@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tut_care/core/availability/bookings_feature.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/presention/auth/login/views/login_view.dart';
 import 'package:tut_care/presention/auth/phone/views/phone_view.dart';
@@ -66,6 +67,7 @@ import 'package:tut_care/presention/to_pickup/views/to_pickup_view.dart';
 
 abstract class AppRoutes {
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
+    if (BookingsFeature.hides(settings.name)) return null;
     switch (settings.name) {
       case RouteNames.splash:
         return MaterialPageRoute(builder: (_) => const SplashView());

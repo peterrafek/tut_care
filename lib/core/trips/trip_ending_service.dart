@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../availability/bookings_feature.dart';
+
 /// Ends a trip on the server.
 ///
 /// Behind an interface so the real API can replace [FakeTripEndingService]
@@ -31,7 +33,8 @@ class TripEndException implements Exception {
 /// FAKE [TripEndingService]: waits a moment and succeeds, or fails when the
 /// debug switch is on. It talks to no server and keeps nothing.
 ///
-/// Failing, in debug builds only (release builds always succeed):
+/// Release builds always fail, because nothing was ended. Debug builds fail
+/// when asked to:
 ///  * start the app with `--dart-define=FAKE_TRIP_END_FAILS=true`, or
 ///  * long-press the time on the in-trip screen to switch it on and off
 ///    while the app runs (see `InTripView`).
@@ -64,6 +67,9 @@ class FakeTripEndingService implements TripEndingService {
   Future<void> endTrip(String tripId) async {
     calls++;
     await Future<void>.delayed(latency);
+    if (!BookingsFeature.isEnabled) {
+      throw const TripEndException('FAKE: there is no trip API yet');
+    }
     if (kDebugMode && failing) {
       throw const TripEndException('FAKE: failure switched on for debugging');
     }

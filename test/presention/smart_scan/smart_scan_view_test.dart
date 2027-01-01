@@ -64,7 +64,13 @@ class _FakePicker implements SmartScanPicker {
   final calls = <SmartScanSource>[];
 
   @override
-  Future<void> pick(SmartScanSource source) async => calls.add(source);
+  Future<bool> pick(SmartScanSource source) async {
+    calls.add(source);
+    return chosen;
+  }
+
+  /// Whether the person chooses something or cancels.
+  bool chosen = false;
 }
 
 Future<_FakePicker> _open(
@@ -309,6 +315,19 @@ void main() {
       await tester.tap(_box);
       await tester.pump();
       expect(picker.calls, [SmartScanSource.any]);
+    });
+
+    testWidgets('a chosen file gets an answer, cancelling does not', (
+      tester,
+    ) async {
+      final picker = await _open(tester);
+      await tester.tap(_box);
+      await settle(tester);
+      expect(find.byType(SnackBar), findsNothing);
+      picker.chosen = true;
+      await tester.tap(_box);
+      await settle(tester);
+      expect(find.text('Not available in this app yet'), findsOneWidget);
     });
 
     for (final locale in const [Locale('en'), Locale('ar')]) {

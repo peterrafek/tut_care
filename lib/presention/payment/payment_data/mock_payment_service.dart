@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../core/availability/bookings_feature.dart';
 import '../../../core/cache/local_user_data.dart';
 import 'payment_models.dart';
 import 'payment_service.dart';
@@ -10,7 +11,7 @@ import 'payment_service.dart';
 /// Holds the design's sample data (80 EGP, a Visa ending 4421) in memory. A
 /// payment succeeds after a short wait, unless [failNext] was switched on
 /// (debug builds only show that switch), in which case the next payment fails
-/// once. Replace this class, and its registration in `di.config.dart`, with
+/// once. In a release build no payment ever succeeds. Replace this class, and its registration in `di.config.dart`, with
 /// the real service.
 @LazySingleton(as: PaymentService)
 class MockPaymentService implements PaymentService {
@@ -53,6 +54,7 @@ class MockPaymentService implements PaymentService {
   @override
   Future<PaymentResult> pay(PaymentRequest request) async {
     await Future<void>.delayed(latency);
+    if (!BookingsFeature.isEnabled) return PaymentResult.failure;
     if (failNext.value) {
       failNext.value = false;
       return PaymentResult.failure;

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/accessibility/tc_focus_on_open.dart';
+import '../../../core/availability/bookings_feature.dart';
 import '../../../core/constans/app_icons.dart';
 import '../../../core/l10n/locale_keys.dart';
 import '../../../core/router/route_names.dart';
@@ -60,19 +61,20 @@ class BookingsView extends StatelessWidget {
                         ),
                         SizedBox(height: _titleGap * scale),
                         _RequestPersonCard(
-                          onTap: () => Navigator.of(
-                            context,
-                          ).pushNamed(RouteNames.requestPerson),
+                          onTap: () =>
+                              openBookings(context, RouteNames.requestPerson),
                         ),
-                        SizedBox(height: _cardGap * scale),
-                        _BookingCard(
-                          status: LocaleKeys.bookingsConfirmed.tr(),
-                          title: LocaleKeys.bookingsSampleTitle.tr(),
-                          details: LocaleKeys.bookingsSampleDetails.tr(),
-                          onTap: () => Navigator.of(
-                            context,
-                          ).pushNamed(RouteNames.bookingStatus),
-                        ),
+                        // The design's sample booking.
+                        if (BookingsFeature.isEnabled) ...[
+                          SizedBox(height: _cardGap * scale),
+                          _BookingCard(
+                            status: LocaleKeys.bookingsConfirmed.tr(),
+                            title: LocaleKeys.bookingsSampleTitle.tr(),
+                            details: LocaleKeys.bookingsSampleDetails.tr(),
+                            onTap: () =>
+                                openBookings(context, RouteNames.bookingStatus),
+                          ),
+                        ],
                       ],
                     ),
                   ),

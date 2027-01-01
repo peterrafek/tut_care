@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/availability/not_available.dart';
 import '../../../core/cache/cached_files.dart';
 import '../../../core/constans/app_images.dart';
 import '../../../core/di/di.dart';
@@ -15,17 +17,26 @@ import '../views_model/smart_scan_picker.dart';
 /// Smart Scan (client tab).
 ///
 /// A drop box for any supported file and a panel of five sources: photos,
-/// files, PowerPoint, Excel and Word. Each opens the matching system picker;
-/// the screen that uses the chosen file isn't designed yet. The bottom bar
-/// has Smart Scan selected.
+/// files, PowerPoint, Excel and Word. Each opens the matching system picker.
+/// Reading the chosen file isn't designed or connected yet, so the screen then
+/// says that it isn't available; a release build says so straight away,
+/// without asking for a file first. The bottom bar has Smart Scan selected.
 class SmartScanView extends StatelessWidget {
   const SmartScanView({super.key, this.picker});
 
   /// Replaced in tests.
   final SmartScanPicker? picker;
 
-  Future<void> _pick(SmartScanSource source) =>
-      (picker ?? DeviceSmartScanPicker(getIt<CachedFiles>())).pick(source);
+  /// Lets a test check what a release build does.
+  @visibleForTesting
+  static bool simulateRelease = false;
+
+  Future<void> _pick(BuildContext context, SmartScanSource source) async {
+    if (kReleaseMode || simulateRelease) return showNotAvailable(context);
+    final picker = this.picker ?? DeviceSmartScanPicker(getIt<CachedFiles>());
+    final chosen = await picker.pick(source);
+    if (chosen && context.mounted) showNotAvailable(context);
+  }
 
   /// Figma: the title sits a little lower than the shared app bar puts it.
   static const double _titleDrop = 3;
@@ -106,8 +117,8 @@ class SmartScanView extends StatelessWidget {
                                       child: Center(
                                         child: _DropBox(
                                           palette: palette,
-                                          onTap: () =>
-                                              _pick(SmartScanSource.any),
+                                          onTap: () => _pick(
+                                              context, SmartScanSource.any),
                                         ),
                                       ),
                                     ),
@@ -123,7 +134,8 @@ class SmartScanView extends StatelessWidget {
                                         child: _SourcePanel(
                                           palette: palette,
                                           tuck: _panelTuck * scale,
-                                          onPick: _pick,
+                                          onPick: (source) =>
+                                              _pick(context, source),
                                         ),
                                       ),
                                     ),
