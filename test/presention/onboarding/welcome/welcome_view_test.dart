@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tut_care/api/config/config_repository.dart';
 import 'package:tut_care/core/cache/shared_preferences_helper.dart';
 import 'package:tut_care/core/constans/const_key.dart';
+import 'package:tut_care/core/di/di.dart';
 import 'package:tut_care/core/global_cubit/global_cubit.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart';
@@ -264,6 +266,22 @@ void main() {
         expect(find.byType(LanguageView), findsNothing);
       });
     }
+
+    testWidgets('with only Arabic and English, More languages says so', (
+      tester,
+    ) async {
+      await _open(tester);
+      // The real list, before a config has been loaded.
+      getIt
+        ..unregister<ConfigRepository>()
+        ..registerSingleton<ConfigRepository>(
+          GlobalFixture(SharedPreferencesHelper(_prefs)).config,
+        );
+      await tester.tap(find.text(_en[6]));
+      await settle(tester);
+      expect(find.byType(LanguageView), findsNothing);
+      expect(find.text('Not available in this app yet'), findsOneWidget);
+    });
 
     testWidgets('another language selects neither card', (tester) async {
       await _open(tester, locale: const Locale('de'));

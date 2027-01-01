@@ -2,9 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../api/config/config_repository.dart';
 import '../../../../core/accessibility/tc_focus_on_open.dart';
+import '../../../../core/availability/not_available.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/constans/app_images.dart';
+import '../../../../core/di/di.dart';
 import '../../../../core/global_cubit/global_cubit.dart';
 import '../../../../core/global_cubit/global_intent.dart';
 import '../../../../core/l10n/locale_keys.dart';
@@ -31,6 +34,18 @@ class WelcomeView extends StatelessWidget {
     final globalCubit = context.read<GlobalCubit>();
     await context.setLocale(locale);
     await globalCubit.doIntent(intent: ChangeLanguageIntent(index: index));
+  }
+
+  /// S06 · Language, which returns here. Until one of the other languages is
+  /// translated it would only offer the two above, so the row says so.
+  void _moreLanguages(BuildContext context) {
+    final offered = getIt<ConfigRepository>().offeredLanguages;
+    if (offered.length <= _languageCount) {
+      showNotAvailable(context);
+      return;
+    }
+    Navigator.of(context)
+        .pushNamed(RouteNames.language, arguments: RouteNames.welcome);
   }
 
   String _positionHint(int index) => LocaleKeys.commonPositionOf.tr(
@@ -111,13 +126,7 @@ class WelcomeView extends StatelessWidget {
                           title: LocaleKeys.welcomeMoreLanguages.tr(),
                           subtitle: LocaleKeys.welcomeMoreLanguagesList.tr(),
                           leadingIcon: AppIcons.globe,
-                          // S06 · Language, which returns here.
-                          onTap: () => Navigator.of(
-                            context,
-                          ).pushNamed(
-                            RouteNames.language,
-                            arguments: RouteNames.welcome,
-                          ),
+                          onTap: () => _moreLanguages(context),
                         ),
                       ],
                     ),
