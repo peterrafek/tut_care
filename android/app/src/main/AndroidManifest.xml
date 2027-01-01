@@ -1,6 +1,33 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Map tiles. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Current location (C08 / C20). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Voice input (C20). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Live Assist, and scanning the Services Card. The rest of the app works
+         without a camera, so phones that have none can still install it. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- The camera package asks for the first one to save photos and video on
+         Android 9 and older, and the build adds the second one to it. The app
+         saves none. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        tools:node="remove"/>
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        tools:node="remove"/>
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false"
+        tools:replace="android:required"/>
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false"/>
     <application
-        android:label="tut_care"
+        android:label="Tut Care"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -37,6 +64,10 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Lets speech_to_text find the device's speech recogniser. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
