@@ -650,18 +650,22 @@ void main() {
       );
     });
 
-    testWidgets('buttons do nothing yet', (tester) async {
-      await _open(tester);
-      await tester.tap(_button('Free'));
-      await tester.pump();
-      expect(find.byType(SubscriptionView), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('Back returns to Profile', (tester) async {
+    testWidgets('Continue with Free and Back return to Profile', (
+      tester,
+    ) async {
       await setUpServices(tester);
       setScreenSize(tester, const Size(390, 844));
       await pumpApp(tester, initialRoute: RouteNames.profile);
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .pushNamed(RouteNames.subscription);
+      await settle(tester);
+      await _scrollTo(tester, _button('Free'));
+      await tester.tap(_button('Free'));
+      await settle(tester);
+      expect(find.byType(SubscriptionView), findsNothing);
+      expect(find.byType(ProfileView), findsOneWidget);
+
       tester
           .state<NavigatorState>(find.byType(Navigator).first)
           .pushNamed(RouteNames.subscription);

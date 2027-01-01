@@ -86,6 +86,22 @@ void main() {
     });
   }
 
+  testWidgets('with a paid plan, Continue with Free opens the subscription',
+      (tester) async {
+    await _open(tester, billing: FakeBillingService(onBuy: _paid));
+    await tester.runAsync(
+      () => getIt<SubscriptionRepository>()
+          .subscribe(PlanId.basic, BillingPeriod.monthly)
+          .drain<void>(),
+    );
+    await tester.pump();
+    await _get(tester, PlanId.free);
+    await settle(tester);
+    expect(find.byType(SubscribedView), findsOneWidget);
+    // Nothing was cancelled by that alone.
+    expect(getIt<SubscriptionRepository>().currentPlan, PlanId.basic);
+  });
+
   testWidgets('Subscribed opens only after the backend confirmed it',
       (tester) async {
     final gate = Completer<void>();

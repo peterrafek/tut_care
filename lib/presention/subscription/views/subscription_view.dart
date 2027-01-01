@@ -107,6 +107,16 @@ class _SubscriptionBody extends StatelessWidget {
         .doIntent(intent: BuyPlanIntent(plan: plan.id));
   }
 
+  /// Nothing to buy: closes the plans. Someone with a paid plan would have to
+  /// cancel it first, so they go to their subscription, which has that.
+  static void _continueFree(BuildContext context) {
+    if (getIt<SubscriptionRepository>().activeSubscription != null) {
+      Navigator.of(context).pushNamed(RouteNames.subscribed);
+      return;
+    }
+    backToProfile(context);
+  }
+
   /// The purchase message, if there is one.
   static Widget? _notice(PurchaseStatus status) => switch (status) {
         PurchaseStatus.idle || PurchaseStatus.subscribed => null,
@@ -238,9 +248,8 @@ class _SubscriptionBody extends StatelessWidget {
                               highlighted: plan.mostPopular,
                               enabled: plan.isAvailable(period),
                               buttonLabel: _buttonLabel(context, plan, period),
-                              // Free has nothing to buy.
                               onPressed: plan.isFree
-                                  ? () {}
+                                  ? () => _continueFree(context)
                                   : () => _choose(context, plan, period),
                             ),
                           ],
