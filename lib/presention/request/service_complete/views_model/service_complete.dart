@@ -16,7 +16,7 @@ class ServiceComplete {
     required this.timeValue,
     required this.ratingQuestion,
     required this.rating,
-    required this.ratingValue,
+    required this.ratingValues,
     required this.reportLabel,
   });
 
@@ -30,7 +30,13 @@ class ServiceComplete {
         timeValue: LocaleKeys.serviceCompleteTimeValue.tr(),
         ratingQuestion: LocaleKeys.serviceCompleteRatingQuestion.tr(),
         rating: 4,
-        ratingValue: LocaleKeys.serviceCompleteRatingValue.tr(),
+        ratingValues: [
+          LocaleKeys.serviceCompleteRatingValue1.tr(),
+          LocaleKeys.serviceCompleteRatingValue2.tr(),
+          LocaleKeys.serviceCompleteRatingValue3.tr(),
+          LocaleKeys.serviceCompleteRatingValue.tr(),
+          LocaleKeys.serviceCompleteRatingValue5.tr(),
+        ],
         reportLabel: LocaleKeys.serviceCompleteReport.tr(),
       );
 
@@ -48,8 +54,8 @@ class ServiceComplete {
   /// Stars filled, out of 5.
   final int rating;
 
-  /// The rating in words, e.g. "4 of 5 · Good".
-  final String ratingValue;
+  /// Each choice in words, one star first, e.g. "4 of 5 · Good".
+  final List<String> ratingValues;
 
   final String reportLabel;
 }

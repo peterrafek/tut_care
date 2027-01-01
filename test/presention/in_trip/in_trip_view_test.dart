@@ -43,7 +43,10 @@ const _copy = {
   ],
 };
 
-const _mapLabels = ['9 min', 'Heavy traffic', '40 min'];
+const _mapLabels = {
+  'en': ['9 min', 'Heavy traffic', '40 min'],
+  'ar': ['٩ دقائق', 'زحمة شديدة', '٤٠ دقيقة'],
+};
 
 Future<void> _open(
   WidgetTester tester, {
@@ -102,7 +105,7 @@ void main() {
 
         testWidgets('has no text the design does not show', (tester) async {
           await _open(tester, locale: locale, themeMode: mode);
-          final shown = {...copy, ..._mapLabels};
+          final shown = {...copy, ..._mapLabels[locale.languageCode]!};
           final texts = tester
               .widgetList<Text>(find.byType(Text))
               .map((t) => t.data)

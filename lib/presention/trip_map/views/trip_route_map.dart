@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 
 import '../../../core/map/map_tile_source.dart';
+import '../../../core/theme/theme.dart';
 import '../views_model/trip_info.dart';
 import '../views_model/trip_route.dart';
 
@@ -439,7 +440,13 @@ class _TailPainter extends CustomPainter {
   bool shouldRepaint(_TailPainter oldDelegate) => oldDelegate.color != color;
 }
 
-const TextStyle _labelBase = TextStyle(fontFamily: 'Inter', height: 1.1);
+TextStyle _labelBase(BuildContext context) => TextStyle(
+      // The map itself is always left to right, so the language decides.
+      fontFamily: Localizations.localeOf(context).languageCode == 'ar'
+          ? TcFonts.arabic
+          : TcFonts.english,
+      height: 1.1,
+    );
 
 /// "9 min" over "Heavy traffic", beside a traffic icon, on red.
 class _TrafficTag extends StatelessWidget {
@@ -483,7 +490,7 @@ class _TrafficTag extends StatelessWidget {
                         time,
                         maxLines: 1,
                         textScaler: TextScaler.noScaling,
-                        style: _labelBase.copyWith(
+                        style: _labelBase(context).copyWith(
                           color: palette.tagInk,
                           fontSize: 26,
                           fontWeight: FontWeight.w500,
@@ -493,7 +500,7 @@ class _TrafficTag extends StatelessWidget {
                         label,
                         maxLines: 1,
                         textScaler: TextScaler.noScaling,
-                        style: _labelBase.copyWith(
+                        style: _labelBase(context).copyWith(
                           color: palette.tagInk,
                           fontSize: 16,
                         ),
@@ -525,14 +532,20 @@ class _TimeTag extends StatelessWidget {
         radius: 2,
         tailAt: tailAt,
         boxHeight: 46,
-        child: Center(
-          child: Text(
-            text,
-            textScaler: TextScaler.noScaling,
-            style: _labelBase.copyWith(
-              color: palette.tagInk,
-              fontSize: 26,
-              fontWeight: FontWeight.w400,
+        // A fixed size too: longer words shrink to fit.
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              text,
+              maxLines: 1,
+              textScaler: TextScaler.noScaling,
+              style: _labelBase(context).copyWith(
+                color: palette.tagInk,
+                fontSize: 26,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
         ),

@@ -237,7 +237,11 @@
     "timeLabel": "Hora",
     "timeValue": "16:20 – 17:30",
     "ratingQuestion": "¿Qué tal fue? (opcional)",
+    "ratingValue1": "1 of 5 · Very poor",
+    "ratingValue2": "2 of 5 · Poor",
+    "ratingValue3": "3 of 5 · Okay",
     "ratingValue": "4 de 5 · Bien",
+    "ratingValue5": "5 of 5 · Excellent",
     "report": "Informar de un problema",
     "continueToPayment": "Continue to payment · {}"
   },
@@ -266,7 +270,7 @@
   },
   "offline": {
     "title": "Estás sin conexión",
-    "message": "Revisa el Wi-Fi o los datos móviles. Tu borrador está guardado en este teléfono.",
+    "message": "Revisa el Wi-Fi o los datos móviles.",
     "tryAgain": "Intentar de nuevo",
     "checking": "Checking your connection…",
     "stillOffline": "Still offline. Try again in a moment."
@@ -491,7 +495,7 @@
   "updateRequired": {
     "title": "Update required",
     "message": "This version of the app is no longer supported. Update it to keep using Tut Care.",
-    "action": "Update"
+    "action": "Update now"
   },
   "authError": {
     "noNetwork": "No internet connection. Check Wi-Fi or mobile data and try again.",

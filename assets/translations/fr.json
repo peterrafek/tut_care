@@ -237,7 +237,11 @@
     "timeLabel": "Heure",
     "timeValue": "16:20 – 17:30",
     "ratingQuestion": "Comment ça s’est passé ? (facultatif)",
+    "ratingValue1": "1 of 5 · Very poor",
+    "ratingValue2": "2 of 5 · Poor",
+    "ratingValue3": "3 of 5 · Okay",
     "ratingValue": "4 sur 5 · Bien",
+    "ratingValue5": "5 of 5 · Excellent",
     "report": "Signaler un problème",
     "continueToPayment": "Continue to payment · {}"
   },
@@ -266,7 +270,7 @@
   },
   "offline": {
     "title": "Vous êtes hors ligne",
-    "message": "Vérifiez le Wi-Fi ou les données mobiles. Votre brouillon est enregistré sur ce téléphone.",
+    "message": "Vérifiez le Wi-Fi ou les données mobiles.",
     "tryAgain": "Réessayer",
     "checking": "Checking your connection…",
     "stillOffline": "Still offline. Try again in a moment."
@@ -491,7 +495,7 @@
   "updateRequired": {
     "title": "Update required",
     "message": "This version of the app is no longer supported. Update it to keep using Tut Care.",
-    "action": "Update"
+    "action": "Update now"
   },
   "authError": {
     "noNetwork": "No internet connection. Check Wi-Fi or mobile data and try again.",

@@ -84,9 +84,13 @@ abstract class AppRoutes {
           ),
         );
       case RouteNames.updateRequired:
+        final app = getIt<AppInfo>();
         return MaterialPageRoute(
           builder: (_) => UpdateRequiredView(
-            storeUrl: StoreLinks.forPlatform(getIt<AppInfo>().platform),
+            storeUrl: StoreLinks.forApp(
+              platform: app.platform,
+              appId: app.appId,
+            ),
           ),
         );
       case RouteNames.terms:

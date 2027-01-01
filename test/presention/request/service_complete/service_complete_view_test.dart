@@ -104,13 +104,33 @@ void main() {
   group('Rating', () {
     testWidgets('tapping a star chooses it, in words too', (tester) async {
       await _open(tester);
-      await tester.tap(find.bySemanticsLabel('2 out of 5 stars'));
-      await tester.pump();
-      expect(find.text('2 out of 5 stars'), findsOneWidget);
-      expect(find.text('4 of 5 · Good'), findsNothing);
-      await tester.tap(find.bySemanticsLabel('4 out of 5 stars'));
-      await tester.pump();
-      expect(find.text('4 of 5 · Good'), findsOneWidget);
+      for (final (stars, words) in const [
+        (1, '1 of 5 · Very poor'),
+        (2, '2 of 5 · Poor'),
+        (3, '3 of 5 · Okay'),
+        (5, '5 of 5 · Excellent'),
+        (4, '4 of 5 · Good'),
+      ]) {
+        await tester.tap(find.bySemanticsLabel('$stars out of 5 stars'));
+        await tester.pump();
+        expect(find.text(words), findsOneWidget);
+        expect(find.textContaining(' of 5 · '), findsOneWidget);
+      }
+    });
+
+    testWidgets('the words in Arabic', (tester) async {
+      await _open(tester, locale: const Locale('ar'));
+      for (final (stars, words) in const [
+        ('١', '١ من ٥ · سيئة جدًا'),
+        ('٢', '٢ من ٥ · سيئة'),
+        ('٣', '٣ من ٥ · مقبولة'),
+        ('٥', '٥ من ٥ · ممتازة'),
+        ('٤', '٤ من ٥ · جيد'),
+      ]) {
+        await tester.tap(find.bySemanticsLabel('$stars من ٥ نجوم'));
+        await tester.pump();
+        expect(find.text(words), findsOneWidget);
+      }
     });
 
     testWidgets('says which star is chosen', (tester) async {
@@ -128,13 +148,6 @@ void main() {
         );
       }
       semantics.dispose();
-    });
-
-    testWidgets('choosing in Arabic', (tester) async {
-      await _open(tester, locale: const Locale('ar'));
-      await tester.tap(find.bySemanticsLabel('٥ من ٥ نجوم'));
-      await tester.pump();
-      expect(find.text('٥ من ٥ نجوم'), findsOneWidget);
     });
   });
 

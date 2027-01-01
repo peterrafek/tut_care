@@ -171,20 +171,17 @@ class _DetailRow extends StatelessWidget {
 }
 
 /// Five stars to choose from, starting at [rating], with the choice in words
-/// below.
-///
-/// The design only has the words for [rating] ([valueLabel]); any other
-/// choice reads "3 out of 5 stars". It stays on the screen: nothing sends a
-/// rating yet.
+/// below ([valueLabels], one star first). It stays on the screen: nothing
+/// sends a rating yet.
 class RatingStars extends StatefulWidget {
   const RatingStars({
     super.key,
     required this.rating,
-    required this.valueLabel,
-  });
+    required this.valueLabels,
+  }) : assert(valueLabels.length == count);
 
   final int rating;
-  final String valueLabel;
+  final List<String> valueLabels;
 
   /// Figma: 34px stars in 48px targets with 12 between, centred.
   static const double _star = 34;
@@ -259,9 +256,7 @@ class _RatingStarsState extends State<RatingStars> {
         ),
         TcWholeWords(
           child: Text(
-            _rating == widget.rating
-                ? widget.valueLabel
-                : starsLabel(context, _rating),
+            widget.valueLabels[_rating - 1],
             textAlign: TextAlign.center,
             style: context.tcText.labelMedium.copyWith(color: colors.textBrand),
           ),

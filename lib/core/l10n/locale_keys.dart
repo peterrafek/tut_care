@@ -326,8 +326,16 @@ abstract final class LocaleKeys {
   static const String serviceCompleteTimeValue = 'serviceComplete.timeValue';
   static const String serviceCompleteRatingQuestion =
       'serviceComplete.ratingQuestion';
+  static const String serviceCompleteRatingValue1 =
+      'serviceComplete.ratingValue1';
+  static const String serviceCompleteRatingValue2 =
+      'serviceComplete.ratingValue2';
+  static const String serviceCompleteRatingValue3 =
+      'serviceComplete.ratingValue3';
   static const String serviceCompleteRatingValue =
       'serviceComplete.ratingValue';
+  static const String serviceCompleteRatingValue5 =
+      'serviceComplete.ratingValue5';
   static const String serviceCompleteContinueToPayment =
       'serviceComplete.continueToPayment';
   static const String serviceCompleteReport = 'serviceComplete.report';

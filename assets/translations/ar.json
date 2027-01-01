@@ -237,7 +237,11 @@
     "timeLabel": "الوقت",
     "timeValue": "٤:٢٠ – ٥:٣٠ م",
     "ratingQuestion": "كيف كانت التجربة؟ (اختياري)",
+    "ratingValue1": "١ من ٥ · سيئة جدًا",
+    "ratingValue2": "٢ من ٥ · سيئة",
+    "ratingValue3": "٣ من ٥ · مقبولة",
     "ratingValue": "٤ من ٥ · جيد",
+    "ratingValue5": "٥ من ٥ · ممتازة",
     "continueToPayment": "المتابعة للدفع · {}",
     "report": "الإبلاغ عن مشكلة"
   },
@@ -266,7 +270,7 @@
   },
   "offline": {
     "title": "أنت غير متصل",
-    "message": "تحقق من الواي فاي أو بيانات الموبايل. مسودة طلبك محفوظة على هذا الهاتف.",
+    "message": "تحقق من الواي فاي أو بيانات الموبايل.",
     "tryAgain": "حاول مرة أخرى",
     "checking": "جارٍ التحقق من الاتصال…",
     "stillOffline": "ما زلت غير متصل. حاول بعد قليل."
@@ -496,7 +500,7 @@
   },
   "logOut": {
     "title": "تسجيل الخروج من توت كير؟",
-    "message": "إعداداتك محفوظة في حسابك. ستحتاج رقم هاتفك لتسجيل الدخول مرة أخرى.",
+    "message": "ستحتاج رقم هاتفك لتسجيل الدخول مرة أخرى.",
     "logOut": "تسجيل الخروج",
     "cancel": "إلغاء"
   },
@@ -546,10 +550,10 @@
     "vehicle": "سكودا . ابيض",
     "driverName": "احمد علي",
     "rating": "5.0",
-    "yourBooking": "Your booking",
-    "trafficTime": "9 min",
-    "trafficLabel": "Heavy traffic",
-    "routeTotal": "40 min"
+    "yourBooking": "حجزك",
+    "trafficTime": "٩ دقائق",
+    "trafficLabel": "زحمة شديدة",
+    "routeTotal": "٤٠ دقيقة"
   },
   "subscription": {
     "appBarTitle": "الاشتراك",
@@ -683,7 +687,7 @@
   "updateRequired": {
     "title": "التحديث مطلوب",
     "message": "هذه النسخة من التطبيق لم تعد مدعومة. حدّثها لتواصل استخدام توت كير.",
-    "action": "تحديث"
+    "action": "حدّث دلوقتي"
   },
   "terms": {
     "title": "الشروط والأحكام",

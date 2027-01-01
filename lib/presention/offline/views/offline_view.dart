@@ -15,7 +15,7 @@ import '../../../core/widgets/widgets.dart';
 ///
 /// There is no app bar: a warning circle with a crossed-out Wi-Fi icon, a
 /// title and a line of explanation sit centred above the Try again button
-/// pinned below. The draft request is kept on the phone.
+/// pinned below.
 ///
 /// Try again runs the launch check again. While it runs the button shows its
 /// loading state and "Checking your connection" is announced; if the phone

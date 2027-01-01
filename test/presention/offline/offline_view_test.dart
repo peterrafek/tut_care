@@ -13,13 +13,13 @@ import '../../helpers/pump_app.dart';
 
 const _en = [
   'You’re offline',
-  'Check Wi-Fi or mobile data. Your draft request is saved on this phone.',
+  'Check Wi-Fi or mobile data.',
   'Try again',
 ];
 
 const _ar = [
   'أنت غير متصل',
-  'تحقق من الواي فاي أو بيانات الموبايل. مسودة طلبك محفوظة على هذا الهاتف.',
+  'تحقق من الواي فاي أو بيانات الموبايل.',
   'حاول مرة أخرى',
 ];
 
@@ -88,7 +88,7 @@ void main() {
       expect(find.byType(TcButton), findsOneWidget);
     });
 
-    testWidgets('centres a 96 circle, title and two lines of text', (
+    testWidgets('centres a 96 circle, title and one line of text', (
       tester,
     ) async {
       await _open(tester);
@@ -99,8 +99,8 @@ void main() {
       expect(circle.center.dx, 195);
       expect(title.top, greaterThan(circle.bottom));
       expect(title.center.dx, closeTo(195, 1));
-      // Two lines of 28.
-      expect(message.height, 56);
+      // One line of 28.
+      expect(message.height, 28);
       expect(message.left, greaterThanOrEqualTo(24));
       expect(message.right, lessThanOrEqualTo(366));
       expect(message.bottom, lessThan(751));

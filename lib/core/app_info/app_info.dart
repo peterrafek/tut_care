@@ -9,10 +9,17 @@ class AppInfo {
   String get platform =>
       defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
 
+  /// The installed app's ID, e.g. `com.example.app`. Known once [version] was
+  /// read, which every launch does first.
+  String? get appId => _appId;
+  String? _appId;
+
   /// E.g. `1.0.0`, or null when it cannot be read (then nobody is blocked).
   Future<String?> version() async {
     try {
-      return (await PackageInfo.fromPlatform()).version;
+      final info = await PackageInfo.fromPlatform();
+      _appId = info.packageName;
+      return info.version;
     } on Object {
       return null;
     }

@@ -99,7 +99,7 @@ class ServiceCompleteView extends StatelessWidget {
                                 padding: EdgeInsets.only(top: 2 * scale),
                                 child: RatingStars(
                                   rating: service.rating,
-                                  valueLabel: service.ratingValue,
+                                  valueLabels: service.ratingValues,
                                 ),
                               ),
                             ],

@@ -237,7 +237,11 @@
     "timeLabel": "Time",
     "timeValue": "4:20 – 5:30 PM",
     "ratingQuestion": "How was it? (optional)",
+    "ratingValue1": "1 of 5 · Very poor",
+    "ratingValue2": "2 of 5 · Poor",
+    "ratingValue3": "3 of 5 · Okay",
     "ratingValue": "4 of 5 · Good",
+    "ratingValue5": "5 of 5 · Excellent",
     "continueToPayment": "Continue to payment · {}",
     "report": "Report a problem"
   },
@@ -266,7 +270,7 @@
   },
   "offline": {
     "title": "You’re offline",
-    "message": "Check Wi-Fi or mobile data. Your draft request is saved on this phone.",
+    "message": "Check Wi-Fi or mobile data.",
     "tryAgain": "Try again",
     "checking": "Checking your connection…",
     "stillOffline": "Still offline. Try again in a moment."
@@ -496,7 +500,7 @@
   },
   "logOut": {
     "title": "Log out of Tut Care?",
-    "message": "Your settings are saved to your account. You’ll need your phone number to sign in again.",
+    "message": "You’ll need your phone number to sign in again.",
     "logOut": "Log out",
     "cancel": "Cancel"
   },
@@ -683,7 +687,7 @@
   "updateRequired": {
     "title": "Update required",
     "message": "This version of the app is no longer supported. Update it to keep using Tut Care.",
-    "action": "Update"
+    "action": "Update now"
   },
   "terms": {
     "title": "Terms & conditions",

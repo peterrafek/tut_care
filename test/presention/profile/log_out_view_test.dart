@@ -22,14 +22,13 @@ import '../../helpers/pump_app.dart';
 const _copy = {
   'en': [
     'Log out of Tut Care?',
-    'Your settings are saved to your account. You’ll need your phone number '
-        'to sign in again.',
+    'You’ll need your phone number to sign in again.',
     'Log out',
     'Cancel',
   ],
   'ar': [
     'تسجيل الخروج من توت كير؟',
-    'إعداداتك محفوظة في حسابك. ستحتاج رقم هاتفك لتسجيل الدخول مرة أخرى.',
+    'ستحتاج رقم هاتفك لتسجيل الدخول مرة أخرى.',
     'تسجيل الخروج',
     'إلغاء',
   ],
@@ -147,12 +146,12 @@ void main() {
   }
 
   group('Geometry (390 × 844)', () {
-    testWidgets('English: a 350 × 324 card centred, 24 padding, 16 gaps', (
+    testWidgets('English: a 350 × 296 card centred, 24 padding, 16 gaps', (
       tester,
     ) async {
       await _open(tester);
       final card = tester.getRect(_card);
-      expect(card, const Rect.fromLTRB(20, 260, 370, 584));
+      expect(card, const Rect.fromLTRB(20, 274, 370, 570));
       final radius =
           ((tester.widget<DecoratedBox>(_card).decoration as BoxDecoration)
                   .borderRadius! as BorderRadius)
@@ -168,8 +167,8 @@ void main() {
       expect(logOut.top - message.bottom, 16);
       expect(cancel.top - logOut.bottom, 16);
       expect(card.bottom - cancel.bottom, 24);
-      expect(logOut, const Rect.fromLTRB(44, 432, 346, 488));
-      expect(cancel, const Rect.fromLTRB(44, 504, 346, 560));
+      expect(logOut, const Rect.fromLTRB(44, 418, 346, 474));
+      expect(cancel, const Rect.fromLTRB(44, 490, 346, 546));
     });
 
     testWidgets('Arabic: the shorter message makes a 310-high card', (

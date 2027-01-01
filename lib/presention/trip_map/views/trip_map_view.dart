@@ -247,11 +247,6 @@ class _TripPanel extends StatelessWidget {
                     ),
                     child: TcButton(
                       label: LocaleKeys.tripMapYourBooking.tr(),
-                      // The Arabic frames keep this label in English, in
-                      // Inter, so it keeps Inter's look and line height.
-                      labelStyle: context.isRtl
-                          ? TcTextStyles.english.labelLarge
-                          : null,
                       onPressed: () => Navigator.of(
                         context,
                       ).pushNamed(RouteNames.bookingStatus),

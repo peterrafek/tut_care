@@ -237,7 +237,11 @@
     "timeLabel": "Zeit",
     "timeValue": "16:20 – 17:30",
     "ratingQuestion": "Wie war es? (freiwillig)",
+    "ratingValue1": "1 of 5 · Very poor",
+    "ratingValue2": "2 of 5 · Poor",
+    "ratingValue3": "3 of 5 · Okay",
     "ratingValue": "4 von 5 · Gut",
+    "ratingValue5": "5 of 5 · Excellent",
     "report": "Problem melden",
     "continueToPayment": "Continue to payment · {}"
   },
@@ -266,7 +270,7 @@
   },
   "offline": {
     "title": "Du bist offline",
-    "message": "Prüfe WLAN oder mobile Daten. Dein Entwurf ist auf diesem Handy gespeichert.",
+    "message": "Prüfe WLAN oder mobile Daten.",
     "tryAgain": "Noch einmal versuchen",
     "checking": "Checking your connection…",
     "stillOffline": "Still offline. Try again in a moment."
@@ -491,7 +495,7 @@
   "updateRequired": {
     "title": "Update required",
     "message": "This version of the app is no longer supported. Update it to keep using Tut Care.",
-    "action": "Update"
+    "action": "Update now"
   },
   "authError": {
     "noNetwork": "No internet connection. Check Wi-Fi or mobile data and try again.",

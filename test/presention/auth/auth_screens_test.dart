@@ -508,7 +508,7 @@ void main() {
           open: (url) async => opened = url,
         ),
       );
-      await tester.tap(find.text('Update'));
+      await tester.tap(find.text('Update now'));
       await tester.pump();
       expect(opened, Uri.parse('https://store.example/app'));
     });
