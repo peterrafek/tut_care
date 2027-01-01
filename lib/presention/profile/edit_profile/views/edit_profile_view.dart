@@ -8,6 +8,7 @@ import '../../../../api/client/api_error.dart';
 import '../../../../core/cache/profile_store.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/permissions/settings_message.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/auth_error_text.dart';
@@ -165,13 +166,10 @@ class _EditProfileBodyState extends State<_EditProfileBody> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(text.tr()),
-          action: message == EditProfileMessage.micPermissionDenied
-              ? SnackBarAction(
-                  label: LocaleKeys.requestPersonSettings.tr(),
-                  onPressed: () => cubit.doIntent(intent: OpenSettingsIntent()),
-                )
+        settingsMessage(
+          text.tr(),
+          onSettings: message == EditProfileMessage.micPermissionDenied
+              ? () => cubit.doIntent(intent: OpenSettingsIntent())
               : null,
         ),
       );

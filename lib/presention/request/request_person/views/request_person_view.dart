@@ -8,6 +8,7 @@ import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/l10n/optional_text.dart';
 import '../../../../core/l10n/tc_digits.dart';
+import '../../../../core/permissions/settings_message.dart';
 import '../../../../core/map/map_tile_source.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -161,15 +162,11 @@ class _RequestPersonScreenState extends State<_RequestPersonScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(text.tr()),
-          action: settings == null
+        settingsMessage(
+          text.tr(),
+          onSettings: settings == null
               ? null
-              : SnackBarAction(
-                  label: LocaleKeys.requestPersonSettings.tr(),
-                  onPressed: () =>
-                      cubit.doIntent(intent: OpenSettingsIntent(settings)),
-                ),
+              : () => cubit.doIntent(intent: OpenSettingsIntent(settings)),
         ),
       );
   }

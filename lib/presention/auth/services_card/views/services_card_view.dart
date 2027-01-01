@@ -6,6 +6,7 @@ import '../../../../core/availability/not_available.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/permissions/settings_message.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../views_model/services_card_cubit.dart';
@@ -45,12 +46,9 @@ class _ServicesCardBody extends StatelessWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(LocaleKeys.cameraDenied.tr()),
-          action: SnackBarAction(
-            label: LocaleKeys.requestPersonSettings.tr(),
-            onPressed: () => cubit.doIntent(intent: OpenSettingsIntent()),
-          ),
+        settingsMessage(
+          LocaleKeys.cameraDenied.tr(),
+          onSettings: () => cubit.doIntent(intent: OpenSettingsIntent()),
         ),
       );
   }

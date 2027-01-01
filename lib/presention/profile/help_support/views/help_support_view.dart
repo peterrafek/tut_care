@@ -7,6 +7,7 @@ import '../../../../core/availability/not_available.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/permissions/settings_message.dart';
 import '../../../../core/speech/speech_service.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -127,13 +128,10 @@ class _HelpSupportBodyState extends State<_HelpSupportBody> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(text.tr()),
-          action: failure == SpeechFailure.permissionDenied
-              ? SnackBarAction(
-                  label: LocaleKeys.requestPersonSettings.tr(),
-                  onPressed: () => cubit.doIntent(intent: OpenSettingsIntent()),
-                )
+        settingsMessage(
+          text.tr(),
+          onSettings: failure == SpeechFailure.permissionDenied
+              ? () => cubit.doIntent(intent: OpenSettingsIntent())
               : null,
         ),
       );
