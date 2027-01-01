@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tut_care/api/subscription/local_subscription_backend.dart';
 import 'package:tut_care/api/subscription/subscription_repository.dart';
 import 'package:tut_care/core/billing/billing_service.dart';
 import 'package:tut_care/presention/subscription/views_model/subscription_plan.dart';
@@ -38,18 +39,8 @@ void main() {
       }
     });
 
-    test('top-ups and the trial are the brief\'s', () {
-      final c = repository.initial;
-      expect(c.trialDays, 3);
-      expect(
-        {for (final p in c.topUps) p.id: (p.amount, p.priceEgp)},
-        {
-          'topup_images_50': (50, 35),
-          'topup_images_100': (100, 65),
-          'topup_speech_15': (15, 29),
-          'topup_speech_45': (45, 79),
-        },
-      );
+    test('the trial is the brief\'s', () {
+      expect(repository.initial.trialDays, 3);
     });
 
     test('never asks the store', () async {
@@ -87,7 +78,6 @@ void main() {
       for (final plan in loaded.plans.where((p) => !p.isFree)) {
         expect(plan.prices, isEmpty);
       }
-      expect(loaded.topUps, isEmpty);
     });
 
     test('a store that is unavailable gives plans without prices', () async {
@@ -105,7 +95,7 @@ void main() {
   group('renewal date', () {
     test('a week is seven days, across a month end', () {
       expect(
-        SubscriptionRepository.renewalDate(
+        LocalSubscriptionBackend.renewalDate(
           BillingPeriod.weekly,
           DateTime(2026, 12, 28),
         ),
@@ -115,7 +105,7 @@ void main() {
 
     test('a month later keeps the day', () {
       expect(
-        SubscriptionRepository.renewalDate(
+        LocalSubscriptionBackend.renewalDate(
           BillingPeriod.monthly,
           DateTime(2026, 12, 15),
         ),
@@ -125,14 +115,14 @@ void main() {
 
     test('31 January + 1 month stops at the last day of February', () {
       expect(
-        SubscriptionRepository.renewalDate(
+        LocalSubscriptionBackend.renewalDate(
           BillingPeriod.monthly,
           DateTime(2027, 1, 31),
         ),
         DateTime(2027, 2, 28),
       );
       expect(
-        SubscriptionRepository.renewalDate(
+        LocalSubscriptionBackend.renewalDate(
           BillingPeriod.monthly,
           DateTime(2028, 1, 31),
         ),
@@ -142,7 +132,7 @@ void main() {
 
     test('a year later, 29 February becomes 28 February', () {
       expect(
-        SubscriptionRepository.renewalDate(
+        LocalSubscriptionBackend.renewalDate(
           BillingPeriod.yearly,
           DateTime(2028, 2, 29),
         ),

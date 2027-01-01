@@ -831,7 +831,7 @@ abstract final class LocaleKeys {
   // Account, update, sign-in errors (added with the API).
   static const String authErrorTitle = 'authError.title';
 
-  // Upgrade / downgrade screen, and the purchase messages.
+  // The purchase messages, and the Subscribed screen.
   static const String checkoutSubscribe = 'checkout.subscribe';
   static const String checkoutConfirming = 'checkout.confirming';
   static const String checkoutPending = 'checkout.pending';

@@ -63,13 +63,12 @@ void main() {
   });
 
   group('Limits', () {
-    // images/day, images/month, words, full?, speech min, walking h, voice/day,
-    // top up.
+    // images/day, images/month, words, full?, speech min, walking h, voice/day.
     const expected = {
-      PlanId.free: [3, 30, 20, false, null, null, 10, false],
-      PlanId.basic: [4, 120, 40, true, 15, 4, 20, true],
-      PlanId.plus: [8, 240, 40, true, 40, 10, 30, true],
-      PlanId.pro: [12, 360, 40, true, 90, 22, 50, true],
+      PlanId.free: [3, 30, 20, false, null, null, 10],
+      PlanId.basic: [4, 120, 40, true, 15, 4, 20],
+      PlanId.plus: [8, 240, 40, true, 40, 10, 30],
+      PlanId.pro: [12, 360, 40, true, 90, 22, 50],
     };
     for (final MapEntry(key: id, value: v) in expected.entries) {
       test(id.name, () {
@@ -81,7 +80,6 @@ void main() {
         expect(plan.speechMinutes, v[4]);
         expect(plan.walkingHours, v[5]);
         expect(plan.voiceCommandsPerDay, v[6]);
-        expect(plan.canTopUp, v[7]);
         expect(plan.includesSpeech, v[4] != null);
       });
     }
@@ -116,13 +114,8 @@ void main() {
       expect(lines.last.numbers, [3]);
     });
 
-    test('paid plans: speech minutes, no top-up line, no trial', () {
+    test('paid plans: speech minutes, no trial', () {
       for (final id in [PlanId.basic, PlanId.plus, PlanId.pro]) {
-        expect(
-          keys(id),
-          isNot(contains('subscription.topUpFeature')),
-          reason: id.name,
-        );
         expect(keys(id), isNot(contains('subscription.trial')));
         expect(
           _plan(id).features.every((f) => f.included),
@@ -160,31 +153,6 @@ void main() {
       expect(keys(PlanId.pro)[2], 'subscription.speechMany'); // 22 hours
       expect(keys(PlanId.free)[3], 'subscription.voiceCommands'); // 10
       expect(keys(PlanId.basic)[3], 'subscription.voiceCommandsMany'); // 20
-    });
-  });
-
-  group('Top-ups', () {
-    test('the four packs, in order, with their ids, sizes and prices', () {
-      expect(
-        SubscriptionCatalogue.topUps.map(
-          (p) => [p.id, p.kind, p.amount, p.priceEgp],
-        ),
-        [
-          ['topup_images_50', TopUpKind.images, 50, 35],
-          ['topup_images_100', TopUpKind.images, 100, 65],
-          ['topup_speech_15', TopUpKind.speech, 15, 29],
-          ['topup_speech_45', TopUpKind.speech, 45, 79],
-        ],
-      );
-    });
-
-    test('the old live-camera ids are gone', () {
-      expect(
-        SubscriptionCatalogue.topUps.where(
-          (p) => p.id.startsWith('topup_live'),
-        ),
-        isEmpty,
-      );
     });
   });
 
@@ -268,13 +236,6 @@ void main() {
         for (final plan in SubscriptionCatalogue.plans) ...plan.prices.values,
       };
       expect(prices, {0, 29, 55, 109, 229, 399, 1090, 2290, 3990});
-      // And the top-up prices.
-      expect(SubscriptionCatalogue.topUps.map((p) => p.priceEgp), [
-        35,
-        65,
-        29,
-        79,
-      ]);
     });
 
     test('English keeps Western digits', () {

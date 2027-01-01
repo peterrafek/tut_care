@@ -97,9 +97,7 @@ class PlayBillingService implements BillingService {
         _store.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
     final past = await addition.queryPastPurchases();
     if (past.error != null) throw BillingUnavailable(past.error!.message);
-    return past.pastPurchases
-        .where((p) => !StoreProducts.topUps.containsValue(p.productID))
-        .firstOrNull;
+    return past.pastPurchases.firstOrNull;
   }
 
   /// How the purchase replaces a subscription only Google Play knew about. A
@@ -145,22 +143,6 @@ class PlayBillingService implements BillingService {
     } on Object {
       return null;
     }
-  }
-
-  @override
-  Future<void> buyConsumable(String productId) async {
-    final response = await _query({productId});
-    if (response.productDetails.isEmpty) {
-      throw BillingUnavailable('unknown product $productId');
-    }
-    // Not consumed here: it is consumed (completed) once the backend has
-    // credited the balance, so a lost connection never loses a paid top-up.
-    final started = await _store.buyConsumable(
-      purchaseParam:
-          PurchaseParam(productDetails: response.productDetails.first),
-      autoConsume: false,
-    );
-    if (!started) throw const BillingUnavailable('purchase did not start');
   }
 
   @override

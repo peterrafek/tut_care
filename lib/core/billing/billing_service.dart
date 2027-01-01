@@ -30,10 +30,6 @@ abstract interface class BillingService {
   /// [SubscriptionChange]). The store never ends up with two subscriptions.
   Future<void> buySubscription(String productId, {SubscriptionChange? change});
 
-  /// Opens the store's sheet for a top-up pack (a consumable). The outcome
-  /// comes on [events], like [buySubscription].
-  Future<void> buyConsumable(String productId);
-
   /// Opens the store's own page for the user's subscription to [productId],
   /// where they cancel it. The app can't cancel it itself. Throws a
   /// [BillingUnavailable] when the page can't open.

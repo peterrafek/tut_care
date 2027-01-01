@@ -197,13 +197,10 @@ so a release build cannot unlock anything.
       this month, speech this month, commands today) and when it restarts. The
       current `AI_LIMIT_REACHED` carries neither.
 
-**Can wait**, because the app has no screen for them today
+**Can wait**, because the app has no screen for it today
 
 - [ ] **Usage:** images left today and this month, speech minutes left, voice
       commands left today, and the renewal date.
-- [ ] **Top-ups**, for paid plans only: 50 images (35 EGP), 100 images (65), 15
-      speech minutes (29), 45 speech minutes (79). They are used after the plan's
-      own limit runs out, and are valid for three months.
 
 **Please answer**
 

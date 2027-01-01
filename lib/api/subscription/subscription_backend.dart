@@ -1,6 +1,5 @@
 import '../../core/billing/billing_service.dart';
 import 'subscription_plan.dart';
-import 'usage.dart';
 
 /// A subscription the backend has verified: the only thing that makes a plan
 /// "active" in the app.
@@ -56,10 +55,6 @@ class VerificationFailed implements Exception {
 /// subscription (restore, retry after a lost connection).
 abstract interface class SubscriptionBackend {
   Future<ActiveSubscription> verifyPurchase(PurchaseReceipt receipt);
-
-  /// Verifies a top-up and returns the user's extra balance after it was
-  /// credited (valid for three months).
-  Future<ExtraBalance> verifyTopUp(PurchaseReceipt receipt);
 }
 
 /// The release implementation until the backend has a verification endpoint
@@ -69,9 +64,5 @@ class UnavailableSubscriptionBackend implements SubscriptionBackend {
 
   @override
   Future<ActiveSubscription> verifyPurchase(PurchaseReceipt receipt) =>
-      throw const VerificationFailed('no verification endpoint yet');
-
-  @override
-  Future<ExtraBalance> verifyTopUp(PurchaseReceipt receipt) =>
       throw const VerificationFailed('no verification endpoint yet');
 }

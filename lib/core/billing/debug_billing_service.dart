@@ -9,10 +9,7 @@ import 'demo_store.dart';
 /// `di.config.dart`) and can't create it; `--dart-define=REAL_BILLING=true`
 /// makes a debug build use Google Play too.
 class DebugBillingService implements BillingService {
-  DebugBillingService({
-    required this.askToPay,
-    this.delay = const Duration(milliseconds: 600),
-  }) {
+  DebugBillingService({required this.askToPay}) {
     DemoStore.ensureAvailable();
   }
 
@@ -20,8 +17,6 @@ class DebugBillingService implements BillingService {
   /// false when they closed it.
   final Future<bool> Function(String productId) askToPay;
 
-  /// How long a top-up takes: it has no sheet.
-  final Duration delay;
   final _events = StreamController<BillingEvent>.broadcast();
   bool _cancelled = false;
 
@@ -43,11 +38,6 @@ class DebugBillingService implements BillingService {
     }
     _cancelled = false;
     _bought(productId);
-  }
-
-  @override
-  Future<void> buyConsumable(String productId) async {
-    Timer(delay, () => _bought(productId));
   }
 
   void _bought(String productId) => _events.add(

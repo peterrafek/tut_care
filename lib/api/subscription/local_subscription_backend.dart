@@ -4,7 +4,6 @@ import '../../core/cache/local_user_data.dart';
 import 'subscription_backend.dart';
 import 'subscription_change.dart';
 import 'subscription_plan.dart';
-import 'usage.dart';
 
 /// DEBUG BUILDS AND TESTS ONLY. Pretends to be the backend: it "verifies"
 /// purchases of the local product ids and works the renewal date out itself.
@@ -13,11 +12,7 @@ class LocalSubscriptionBackend implements SubscriptionBackend {
   LocalSubscriptionBackend({LocalUserData? userData, DateTime Function()? now})
       : _now = now ?? DateTime.now {
     // It knows one user only: whoever is signed in.
-    userData?.onClear(() {
-      _current = null;
-      _images = 0;
-      _minutes = 0;
-    });
+    userData?.onClear(() => _current = null);
   }
 
   final DateTime Function() _now;
@@ -41,36 +36,6 @@ class LocalSubscriptionBackend implements SubscriptionBackend {
       }
     }
     return null;
-  }
-
-  /// The product id a debug build uses for a top-up pack.
-  static String topUpProductId(String packId) => 'local.topup.$packId';
-
-  int _images = 0;
-  int _minutes = 0;
-
-  @override
-  Future<ExtraBalance> verifyTopUp(PurchaseReceipt receipt) async {
-    const prefix = 'local.topup.';
-    if (!receipt.productId.startsWith(prefix)) {
-      throw const VerificationFailed('not a local top-up');
-    }
-    final id = receipt.productId.substring(prefix.length);
-    final pack =
-        SubscriptionCatalogue.topUps.where((p) => p.id == id).firstOrNull;
-    if (pack == null) throw const VerificationFailed('unknown pack');
-    if (pack.kind == TopUpKind.images) {
-      _images += pack.amount;
-    } else {
-      _minutes += pack.amount;
-    }
-    final now = _now();
-    return ExtraBalance(
-      images: _images,
-      speechMinutes: _minutes,
-      // Valid for three months.
-      validUntil: DateTime(now.year, now.month + 3, now.day),
-    );
   }
 
   @override
@@ -97,13 +62,16 @@ class LocalSubscriptionBackend implements SubscriptionBackend {
       plan: offer.plan.id,
       period: offer.period,
       priceEgp: offer.priceEgp,
-      renewsOn: _renewal(offer.period, _now()),
+      renewsOn: renewalDate(offer.period, _now()),
     );
   }
 
   ActiveSubscription? _current;
 
-  static DateTime _renewal(BillingPeriod period, DateTime from) {
+  /// When a subscription bought at [from] renews: one period later. A month
+  /// or a year later can land past the end of a shorter month ("31 Jan" + 1
+  /// month), so it stops at that month's last day.
+  static DateTime renewalDate(BillingPeriod period, DateTime from) {
     int months(int n) => from.month - 1 + n;
     DateTime addMonths(int n) {
       final year = from.year + months(n) ~/ 12;

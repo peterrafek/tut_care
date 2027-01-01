@@ -10,19 +10,16 @@ import 'local_subscription_backend.dart';
 import 'subscription_backend.dart';
 import 'subscription_change.dart';
 import 'subscription_plan.dart';
-import 'usage.dart';
 
-/// The plans, the top-up packs and the trial, as the screens show them.
+/// The plans and the trial, as the screens show them.
 class PlanCatalogue {
   const PlanCatalogue({
     required this.plans,
-    required this.topUps,
     required this.trialDays,
     this.pricesFromStore = false,
   });
 
   final List<SubscriptionPlan> plans;
-  final List<TopUpPack> topUps;
   final int trialDays;
 
   /// True when the prices came from the store (a release build).
@@ -54,13 +51,6 @@ final class PurchasePending extends PurchaseProgress {
   const PurchasePending();
 }
 
-/// A top-up was credited: the extra balance now.
-final class PurchaseToppedUp extends PurchaseProgress {
-  const PurchaseToppedUp(this.balance);
-
-  final ExtraBalance balance;
-}
-
 final class PurchaseFailed extends PurchaseProgress {
   const PurchaseFailed();
 }
@@ -70,7 +60,7 @@ final class PurchaseClosed extends PurchaseProgress {
   const PurchaseClosed();
 }
 
-/// The one place the screens get plans, prices and top-ups from.
+/// The one place the screens get plans and prices from.
 ///
 /// - Debug builds and tests: the brief's numbers (`SubscriptionCatalogue`).
 /// - Release builds: the store's prices only. A plan without a store price is
@@ -95,7 +85,6 @@ class SubscriptionRepository {
 
   static const PlanCatalogue _local = PlanCatalogue(
     plans: SubscriptionCatalogue.plans,
-    topUps: SubscriptionCatalogue.topUps,
     trialDays: SubscriptionCatalogue.trialDays,
   );
 
@@ -108,7 +97,6 @@ class SubscriptionRepository {
       for (final plan in SubscriptionCatalogue.plans)
         plan.isFree ? plan : plan.withPrices(const {}),
     ],
-    topUps: SubscriptionCatalogue.topUps,
     trialDays: SubscriptionCatalogue.trialDays,
   );
 
@@ -138,11 +126,6 @@ class SubscriptionRepository {
                       case final amount?)
                     period: amount,
               }),
-        ],
-        topUps: [
-          for (final pack in SubscriptionCatalogue.topUps)
-            if (egp(StoreProducts.topUps[pack.id]) case final amount?)
-              pack.withPrice(amount),
         ],
         trialDays: SubscriptionCatalogue.trialDays,
         pricesFromStore: true,
@@ -180,41 +163,17 @@ class SubscriptionRepository {
   /// must not give its plan to the next person.
   Object _user = Object();
 
-  /// Forgets the user's plan, balance and trial. The subscription in the store
+  /// Forgets the user's plan and trial. The subscription in the store
   /// is not touched.
   void _forgetUser() {
     _user = Object();
     _active = null;
-    _extra = null;
     trialEndsOn = null;
   }
 
   /// The plan the signed-in user is on: the verified subscription's, else
   /// Free. (The backend will also say it at sign-in once it has the endpoint.)
   PlanId get currentPlan => _active?.plan ?? PlanId.free;
-
-  /// What the user has left. Debug builds and tests show made-up numbers for
-  /// the current plan; a release build has nothing to show until the backend
-  /// has a usage endpoint (the API file has none), so it returns null.
-  Future<UsageSnapshot?> loadUsage() async {
-    if (!_useLocal) return null;
-    final subscription = _active;
-    if (subscription == null) return null;
-    final plan = SubscriptionCatalogue.plans
-        .firstWhere((p) => p.id == subscription.plan);
-    return UsageSnapshot(
-      plan: plan.id,
-      renewsOn: subscription.renewsOn,
-      imagesLeftToday: plan.imagesPerDay - 1,
-      imagesLeftMonth: plan.imagesPerMonth - 5,
-      speechMinutesLeft:
-          plan.speechMinutes == null ? null : plan.speechMinutes! - 3,
-      voiceCommandsLeftToday: plan.voiceCommandsPerDay - 2,
-      extra: _extra,
-    );
-  }
-
-  ExtraBalance? _extra;
 
   /// How buying [plan] for [period] replaces the current subscription. Null
   /// for a first subscription, and for the one the user already has.
@@ -285,27 +244,6 @@ class SubscriptionRepository {
     );
   }
 
-  /// The store product for a top-up pack (debug: a local id).
-  String? topUpProductFor(TopUpPack pack) =>
-      StoreProducts.topUps[pack.id] ??
-      (_useLocal ? LocalSubscriptionBackend.topUpProductId(pack.id) : null);
-
-  /// Buys a top-up pack, like [subscribe]. The balance is credited by the
-  /// backend; the store is told it is delivered only after that.
-  Stream<PurchaseProgress> topUp(TopUpPack pack) {
-    final user = _user;
-    return _purchase(
-      topUpProductFor(pack),
-      open: _billing.buyConsumable,
-      verify: (receipt) async {
-        final balance = await _backend.verifyTopUp(receipt);
-        await _billing.completePurchase(receipt);
-        if (identical(user, _user)) _extra = balance;
-        return PurchaseToppedUp(balance);
-      },
-    );
-  }
-
   Stream<PurchaseProgress> _purchase(
     String? productId, {
     required Future<void> Function(String productId) open,
@@ -340,7 +278,7 @@ class SubscriptionRepository {
             try {
               yield await verify(receipt);
             } on Object {
-              // Not verified: nothing is unlocked or credited and the
+              // Not verified: nothing is unlocked and the
               // purchase is left open, so the store does not treat it as
               // delivered.
               yield const PurchaseFailed();
@@ -352,23 +290,5 @@ class SubscriptionRepository {
       await listener.cancel();
       unawaited(events.close());
     }
-  }
-
-  /// When a subscription bought at [from] renews: one period later. A month
-  /// or a year later can land past the end of a shorter month ("31 Jan" + 1
-  /// month), so it stops at that month's last day.
-  static DateTime renewalDate(BillingPeriod period, DateTime from) =>
-      switch (period) {
-        BillingPeriod.weekly => DateTime(from.year, from.month, from.day + 7),
-        BillingPeriod.monthly => _addMonths(from, 1),
-        BillingPeriod.yearly => _addMonths(from, 12),
-      };
-
-  static DateTime _addMonths(DateTime date, int months) {
-    final total = date.month - 1 + months;
-    final year = date.year + total ~/ 12;
-    final month = total % 12 + 1;
-    final lastDay = DateTime(year, month + 1, 0).day;
-    return DateTime(year, month, date.day > lastDay ? lastDay : date.day);
   }
 }

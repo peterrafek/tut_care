@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:tut_care/api/subscription/subscription_backend.dart';
 import 'package:tut_care/api/subscription/subscription_plan.dart';
-import 'package:tut_care/api/subscription/usage.dart';
 import 'package:tut_care/api/client/api_error.dart';
 import 'package:tut_care/api/client/api_result.dart';
 import 'package:tut_care/api/user/account_deletion.dart';
@@ -475,9 +474,6 @@ class FakeBillingService implements BillingService {
   Future<bool?> willRenew(String productId) async => renews;
 
   @override
-  Future<void> buyConsumable(String productId) => buySubscription(productId);
-
-  @override
   Future<void> restorePurchases() async {}
 
   @override
@@ -498,21 +494,6 @@ class FakeSubscriptionBackend implements SubscriptionBackend {
   final bool fail;
   final DateTime renewsOn;
   final verified = <PurchaseReceipt>[];
-
-  @override
-  Future<ExtraBalance> verifyTopUp(PurchaseReceipt receipt) async {
-    verified.add(receipt);
-    if (gate != null) await gate!.future;
-    if (fail) throw const VerificationFailed('fake');
-    final pack = SubscriptionCatalogue.topUps.firstWhere(
-      (p) => receipt.productId.endsWith(p.id),
-    );
-    return ExtraBalance(
-      images: pack.kind == TopUpKind.images ? pack.amount : 0,
-      speechMinutes: pack.kind == TopUpKind.speech ? pack.amount : 0,
-      validUntil: DateTime(2027, 3, 30),
-    );
-  }
 
   @override
   Future<ActiveSubscription> verifyPurchase(PurchaseReceipt receipt) async {

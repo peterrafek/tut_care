@@ -126,14 +126,6 @@ void main() {
       expect(await repo.refresh(), isNull);
       expect(repo.currentPlan, PlanId.free);
     });
-
-    test('a top-up is credited after the backend verified it', () async {
-      final steps =
-          await repo.topUp(SubscriptionCatalogue.topUps.first).toList();
-      expect(steps.first, isA<PurchaseConfirming>());
-      expect((steps.last as PurchaseToppedUp).balance.images, 50);
-      expect(billing.completed, hasLength(1));
-    });
   });
 
   group('LocalSubscriptionBackend', () {

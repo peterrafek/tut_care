@@ -58,7 +58,6 @@ class SubscriptionPlan {
     required this.descriptionWords,
     required this.fullDescriptions,
     required this.voiceCommandsPerDay,
-    required this.canTopUp,
     this.speechMinutes,
     this.walkingHours,
     this.includesTrialInfo = false,
@@ -90,9 +89,6 @@ class SubscriptionPlan {
 
   final int voiceCommandsPerDay;
 
-  /// Whether the plan can be topped up when it runs out.
-  final bool canTopUp;
-
   /// Lists the free trial (the first days with Basic limits) on its card.
   final bool includesTrialInfo;
 
@@ -113,7 +109,6 @@ class SubscriptionPlan {
         descriptionWords: descriptionWords,
         fullDescriptions: fullDescriptions,
         voiceCommandsPerDay: voiceCommandsPerDay,
-        canTopUp: canTopUp,
         speechMinutes: speechMinutes,
         walkingHours: walkingHours,
         includesTrialInfo: includesTrialInfo,
@@ -183,32 +178,7 @@ class SubscriptionPlan {
       ];
 }
 
-/// What a top-up pack adds.
-enum TopUpKind { images, speech }
-
-/// A pack bought when the plan runs out.
-@immutable
-class TopUpPack {
-  const TopUpPack({
-    required this.id,
-    required this.kind,
-    required this.amount,
-    required this.priceEgp,
-  });
-
-  /// Stable id the backend knows the pack by.
-  final String id;
-  final TopUpKind kind;
-
-  /// Images, or minutes of camera speech.
-  final int amount;
-  final int priceEgp;
-
-  TopUpPack withPrice(int price) =>
-      TopUpPack(id: id, kind: kind, amount: amount, priceEgp: price);
-}
-
-/// The plans, prices and top-ups of the content brief (S12 · Subscription).
+/// The plans and prices of the content brief (S12 · Subscription).
 ///
 /// DEBUG BUILDS AND TESTS ONLY. These numbers are the brief's, used while the
 /// backend has no plans endpoint and the store products don't exist yet. A
@@ -233,7 +203,6 @@ abstract final class SubscriptionCatalogue {
       descriptionWords: 20,
       fullDescriptions: false,
       voiceCommandsPerDay: 10,
-      canTopUp: false,
       includesTrialInfo: true,
     ),
     SubscriptionPlan(
@@ -252,7 +221,6 @@ abstract final class SubscriptionCatalogue {
       speechMinutes: 15,
       walkingHours: 4,
       voiceCommandsPerDay: 20,
-      canTopUp: true,
     ),
     SubscriptionPlan(
       id: PlanId.plus,
@@ -271,7 +239,6 @@ abstract final class SubscriptionCatalogue {
       speechMinutes: 40,
       walkingHours: 10,
       voiceCommandsPerDay: 30,
-      canTopUp: true,
     ),
     SubscriptionPlan(
       id: PlanId.pro,
@@ -286,35 +253,6 @@ abstract final class SubscriptionCatalogue {
       speechMinutes: 90,
       walkingHours: 22,
       voiceCommandsPerDay: 50,
-      canTopUp: true,
-    ),
-  ];
-
-  /// The packs under the plans, in display order.
-  static const List<TopUpPack> topUps = [
-    TopUpPack(
-      id: 'topup_images_50',
-      kind: TopUpKind.images,
-      amount: 50,
-      priceEgp: 35,
-    ),
-    TopUpPack(
-      id: 'topup_images_100',
-      kind: TopUpKind.images,
-      amount: 100,
-      priceEgp: 65,
-    ),
-    TopUpPack(
-      id: 'topup_speech_15',
-      kind: TopUpKind.speech,
-      amount: 15,
-      priceEgp: 29,
-    ),
-    TopUpPack(
-      id: 'topup_speech_45',
-      kind: TopUpKind.speech,
-      amount: 45,
-      priceEgp: 79,
     ),
   ];
 }

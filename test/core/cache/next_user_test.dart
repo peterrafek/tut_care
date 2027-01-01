@@ -101,9 +101,6 @@ void main() {
     await getIt<SuggestionStore>().add('A ramp, please');
     await getIt<RequestFlowStore>().markRequestSent();
     await buy(PlanId.plus);
-    for (final pack in SubscriptionCatalogue.topUps) {
-      await plans().topUp(pack).drain<void>();
-    }
     plans().trialEndsOn = DateTime(2027, 2);
     await getIt<PaymentService>().addCard(last4: '1111');
     // Nothing of a card is ever written to the phone.
@@ -116,7 +113,6 @@ void main() {
 
     // All of it is really there before anyone signs out.
     expect(plans().currentPlan, PlanId.plus);
-    expect((await plans().loadUsage())?.extra?.images, greaterThan(0));
     expect(getIt<PaymentService>().savedCards, hasLength(2));
   }
 
@@ -126,7 +122,6 @@ void main() {
     expect(plans().currentPlan, PlanId.free);
     expect(plans().hasSubscription, isFalse);
     expect(plans().trialEndsOn, isNull);
-    expect(await plans().loadUsage(), isNull);
     expect(getIt<PaymentService>().savedCards.map((c) => c.last4), ['4421']);
     expect(getIt<ProfileStore>().area, isNull);
     expect(getIt<TermsConsentStore>().consent, isNull);
@@ -147,14 +142,6 @@ void main() {
     await buy(PlanId.basic);
     expect(plans().currentPlan, PlanId.basic);
     expect(plans().activeSubscription?.next, isNull);
-    expect((await plans().loadUsage())?.extra, isNull);
-
-    // And her balance isn't added to his.
-    final images = SubscriptionCatalogue.topUps
-        .firstWhere((pack) => pack.kind == TopUpKind.images);
-    await plans().topUp(images).drain<void>();
-    expect((await plans().loadUsage())?.extra?.images, images.amount);
-    expect((await plans().loadUsage())?.extra?.speechMinutes, 0);
   }
 
   test('after logging out', () async {
@@ -202,18 +189,13 @@ void main() {
     await signIn('+201000000001');
     final plan =
         repository.subscribe(PlanId.pro, BillingPeriod.monthly).drain<void>();
-    final pack =
-        repository.topUp(SubscriptionCatalogue.topUps.first).drain<void>();
     await pumpEventQueue();
     await getIt<AuthRepository>().logout();
     await signIn('+201000000002');
     gate.complete();
-    await Future.wait([plan, pack]);
+    await plan;
 
     expect(repository.activeSubscription, isNull);
-    await repository
-        .subscribe(PlanId.basic, BillingPeriod.monthly)
-        .drain<void>();
-    expect((await repository.loadUsage())?.extra, isNull);
+    expect(repository.currentPlan, PlanId.free);
   });
 }

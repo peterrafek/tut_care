@@ -47,8 +47,6 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
                 restored: restored,
               ),
             );
-          case PurchaseToppedUp():
-            break; // A top-up never comes from this screen.
           case PurchasePending():
             emit(state.copyWith(purchase: PurchaseStatus.pending));
           case PurchaseFailed():

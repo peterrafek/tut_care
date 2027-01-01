@@ -13,7 +13,7 @@ final class SubscriptionState {
     this.restored = false,
   });
 
-  /// The plans, prices and top-ups to show.
+  /// The plans and prices to show.
   final PlanCatalogue catalogue;
 
   /// The billing period picked with the toggle.
