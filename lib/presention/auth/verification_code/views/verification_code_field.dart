@@ -39,6 +39,30 @@ class _VerificationCodeFieldState extends State<VerificationCodeField> {
       widget.controller ?? TextEditingController();
   final _focusNode = FocusNode();
 
+  /// The code was refused and not changed since.
+  bool _refused = false;
+
+  @override
+  void didUpdateWidget(VerificationCodeField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.hasError && !oldWidget.hasError) _refused = true;
+  }
+
+  /// A refused code stays to be checked. All six boxes are full then, so the
+  /// next digit starts a new code instead of being dropped.
+  TextEditingValue _startOver(TextEditingValue old, TextEditingValue typed) {
+    final refused = _refused;
+    if (typed.text != old.text) _refused = false;
+    final full = old.text.length == _length;
+    if (!refused || !full || typed.text.length <= _length) return typed;
+    if (!typed.text.startsWith(old.text)) return typed;
+    final added = typed.text.substring(_length);
+    return TextEditingValue(
+      text: added,
+      selection: TextSelection.collapsed(offset: added.length),
+    );
+  }
+
   @override
   void dispose() {
     if (widget.controller == null) _controller.dispose();
@@ -104,6 +128,7 @@ class _VerificationCodeFieldState extends State<VerificationCodeField> {
                   // dashes keeps only its digits.
                   const _AsciiDigits(),
                   FilteringTextInputFormatter.digitsOnly,
+                  TextInputFormatter.withFunction(_startOver),
                   LengthLimitingTextInputFormatter(_length),
                 ],
                 decoration: const InputDecoration.collapsed(hintText: ''),

@@ -316,6 +316,35 @@ void main() {
       expect(f.requests('/auth/otp/verify'), hasLength(1));
     });
 
+    testWidgets('after a wrong code, typing starts a new one', (tester) async {
+      final f = await open(
+        tester,
+        (_) => FakeReply.json(401, err('INVALID_OTP', 'x')),
+      );
+      String code() => tester.widget<TextField>(_codeField).controller!.text;
+      // A seventh digit is dropped while nothing is wrong.
+      await tester.enterText(_codeField, '000000');
+      await tester.enterText(_codeField, '0000007');
+      expect(code(), '000000');
+
+      await tester.tap(find.text('Verify'));
+      await _flush(tester);
+      // Still there to be checked, until the next digit.
+      expect(code(), '000000');
+      await tester.enterText(_codeField, '0000001');
+      expect(code(), '1');
+      await tester.enterText(_codeField, '123456');
+      await tester.enterText(_codeField, '1234569');
+      expect(code(), '123456');
+      await tester.tap(find.text('Verify'));
+      await _flush(tester);
+      expect(f.requests('/auth/otp/verify'), hasLength(2));
+
+      // Deleting still corrects one digit.
+      await tester.enterText(_codeField, '12345');
+      expect(code(), '12345');
+    });
+
     testWidgets('messages for 409, 403, 429 and offline', (tester) async {
       final cases = <FakeReply, String>{
         FakeReply.json(409, err('ROLE_CONFLICT', 'x')):
