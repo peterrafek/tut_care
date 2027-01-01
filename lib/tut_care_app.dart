@@ -8,6 +8,7 @@ import 'core/accessibility/app_preferences.dart';
 import 'core/di/di.dart';
 import 'core/router/session_end_listener.dart';
 import 'core/accessibility/app_preferences_cubit.dart';
+import 'core/accessibility/tap_guard.dart';
 import 'core/accessibility/tc_accessibility_scope.dart';
 import 'core/global_cubit/global_cubit.dart';
 import 'core/global_cubit/global_state.dart';
@@ -22,6 +23,8 @@ class TutCareApp extends StatelessWidget {
   /// Lets the session listener navigate without a BuildContext.
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
+
+  static final TapGuardObserver _tapGuard = TapGuardObserver();
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +52,7 @@ class TutCareApp extends StatelessWidget {
               darkTheme: TcTheme.dark(isArabic: isArabic),
               themeMode: preferences.themeMode,
               navigatorKey: navigatorKey,
+              navigatorObservers: [_tapGuard],
               onGenerateRoute: AppRoutes.onGenerateRoute,
               initialRoute: RouteNames.splash,
               localizationsDelegates: context.localizationDelegates,
@@ -72,7 +76,10 @@ class TutCareApp extends StatelessWidget {
                   session: getIt<SessionStore>(),
                   child: TcAccessibilityScope(
                     preferences: preferences,
-                    child: child ?? const SizedBox.shrink(),
+                    child: TapGuard(
+                      observer: _tapGuard,
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),

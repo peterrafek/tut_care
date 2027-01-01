@@ -34,6 +34,7 @@ import 'package:tut_care/api/client/session_store.dart';
 import 'package:tut_care/api/config/config_repository.dart';
 import 'package:tut_care/core/accessibility/app_preferences.dart';
 import 'package:tut_care/core/accessibility/app_preferences_cubit.dart';
+import 'package:tut_care/core/accessibility/tap_guard.dart';
 import 'package:tut_care/core/accessibility/tc_accessibility_scope.dart';
 import 'package:tut_care/core/cache/notification_settings_store.dart';
 import 'package:tut_care/core/cache/profile_store.dart';
@@ -370,6 +371,10 @@ Future<void> pumpApp(
   Widget Function(Widget child)? wrap,
   Widget? home,
   AppPreferencesCubit? preferences,
+
+  /// Ignores touches right after a screen change, as the app does. Off by
+  /// default, so that tests don't have to wait for it.
+  bool tapGuard = false,
 }) async {
   // Start from nothing, so a second call in the same test really switches
   // the language (EasyLocalization keeps the first one otherwise).
@@ -447,6 +452,9 @@ Future<void> pumpApp(
   final preferencesCubit =
       preferences ?? AppPreferencesCubit(SharedPreferencesHelper(defaultPrefs));
   if (preferences == null) addTearDown(preferencesCubit.close);
+  final observer = TapGuardObserver();
+  Widget guarded(Widget child) =>
+      tapGuard ? TapGuard(observer: observer, child: child) : child;
   await tester.pumpWidget(
     BlocProvider<AppPreferencesCubit>.value(
       value: preferencesCubit,
@@ -464,6 +472,7 @@ Future<void> pumpApp(
             final followPrefs = preferences != null;
             return MaterialApp(
               debugShowCheckedModeBanner: false,
+              navigatorObservers: [if (tapGuard) observer],
               theme: TcTheme.light(isArabic: isArabic),
               darkTheme: TcTheme.dark(isArabic: isArabic),
               themeMode: followPrefs ? prefs.themeMode : themeMode,
@@ -476,9 +485,9 @@ Future<void> pumpApp(
               builder: followPrefs
                   ? (_, child) => TcAccessibilityScope(
                         preferences: prefs,
-                        child: wrap == null ? child! : wrap(child!),
+                        child: guarded(wrap == null ? child! : wrap(child!)),
                       )
-                  : (wrap == null ? null : (_, child) => wrap(child!)),
+                  : (_, child) => guarded(wrap == null ? child! : wrap(child!)),
             );
           },
         ),
