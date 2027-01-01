@@ -18,10 +18,25 @@ migrate_working_dir/
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# Local editor settings (the launch file holds the server's address).
+.vscode/
+
+# Local pictures of the app.
+/screenshots/
+
+# Secrets and signing files. Never commit these.
+.env
+.env.*
+*.env
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.mobileprovision
+
+# Local Android settings
+local.properties
 
 # Flutter/Dart/Pub related
 **/doc/api/
