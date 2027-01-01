@@ -97,7 +97,6 @@
     "stopVoiceInput": "Stop voice input",
     "whereTitle": "Where",
     "whereLocation": "My location · {}",
-    "whereSampleArea": "Dokki, Giza",
     "changeLocation": "Change location",
     "addressHint": "Say or type an address",
     "useCurrentLocation": "Use my current location",
@@ -369,16 +368,12 @@
   },
   "home": {
     "greeting": "Hi {}",
-    "sampleName": "Ahmed",
     "subtitle": "How can we help today?",
     "requestPerson": "Request a Person",
     "askAi": "Ask AI Live",
     "shareScreen": "Share Screen"
   },
   "profile": {
-    "name": "Ahmed Hassan",
-    "initials": "AH",
-    "phone": "+20 10•• ••• 678",
     "editProfile": "Edit profile",
     "preferences": "Preferences",
     "accessibility": "Accessibility",
@@ -416,11 +411,8 @@
     "title": "Edit profile",
     "changePhoto": "Change photo",
     "name": "Name",
-    "sampleName": "Ahmed Hassan",
     "mobile": "Mobile number",
-    "samplePhone": "+20 10 1234 5678",
     "homeArea": "Home area",
-    "sampleArea": "Dokki, Giza",
     "save": "Save changes"
   },
   "accessibility": {

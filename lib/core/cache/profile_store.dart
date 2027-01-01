@@ -6,12 +6,11 @@ import 'package:injectable/injectable.dart';
 import '../constans/const_key.dart';
 import 'shared_preferences_helper.dart';
 
-/// The client's profile as edited on C · Edit profile, kept on the device
-/// until the account API exists. Screens listen to it, so Profile updates
-/// as soon as Edit profile saves.
+/// The client's profile on this device: the name and number of the account,
+/// and the area and photo, which the API has no place for. Screens listen to
+/// it, so Profile and Home update as soon as Edit profile saves.
 ///
-/// A value that was never saved is null; screens then show the design's
-/// sample in the current language.
+/// A value that isn't known is null.
 @lazySingleton
 class ProfileStore extends ChangeNotifier {
   ProfileStore(this._preferences);
@@ -28,14 +27,14 @@ class ProfileStore extends ChangeNotifier {
     return encoded == null ? null : base64Decode(encoded);
   }
 
+  /// What Edit profile saves. The number is the one used to sign in, so it
+  /// isn't changed there.
   Future<void> save({
     required String name,
-    required String phone,
     required String area,
     Uint8List? photo,
   }) async {
     await _preferences.saveString(key: ConstKeys.profileName, value: name);
-    await _preferences.saveString(key: ConstKeys.profilePhone, value: phone);
     await _preferences.saveString(key: ConstKeys.profileArea, value: area);
     if (photo != null) {
       await _preferences.saveString(

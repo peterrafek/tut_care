@@ -9,7 +9,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tut_care/core/accessibility/app_preferences.dart';
 import 'package:tut_care/core/accessibility/app_preferences_cubit.dart';
 import 'package:tut_care/core/accessibility/tc_accessibility_scope.dart';
+import 'package:tut_care/core/cache/profile_store.dart';
 import 'package:tut_care/core/cache/shared_preferences_helper.dart';
+import 'package:tut_care/core/di/di.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart' show TcSizes;
 import 'package:tut_care/core/widgets/widgets.dart';
@@ -47,9 +49,14 @@ Future<void> _open(
   Size size = const Size(390, 844),
   double uiScale = 1.0,
   String route = RouteNames.home,
+  Map<String, Object> person = const {},
 }) async {
   setScreenSize(tester, size);
-  SharedPreferences.setMockInitialValues({'uiScale': uiScale});
+  SharedPreferences.setMockInitialValues({
+    ...signedInPerson(locale),
+    ...person,
+    'uiScale': uiScale,
+  });
   final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
   final cubit = AppPreferencesCubit(SharedPreferencesHelper(prefs));
   addTearDown(cubit.close);
@@ -133,6 +140,36 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await EasyLocalization.ensureInitialized();
     await loadAppFonts();
+  });
+
+  group('Greeting', () {
+    for (final (name, en, ar) in const [
+      ('Mona Zaki', 'Hi Mona', 'أهلًا Mona'),
+      ('  منى زكي', 'Hi منى', 'أهلًا منى'),
+      ('عبد الرحمن علي', 'Hi عبد الرحمن', 'أهلًا عبد الرحمن'),
+      // No name: it was skipped.
+      ('', 'Hi', 'أهلًا'),
+    ]) {
+      testWidgets('"$name"', (tester) async {
+        for (final (locale, greeting) in [
+          (const Locale('en'), en),
+          (const Locale('ar'), ar),
+        ]) {
+          await _open(tester, locale: locale, person: {'profileName': name});
+          expect(find.text(greeting), findsOneWidget);
+        }
+      });
+    }
+
+    testWidgets('follows a name saved while Home is open', (tester) async {
+      await _open(tester);
+      await getIt<ProfileStore>().saveAccount(name: 'Salma Ali');
+      await settle(tester);
+      expect(find.text('Hi Salma'), findsOneWidget);
+      await getIt<ProfileStore>().clear();
+      await settle(tester);
+      expect(find.text('Hi'), findsOneWidget);
+    });
   });
 
   group('Copy', () {

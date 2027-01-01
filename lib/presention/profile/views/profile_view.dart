@@ -29,9 +29,7 @@ import 'profile_section.dart';
 /// and Account as grouped rows, and Log out. The page scrolls; the bottom bar
 /// stays, with Profile selected.
 ///
-/// Until the account comes from the API it shows the design's sample person.
-/// The rows open settings screens that aren't built yet, so they do nothing
-/// for now. Only "Read answers aloud" works (on this screen).
+/// Someone who skipped their name sees "Profile" in its place.
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
 
@@ -54,7 +52,7 @@ class _ProfileViewState extends State<ProfileView> {
   /// Figma: space between the last card and Log out.
   static const double _logOutGap = 15;
 
-  /// What Edit profile saved; the design's sample until then.
+  /// The name and number from sign-in, and what Edit profile saved.
   final ProfileStore _store = getIt<ProfileStore>();
 
   /// The assistant, speaking speed and read aloud chosen in AI Settings.
@@ -105,15 +103,11 @@ class _ProfileViewState extends State<ProfileView> {
                             final name = _store.name;
                             final phone = _store.phone;
                             return _Header(
-                              name: name ?? LocaleKeys.profileName.tr(),
-                              initials: name == null
-                                  ? LocaleKeys.profileInitials.tr()
-                                  : profileInitials(name),
-                              phone: _isolateLtr(
-                                phone == null
-                                    ? LocaleKeys.profilePhone.tr()
-                                    : maskPhone(phone),
-                              ),
+                              name: name ?? LocaleKeys.navProfile.tr(),
+                              initials: profileInitials(name ?? ''),
+                              phone: phone == null
+                                  ? null
+                                  : _isolateLtr(maskPhone(phone)),
                               photo: _store.photo,
                             );
                           },
@@ -298,7 +292,7 @@ class _Header extends StatelessWidget {
 
   final String name;
   final String initials;
-  final String phone;
+  final String? phone;
   final Uint8List? photo;
 
   @override
@@ -320,7 +314,8 @@ class _Header extends StatelessWidget {
               style: t.titleLarge.copyWith(color: c.textPrimary),
             ),
           ),
-          Text(phone, style: t.bodyMedium.copyWith(color: c.textSecondary)),
+          if (phone case final phone?)
+            Text(phone, style: t.bodyMedium.copyWith(color: c.textSecondary)),
         ],
       ),
     );

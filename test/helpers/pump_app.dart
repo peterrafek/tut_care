@@ -39,6 +39,7 @@ import 'package:tut_care/core/cache/notification_settings_store.dart';
 import 'package:tut_care/core/cache/profile_store.dart';
 import 'package:tut_care/core/cache/request_flow_store.dart';
 import 'package:tut_care/core/cache/shared_preferences_helper.dart';
+import 'package:tut_care/core/constans/const_key.dart';
 import 'package:tut_care/core/di/di.dart';
 import 'package:tut_care/core/l10n/app_language.dart';
 import 'package:tut_care/core/l10n/tc_digits.dart';
@@ -163,8 +164,27 @@ class _NoPreferences implements SharedPreferences {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
+FakeReply _offline(RequestOptions _) => FakeReply.fail(connectionError());
+
+/// What the fake server answers: offline unless a test replaces it. Nothing
+/// ever reaches the network.
+FakeReply Function(RequestOptions) testServer = _offline;
+
+/// The person in the design, as stored after signing in.
+Map<String, Object> signedInPerson(Locale locale) => locale.languageCode == 'ar'
+    ? const {
+        ConstKeys.profileName: 'أحمد حسن',
+        ConstKeys.profilePhone: '+20 10 1234 5678',
+        ConstKeys.profileArea: 'الدقي، الجيزة',
+      }
+    : const {
+        ConstKeys.profileName: 'Ahmed Hassan',
+        ConstKeys.profilePhone: '+20 10 1234 5678',
+        ConstKeys.profileArea: 'Dokki, Giza',
+      };
+
 /// Registers the sign-in services that are not registered yet. Their calls go
-/// to a fake server that is offline, never the network.
+/// to [testServer].
 void registerAuthServices(SharedPreferences preferences, ProfileStore profile) {
   if (getIt.isRegistered<PhoneCubit>()) return;
   final session = getIt.isRegistered<SessionStore>()
@@ -174,7 +194,7 @@ void registerAuthServices(SharedPreferences preferences, ProfileStore profile) {
     buildApiDio(
       session: session,
       baseUrl: 'https://example.test/api/v1',
-      adapter: FakeServer((_) => FakeReply.fail(connectionError())),
+      adapter: FakeServer((request) => testServer(request)),
     ),
   );
   final userData = LocalUserData(SharedPreferencesHelper(preferences), profile);
@@ -222,6 +242,7 @@ Future<TestHarness> setUpServices(
   Map<String, Object> storedValues = const {},
 }) async {
   SharedPreferences.setMockInitialValues(storedValues);
+  testServer = _offline;
   // Values saved during a test must not leak into the next one.
   addTearDown(() => SharedPreferences.setMockInitialValues({}));
   final preferences = (await tester.runAsync(SharedPreferences.getInstance))!;
@@ -255,7 +276,7 @@ Future<TestHarness> setUpServices(
     ..registerSingleton<PhotoPicker>(photos)
     ..registerSingleton<PermissionStatusService>(permissions)
     ..registerFactory<EditProfileCubit>(
-      () => EditProfileCubit(speech, photos, profile),
+      () => EditProfileCubit(speech, photos, profile, getIt<UserRepository>()),
     )
     ..registerSingleton<ServicesCardPicker>(servicesCards)
     ..registerSingleton<TripEndingService>(tripEnding)

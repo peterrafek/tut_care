@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../../api/client/api_error.dart';
+
 /// The two fields that can be filled by voice.
 enum EditProfileField { name, area }
 
@@ -36,6 +38,13 @@ final class MessageEffect extends EditProfileEffect {
   const MessageEffect(this.message);
 
   final EditProfileMessage message;
+}
+
+/// The server didn't save the name, so nothing was saved.
+final class NotSavedEffect extends EditProfileEffect {
+  const NotSavedEffect(this.error);
+
+  final ApiError? error;
 }
 
 /// The profile was saved; go back.

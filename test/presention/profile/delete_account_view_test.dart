@@ -148,7 +148,8 @@ Future<TestHarness> _open(
     );
   }
   await getIt<SessionStore>().saveTokens(accessToken: 'A', refreshToken: 'R');
-  await services.profile.save(name: 'Mona', phone: '+20100', area: 'Giza');
+  await services.profile.saveAccount(phone: '+20100');
+  await services.profile.save(name: 'Mona', area: 'Giza');
   final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
   // Welcome reads the app's GlobalCubit.
   final cubit = GlobalFixture(SharedPreferencesHelper(prefs)).cubit;

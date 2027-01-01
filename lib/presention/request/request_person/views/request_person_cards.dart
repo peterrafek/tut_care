@@ -79,6 +79,7 @@ class RequestDescriptionCard extends StatelessWidget {
     super.key,
     required this.controller,
     required this.semanticLabel,
+    required this.hint,
     required this.speakLabel,
     required this.onSpeak,
   });
@@ -87,6 +88,9 @@ class RequestDescriptionCard extends StatelessWidget {
 
   /// Screen-reader name of the text box (the screen's heading).
   final String semanticLabel;
+
+  /// An example of a request, shown while the box is empty.
+  final String hint;
 
   /// "Speak", or "Listening…" while voice input runs.
   final String speakLabel;
@@ -123,7 +127,11 @@ class RequestDescriptionCard extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
 
     final longestWord = isLargeText(context)
-        ? measureText(context, controller.text, style).word
+        ? measureText(
+            context,
+            controller.text.isEmpty ? hint : controller.text,
+            style,
+          ).word
         : 0.0;
     double room(double padding) =>
         width -
@@ -170,7 +178,10 @@ class RequestDescriptionCard extends StatelessWidget {
                     textCapitalization: TextCapitalization.sentences,
                     style: style.copyWith(color: colors.textPrimary),
                     cursorColor: colors.textBrand,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
+                      hintText: hint,
+                      hintStyle: style.copyWith(color: colors.textSecondary),
+                      hintMaxLines: 20,
                       isCollapsed: true,
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
@@ -234,7 +245,7 @@ class RequestWhereCard extends StatelessWidget {
 
   final String title;
 
-  /// "My location · Dokki, Giza".
+  /// "My location · Dokki, Giza", or "My location" until it is known.
   final String location;
   final MapController mapController;
   final MapTileSource tileSource;

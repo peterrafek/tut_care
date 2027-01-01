@@ -25,10 +25,9 @@ class PickPhotoIntent extends EditProfileIntent {}
 
 /// "Save changes".
 class SaveIntent extends EditProfileIntent {
-  SaveIntent({required this.name, required this.phone, required this.area});
+  SaveIntent({required this.name, required this.area});
 
   final String name;
-  final String phone;
   final String area;
 }
 

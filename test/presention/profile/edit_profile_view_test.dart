@@ -13,6 +13,7 @@ import 'package:tut_care/presention/profile/edit_profile/views/edit_profile_view
 import 'package:tut_care/presention/profile/views/profile_avatar.dart';
 import 'package:tut_care/presention/profile/views/profile_view.dart';
 
+import '../../helpers/fake_http.dart';
 import '../../helpers/pump_app.dart';
 
 const _en = [
@@ -51,7 +52,10 @@ Future<TestHarness> _open(
   Size size = const Size(390, 844),
   String route = RouteNames.editProfile,
 }) async {
-  final services = await setUpServices(tester);
+  final services = await setUpServices(
+    tester,
+    storedValues: signedInPerson(locale),
+  );
   setScreenSize(tester, size);
   await pumpApp(
     tester,
@@ -81,6 +85,16 @@ Finder _mic(String label) => find.descendant(
 
 Finder get _save =>
     find.ancestor(of: find.text(_en[8]), matching: find.byType(TextButton));
+
+/// Lets the request to the fake server and the saving run.
+Future<void> _finishSaving(WidgetTester tester) async {
+  for (var i = 0; i < 3; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await settle(tester);
+  }
+}
 
 bool _saveEnabled(WidgetTester tester, {String label = 'Save changes'}) =>
     tester
@@ -227,11 +241,8 @@ void main() {
   group('Behaviour', () {
     testWidgets('fields start with the saved profile', (tester) async {
       final services = await setUpServices(tester);
-      await services.profile.save(
-        name: 'Sara Ali',
-        phone: '+20 11 2233 4455',
-        area: 'Maadi',
-      );
+      await services.profile.saveAccount(phone: '+20 11 2233 4455');
+      await services.profile.save(name: 'Sara Ali', area: 'Maadi');
       setScreenSize(tester, const Size(390, 844));
       await pumpApp(tester, initialRoute: RouteNames.editProfile);
       expect(find.text('Sara Ali'), findsOneWidget);
@@ -240,9 +251,7 @@ void main() {
       expect(find.text('SA'), findsOneWidget);
     });
 
-    testWidgets('Save is disabled without a name or a full number', (
-      tester,
-    ) async {
+    testWidgets('Save is disabled without a name', (tester) async {
       await _open(tester);
       await tester.enterText(_field(_en[2]), '  ');
       await tester.pump();
@@ -250,13 +259,48 @@ void main() {
       await tester.enterText(_field(_en[2]), 'Mona');
       await tester.pump();
       expect(_saveEnabled(tester), isTrue);
-      for (final bad in ['', '12345', '+20 10 abc 5678']) {
-        await tester.enterText(_field(_en[4]), bad);
-        await tester.pump();
-        expect(_saveEnabled(tester), isFalse, reason: bad);
+    });
+
+    testWidgets('the sign-in number is shown but cannot be changed', (
+      tester,
+    ) async {
+      await _open(tester);
+      expect(_input(tester, _en[4]).enabled, isFalse);
+      expect(_input(tester, _en[2]).enabled, isTrue);
+    });
+
+    testWidgets('without a saved profile the fields are empty', (tester) async {
+      await setUpServices(tester);
+      await pumpApp(tester, initialRoute: RouteNames.editProfile);
+      for (final label in [_en[2], _en[4], _en[6]]) {
+        expect(_input(tester, label).controller!.text, isEmpty, reason: label);
       }
-      await tester.enterText(_field(_en[4]), '01012345678');
+      expect(find.text('Enter your full name'), findsOneWidget);
+      expect(_saveEnabled(tester), isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a name the server did not save is not kept', (tester) async {
+      final services = await _open(tester);
+      await tester.enterText(_field(_en[2]), 'Mona Zaki');
       await tester.pump();
+
+      await tester.tap(_save);
+      await _finishSaving(tester);
+      expect(find.textContaining('No internet connection'), findsOneWidget);
+      expect(find.byType(EditProfileView), findsOneWidget);
+      expect(services.profile.name, 'Ahmed Hassan');
+
+      testServer = (_) => FakeReply.json(500, const {'success': false});
+      await tester.tap(_save);
+      await _finishSaving(tester);
+      expect(
+        find.textContaining('We couldn\u2019t save your name'),
+        findsOneWidget,
+      );
+      expect(services.profile.name, 'Ahmed Hassan');
+      // The name is still there to try again.
+      expect(find.text('Mona Zaki'), findsOneWidget);
       expect(_saveEnabled(tester), isTrue);
     });
 
@@ -269,23 +313,27 @@ void main() {
 
     testWidgets('Save keeps the profile and Profile shows it', (tester) async {
       final services = await _open(tester, route: RouteNames.profile);
+      final sent = <Object?>[];
+      testServer = (request) {
+        sent.add((request.method, request.path, request.data));
+        return FakeReply.json(200, ok(const <String, Object?>{}));
+      };
       await tester.tap(find.text('Edit profile'));
       await settle(tester);
       await tester.enterText(_field(_en[2]), 'Mona Zaki');
-      await tester.enterText(_field(_en[4]), '+20 12 3456 7890');
       await tester.enterText(_field(_en[6]), 'Zamalek');
       await tester.pump();
       await tester.tap(_save);
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await settle(tester);
+      await _finishSaving(tester);
+      expect(sent.toString(), "[(PATCH, /users/me, {name: Mona Zaki})]");
       expect(find.byType(EditProfileView), findsNothing);
       expect(find.byType(ProfileView), findsOneWidget);
       expect(services.profile.name, 'Mona Zaki');
-      expect(services.profile.phone, '+20 12 3456 7890');
+      expect(services.profile.phone, '+20 10 1234 5678');
       expect(services.profile.area, 'Zamalek');
       expect(find.text('Mona Zaki'), findsOneWidget);
       expect(find.text('MZ'), findsOneWidget);
-      expect(find.textContaining('+20 12•• ••• 890'), findsOneWidget);
+      expect(find.textContaining('+20 10•• ••• 678'), findsOneWidget);
     });
 
     testWidgets('Change photo shows the photo; Save keeps it', (tester) async {
@@ -376,7 +424,7 @@ void main() {
       await tester.tap(find.byType(IconButton).first);
       await settle(tester);
       expect(find.byType(ProfileView), findsOneWidget);
-      expect(services.profile.name, isNull);
+      expect(services.profile.name, 'Ahmed Hassan');
       expect(find.text('Ahmed Hassan'), findsOneWidget);
     });
   });

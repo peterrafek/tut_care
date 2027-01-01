@@ -81,6 +81,8 @@ Future<void> _open(
   Size size = const Size(390, 844),
 }) async {
   setScreenSize(tester, size);
+  SharedPreferences.setMockInitialValues(signedInPerson(locale));
+  addTearDown(() => SharedPreferences.setMockInitialValues({}));
   await pumpApp(
     tester,
     locale: locale,
@@ -501,11 +503,8 @@ void main() {
 
     testWidgets('shows what Edit profile saved', (tester) async {
       final services = await setUpServices(tester);
-      await services.profile.save(
-        name: 'Sara Ali',
-        phone: '+20 11 2233 4455',
-        area: 'Maadi',
-      );
+      await services.profile.saveAccount(phone: '+20 11 2233 4455');
+      await services.profile.save(name: 'Sara Ali', area: 'Maadi');
       await _open(tester);
       expect(find.text('Sara Ali'), findsOneWidget);
       expect(find.text('SA'), findsOneWidget);

@@ -97,7 +97,6 @@
     "stopVoiceInput": "إيقاف الإدخال الصوتي",
     "whereTitle": "أين",
     "whereLocation": "موقعي · {}",
-    "whereSampleArea": "الدقي، الجيزة",
     "changeLocation": "تغيير الموقع",
     "addressHint": "قل أو اكتب عنوانًا",
     "useCurrentLocation": "استخدم موقعي الحالي",
@@ -369,16 +368,12 @@
   },
   "home": {
     "greeting": "أهلًا {}",
-    "sampleName": "أحمد",
     "subtitle": "كيف نساعدك اليوم؟",
     "requestPerson": "اطلب شخصًا",
     "askAi": "اسأل الذكاء الاصطناعي",
     "shareScreen": "مشاركة الشاشة"
   },
   "profile": {
-    "name": "أحمد حسن",
-    "initials": "أ ح",
-    "phone": "+20 10•• ••• 678",
     "editProfile": "تعديل الملف",
     "preferences": "التفضيلات",
     "accessibility": "إمكانية الوصول",
@@ -416,11 +411,8 @@
     "title": "تعديل الملف",
     "changePhoto": "تغيير الصورة",
     "name": "الاسم",
-    "sampleName": "أحمد حسن",
     "mobile": "رقم الموبايل",
-    "samplePhone": "+20 10 1234 5678",
     "homeArea": "منطقة السكن",
-    "sampleArea": "الدقي، الجيزة",
     "save": "حفظ التغييرات"
   },
   "accessibility": {

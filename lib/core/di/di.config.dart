@@ -308,6 +308,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i926.SpeechService>(),
         gh<_i357.PhotoPicker>(),
         gh<_i87.ProfileStore>(),
+        gh<_i9104.UserRepository>(),
       ),
     );
     return this;

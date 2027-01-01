@@ -23,6 +23,9 @@ import '../../../helpers/pump_app.dart';
 
 const Size _phone = Size(390, 1200);
 
+/// What the client asks for in these tests.
+const String _request = 'Walk me to the bank';
+
 Finder get _descriptionField => find.descendant(
       of: find.byType(RequestDescriptionCard),
       matching: find.byType(TextField),
@@ -42,10 +45,13 @@ Future<TestHarness> _open(
   ThemeMode themeMode = ThemeMode.light,
   Size size = _phone,
   Map<String, Object> storedValues = const {},
+  String description = _request,
 }) async {
   setScreenSize(tester, size);
   final harness = await setUpServices(tester, storedValues: storedValues);
   await pumpApp(tester, locale: locale, themeMode: themeMode);
+  tester.widget<TextField>(_descriptionField).controller!.text = description;
+  await tester.pump();
   return harness;
 }
 
@@ -117,7 +123,7 @@ void main() {
 
       expect(find.text('Speak'), findsOneWidget);
       expect(find.text('Where'), findsOneWidget);
-      expect(find.text('My location · Dokki, Giza'), findsOneWidget);
+      expect(find.text('My location'), findsOneWidget);
       expect(find.text('Change location'), findsOneWidget);
       expect(find.text('Say or type an address'), findsOneWidget);
       expect(find.text('Use my current location'), findsOneWidget);
@@ -135,16 +141,27 @@ void main() {
       expect(find.text('80 EGP'), findsOneWidget);
     });
 
-    testWidgets('shows the design\'s sample request as editable text', (
+    testWidgets('starts empty, with the design\'s request as an example', (
       tester,
     ) async {
-      await _open(tester);
+      final h = await _open(tester, description: '');
+      expect(_text(tester, _descriptionField), isEmpty);
       expect(
-        _text(tester, _descriptionField),
+        tester.widget<TextField>(_descriptionField).decoration!.hintText,
         'Help me buy medicine at the pharmacy and read the labels.',
       );
-      await tester.enterText(_descriptionField, 'Walk me to the bank');
-      expect(_text(tester, _descriptionField), 'Walk me to the bank');
+      TcButton send() => tester.widget<TcButton>(
+            find.widgetWithText(TcButton, 'Send request · 80 EGP'),
+          );
+      // Nothing to send yet; spaces are nothing either.
+      expect(send().onPressed, isNull);
+      await tester.enterText(_descriptionField, '  ');
+      await tester.pump();
+      expect(send().onPressed, isNull);
+      await tester.enterText(_descriptionField, _request);
+      await tester.pump();
+      expect(send().onPressed, isNotNull);
+      expect(h.store.isFirstRequest, isTrue);
     });
 
     testWidgets('Arabic renders right-to-left with Arabic copy and digits', (
@@ -158,14 +175,14 @@ void main() {
       expect(find.text('بماذا تحتاج المساعدة؟'), findsOneWidget);
       expect(find.text('تحدّث'), findsOneWidget);
       expect(find.text('أين'), findsOneWidget);
-      expect(find.text('موقعي · الدقي، الجيزة'), findsOneWidget);
+      expect(find.text('موقعي'), findsOneWidget);
       expect(find.text('تغيير الموقع'), findsOneWidget);
       expect(find.text('قل أو اكتب عنوانًا'), findsOneWidget);
       expect(find.text('استخدم موقعي الحالي'), findsOneWidget);
       expect(find.text('٨٠ ج.م'), findsOneWidget);
       expect(find.text('إرسال الطلب · ٨٠ ج.م'), findsOneWidget);
       expect(
-        _text(tester, _descriptionField),
+        tester.widget<TextField>(_descriptionField).decoration!.hintText,
         'ساعدني أشتري دواء من الصيدلية وأقرأ العلب.',
       );
       expect(tester.takeException(), isNull);
@@ -422,10 +439,7 @@ void main() {
       await tester.pump();
       expect(_text(tester, _addressField), '12 Tahrir Street');
       // The request text is untouched.
-      expect(
-        _text(tester, _descriptionField),
-        'Help me buy medicine at the pharmacy and read the labels.',
-      );
+      expect(_text(tester, _descriptionField), _request);
 
       await tester.enterText(_addressField, '12 Tahrir Street, Cairo');
       expect(_text(tester, _addressField), '12 Tahrir Street, Cairo');
@@ -638,7 +652,7 @@ void main() {
         expect(find.text(entry.value), findsOneWidget);
         expect(_text(tester, _addressField), isEmpty);
         expect(find.text('Use my current location'), findsOneWidget);
-        expect(find.text('My location · Dokki, Giza'), findsOneWidget);
+        expect(find.text('My location'), findsOneWidget);
       });
     }
 

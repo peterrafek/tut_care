@@ -4,11 +4,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../api/client/api_error.dart';
 import '../../../../core/cache/profile_store.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../auth/auth_error_text.dart';
 import '../../views/profile_avatar.dart';
 import '../views_model/edit_profile_cubit.dart';
 import '../views_model/edit_profile_intent.dart';
@@ -19,8 +21,9 @@ import '../../views/back_to_profile.dart';
 ///
 /// The photo with "Change photo", then Name, Mobile number and Home area
 /// (Name and Home area take voice input), and Save changes pinned below.
-/// Saving keeps the profile on the device and returns to Profile; Save stays
-/// disabled until Name has text and the number looks complete.
+/// Saving sends the name to the server, keeps the profile on the device and
+/// returns to Profile; Save stays disabled until Name has text. The number is
+/// the one used to sign in and can't be changed: the API has no way to.
 class EditProfileView extends StatelessWidget {
   const EditProfileView({super.key});
 
@@ -61,23 +64,24 @@ class _EditProfileBodyState extends State<_EditProfileBody> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _area = TextEditingController();
+  final _nameKey = GlobalKey();
   bool _filled = false;
+
+  /// Why the name wasn't saved.
+  String? _nameError;
 
   EditProfileCubit get _cubit => context.read<EditProfileCubit>();
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // What was saved, or the design's sample in the current language.
     if (_filled) return;
     _filled = true;
     final store = getIt<ProfileStore>();
-    _name.text = store.name ?? LocaleKeys.editProfileSampleName.tr();
-    _phone.text = store.phone ?? LocaleKeys.editProfileSamplePhone.tr();
-    _area.text = store.area ?? LocaleKeys.editProfileSampleArea.tr();
-    for (final c in [_name, _phone]) {
-      c.addListener(_refresh);
-    }
+    _name.text = store.name ?? '';
+    _phone.text = store.phone ?? '';
+    _area.text = store.area ?? '';
+    _name.addListener(_refresh);
   }
 
   void _refresh() => setState(() {});
@@ -90,8 +94,7 @@ class _EditProfileBodyState extends State<_EditProfileBody> {
     super.dispose();
   }
 
-  bool get _canSave =>
-      EditProfileCubit.canSave(name: _name.text, phone: _phone.text);
+  bool get _canSave => EditProfileCubit.canSave(name: _name.text);
 
   TextEditingController _controller(EditProfileField field) =>
       field == EditProfileField.name ? _name : _area;
@@ -109,12 +112,9 @@ class _EditProfileBodyState extends State<_EditProfileBody> {
 
   void _save() {
     FocusScope.of(context).unfocus();
+    setState(() => _nameError = null);
     _cubit.doIntent(
-      intent: SaveIntent(
-        name: _name.text,
-        phone: _phone.text,
-        area: _area.text,
-      ),
+      intent: SaveIntent(name: _name.text, area: _area.text),
     );
   }
 
@@ -127,11 +127,26 @@ class _EditProfileBodyState extends State<_EditProfileBody> {
         );
       case MessageEffect(:final message):
         _showMessage(context, message);
+      case NotSavedEffect(:final error):
+        _showNotSaved(context, error);
       case SavedEffect():
         Navigator.of(context).maybePop(true);
       case null:
         break;
     }
+  }
+
+  /// Under the name, with the same messages as when signing up.
+  void _showNotSaved(BuildContext context, ApiError? error) {
+    final offline = error?.kind == ApiErrorKind.network ||
+        error?.kind == ApiErrorKind.timeout;
+    setState(
+      () => _nameError = offline
+          ? authErrorText(context, error, AuthCall.requestCode)
+          : LocaleKeys.authErrorNameNotSaved.tr(),
+    );
+    final field = _nameKey.currentContext;
+    if (field != null) Scrollable.ensureVisible(field, alignment: .5);
   }
 
   void _showMessage(BuildContext context, EditProfileMessage message) {
@@ -215,8 +230,11 @@ class _EditProfileBodyState extends State<_EditProfileBody> {
                             ),
                             SizedBox(height: _linkGap * scale),
                             TcTextField(
+                              key: _nameKey,
                               label: LocaleKeys.editProfileName.tr(),
+                              errorText: _nameError,
                               controller: _name,
+                              hint: LocaleKeys.yourNameFieldHint.tr(),
                               fieldMinHeight: _fieldHeight,
                               textCapitalization: TextCapitalization.words,
                               textInputAction: TextInputAction.next,
@@ -232,12 +250,8 @@ class _EditProfileBodyState extends State<_EditProfileBody> {
                             TcTextField(
                               label: LocaleKeys.editProfileMobile.tr(),
                               controller: _phone,
+                              enabled: false,
                               fieldMinHeight: _fieldHeight,
-                              keyboardType: TextInputType.phone,
-                              textInputAction: TextInputAction.next,
-                              autofillHints: const [
-                                AutofillHints.telephoneNumber,
-                              ],
                               // The number reads left to right in Arabic too,
                               // at the field's start (the right).
                               textDirection: ui.TextDirection.ltr,
@@ -270,7 +284,8 @@ class _EditProfileBodyState extends State<_EditProfileBody> {
                     child: TcContentWidth(
                       child: TcButton(
                         label: LocaleKeys.editProfileSave.tr(),
-                        onPressed: _canSave && !state.saving ? _save : null,
+                        loading: state.saving,
+                        onPressed: _canSave ? _save : null,
                       ),
                     ),
                   ),

@@ -114,8 +114,6 @@ abstract final class LocaleKeys {
       'requestPerson.whereLocation';
 
   /// The area the design shows before the real location is known.
-  static const String requestPersonWhereSampleArea =
-      'requestPerson.whereSampleArea';
   static const String requestPersonChangeLocation =
       'requestPerson.changeLocation';
   static const String requestPersonAddressHint = 'requestPerson.addressHint';
@@ -467,16 +465,12 @@ abstract final class LocaleKeys {
 
   // Home.
   static const String homeGreeting = 'home.greeting';
-  static const String homeSampleName = 'home.sampleName';
   static const String homeSubtitle = 'home.subtitle';
   static const String homeRequestPerson = 'home.requestPerson';
   static const String homeAskAi = 'home.askAi';
   static const String homeShareScreen = 'home.shareScreen';
 
   // Profile (client).
-  static const String profileName = 'profile.name';
-  static const String profileInitials = 'profile.initials';
-  static const String profilePhone = 'profile.phone';
   static const String profileEditProfile = 'profile.editProfile';
   static const String profilePreferences = 'profile.preferences';
   static const String profileAccessibility = 'profile.accessibility';
@@ -516,11 +510,8 @@ abstract final class LocaleKeys {
   static const String editProfileTitle = 'editProfile.title';
   static const String editProfileChangePhoto = 'editProfile.changePhoto';
   static const String editProfileName = 'editProfile.name';
-  static const String editProfileSampleName = 'editProfile.sampleName';
   static const String editProfileMobile = 'editProfile.mobile';
-  static const String editProfileSamplePhone = 'editProfile.samplePhone';
   static const String editProfileHomeArea = 'editProfile.homeArea';
-  static const String editProfileSampleArea = 'editProfile.sampleArea';
   static const String editProfileSave = 'editProfile.save';
 
   // accessibility (S03 · Accessibility)

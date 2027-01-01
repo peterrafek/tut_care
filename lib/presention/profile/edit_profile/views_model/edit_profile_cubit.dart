@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../api/client/api_result.dart';
+import '../../../../api/user/user_repository.dart';
 import '../../../../core/cache/profile_store.dart';
 import '../../../../core/media/photo_picker.dart';
 import '../../../../core/speech/speech_service.dart';
@@ -8,29 +10,25 @@ import 'edit_profile_intent.dart';
 import 'edit_profile_state.dart';
 
 /// State and actions of Edit profile: voice input for Name and Home area,
-/// choosing a photo and saving on the device.
+/// choosing a photo and saving.
+///
+/// The name is saved on the server (`PATCH /users/me`), and only then here.
+/// The area and the photo stay on this device: the API has no place for them.
 @injectable
 class EditProfileCubit extends Cubit<EditProfileState> {
-  EditProfileCubit(this._speech, this._photos, this._store)
+  EditProfileCubit(this._speech, this._photos, this._store, this._users)
       : super(EditProfileState(photo: _store.photo));
 
   final SpeechService _speech;
   final PhotoPicker _photos;
   final ProfileStore _store;
+  final UserRepository _users;
 
   /// Tells a running voice session from an older one whose late callbacks
   /// must be ignored.
   int _speechSession = 0;
 
-  /// A name and a phone number that looks complete (10–15 digits, written
-  /// with digits, spaces, +, - or brackets).
-  static bool canSave({required String name, required String phone}) {
-    if (name.trim().isEmpty) return false;
-    final value = phone.trim();
-    if (!RegExp(r'^\+?[0-9 ()\-]+$').hasMatch(value)) return false;
-    final digits = value.replaceAll(RegExp(r'[^0-9]'), '').length;
-    return digits >= 10 && digits <= 15;
-  }
+  static bool canSave({required String name}) => name.trim().isNotEmpty;
 
   Future<void> doIntent({required EditProfileIntent intent}) async {
     switch (intent) {
@@ -47,14 +45,26 @@ class EditProfileCubit extends Cubit<EditProfileState> {
   }
 
   Future<void> _save(SaveIntent intent) async {
-    if (state.saving || !canSave(name: intent.name, phone: intent.phone)) {
-      return;
-    }
+    if (state.saving || !canSave(name: intent.name)) return;
     if (state.speechPhase != EditProfileSpeechPhase.idle) await _stopSpeech();
     emit(state.copyWith(saving: true));
+    final name = intent.name.trim();
+    if (name != _store.name) {
+      final result = await _users.updateName(name);
+      if (result case Failure(:final responseException)) {
+        if (isClosed) return;
+        // Never pretend it was saved.
+        emit(
+          state.copyWith(
+            saving: false,
+            effect: NotSavedEffect(responseException.error),
+          ),
+        );
+        return;
+      }
+    }
     await _store.save(
-      name: intent.name.trim(),
-      phone: intent.phone.trim(),
+      name: name,
       area: intent.area.trim(),
       photo: state.photo,
     );

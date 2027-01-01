@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart' show LatLng;
 
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/l10n/optional_text.dart';
 import '../../../../core/l10n/tc_digits.dart';
 import '../../../../core/map/map_tile_source.dart';
 import '../../../../core/theme/theme.dart';
@@ -49,17 +50,6 @@ class _RequestPersonScreenState extends State<_RequestPersonScreen> {
   final MapTileSource _tileSource = getIt<MapTileSource>();
 
   LatLng _mapCenter = RequestMap.defaultCenter;
-  bool _descriptionFilled = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // The design shows the filled state with a sample request.
-    if (!_descriptionFilled) {
-      _description.text = LocaleKeys.requestPersonDescriptionSample.tr();
-      _descriptionFilled = true;
-    }
-  }
 
   @override
   void dispose() {
@@ -194,11 +184,16 @@ class _RequestPersonScreenState extends State<_RequestPersonScreen> {
         final price = LocaleKeys.requestPersonPrice.tr(
           args: [context.localDigits('${state.price}')],
         );
-        final sendButton = TcButton(
-          label: LocaleKeys.requestPersonSendRequest.tr(args: [price]),
-          onPressed: () => _cubit.doIntent(intent: SendRequestIntent()),
+        // Off until the request says something.
+        final sendButton = ListenableBuilder(
+          listenable: _description,
+          builder: (context, _) => TcButton(
+            label: LocaleKeys.requestPersonSendRequest.tr(args: [price]),
+            onPressed: _description.text.trim().isEmpty
+                ? null
+                : () => _cubit.doIntent(intent: SendRequestIntent()),
+          ),
         );
-        final area = state.area ?? LocaleKeys.requestPersonWhereSampleArea.tr();
         final listeningLabel = LocaleKeys.requestPersonListening.tr();
 
         return TcSystemUiRegion(
@@ -244,6 +239,9 @@ class _RequestPersonScreenState extends State<_RequestPersonScreen> {
                                   RequestDescriptionCard(
                                     controller: _description,
                                     semanticLabel: title,
+                                    hint: LocaleKeys
+                                        .requestPersonDescriptionSample
+                                        .tr(),
                                     speakLabel: state.isListeningToDescription
                                         ? listeningLabel
                                         : LocaleKeys.requestPersonSpeak.tr(),
@@ -253,9 +251,10 @@ class _RequestPersonScreenState extends State<_RequestPersonScreen> {
                                   RequestWhereCard(
                                     title:
                                         LocaleKeys.requestPersonWhereTitle.tr(),
-                                    location: LocaleKeys
-                                        .requestPersonWhereLocation
-                                        .tr(args: [area]),
+                                    location: textWithOptional(
+                                      LocaleKeys.requestPersonWhereLocation,
+                                      state.area,
+                                    ),
                                     mapController: _mapController,
                                     tileSource: _tileSource,
                                     mapCenter: _mapCenter,

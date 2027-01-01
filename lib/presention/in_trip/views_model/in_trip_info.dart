@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../core/l10n/locale_keys.dart';
+import '../../../core/l10n/person_name.dart';
 
 /// What the in-trip screen shows about the trip that is running.
 ///
@@ -64,10 +65,7 @@ class InTripInfo {
   }
 
   /// The first name, for "Report a problem with …".
-  String get firstName {
-    final name = clientName.trim();
-    return name.isEmpty ? '' : name.split(RegExp(r'\s+')).first;
-  }
+  String get firstName => firstNameOf(clientName) ?? '';
 
   /// What a screen reader says for the trip: time and distance left.
   String get tripSemantics => '$remaining, $distanceLeft';

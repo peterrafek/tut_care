@@ -97,7 +97,6 @@
     "stopVoiceInput": "Detener la entrada por voz",
     "whereTitle": "Dónde",
     "whereLocation": "Mi ubicación · {}",
-    "whereSampleArea": "Dokki, Guiza",
     "changeLocation": "Cambiar ubicación",
     "addressHint": "Di o escribe una dirección",
     "useCurrentLocation": "Usar mi ubicación actual",
@@ -369,16 +368,12 @@
   },
   "home": {
     "greeting": "Hola, {}",
-    "sampleName": "Ahmed",
     "subtitle": "¿Cómo podemos ayudarte hoy?",
     "requestPerson": "Pedir una persona",
     "askAi": "Preguntar a la IA en vivo",
     "shareScreen": "Compartir pantalla"
   },
   "profile": {
-    "name": "Ahmed Hassan",
-    "initials": "AH",
-    "phone": "+20 10•• ••• 678",
     "editProfile": "Editar perfil",
     "preferences": "Preferencias",
     "accessibility": "Accesibilidad",
@@ -416,11 +411,8 @@
     "title": "Editar perfil",
     "changePhoto": "Cambiar foto",
     "name": "Nombre",
-    "sampleName": "Ahmed Hassan",
     "mobile": "Número de móvil",
-    "samplePhone": "+20 10 1234 5678",
     "homeArea": "Zona donde vives",
-    "sampleArea": "Dokki, Guiza",
     "save": "Guardar cambios"
   },
   "accessibility": {

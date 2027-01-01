@@ -97,7 +97,6 @@
     "stopVoiceInput": "Ferma l’input vocale",
     "whereTitle": "Dove",
     "whereLocation": "La mia posizione · {}",
-    "whereSampleArea": "Dokki, Giza",
     "changeLocation": "Cambia luogo",
     "addressHint": "Di’ o scrivi un indirizzo",
     "useCurrentLocation": "Usa la mia posizione attuale",
@@ -369,16 +368,12 @@
   },
   "home": {
     "greeting": "Ciao {}",
-    "sampleName": "Ahmed",
     "subtitle": "Come possiamo aiutarti oggi?",
     "requestPerson": "Richiedi una persona",
     "askAi": "Chiedi all’IA dal vivo",
     "shareScreen": "Condividi lo schermo"
   },
   "profile": {
-    "name": "Ahmed Hassan",
-    "initials": "AH",
-    "phone": "+20 10•• ••• 678",
     "editProfile": "Modifica profilo",
     "preferences": "Preferenze",
     "accessibility": "Accessibilità",
@@ -416,11 +411,8 @@
     "title": "Modifica profilo",
     "changePhoto": "Cambia foto",
     "name": "Nome",
-    "sampleName": "Ahmed Hassan",
     "mobile": "Numero di cellulare",
-    "samplePhone": "+20 10 1234 5678",
     "homeArea": "Zona di residenza",
-    "sampleArea": "Dokki, Giza",
     "save": "Salva modifiche"
   },
   "accessibility": {

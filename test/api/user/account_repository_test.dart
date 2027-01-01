@@ -43,7 +43,8 @@ class _Signed {
       },
     );
     await fixture.session.saveTokens(accessToken: 'A', refreshToken: 'R');
-    await fixture.profile.save(name: 'Mona', phone: '+20100', area: 'Giza');
+    await fixture.profile.saveAccount(phone: '+20100');
+    await fixture.profile.save(name: 'Mona', area: 'Giza');
     await TermsConsentStore(fixture.preferences)
         .accept('1.0', DateTime.utc(2026, 12, 31));
     final subscriptions = SubscriptionRepository(

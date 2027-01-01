@@ -35,7 +35,7 @@ const _titles = {
   RouteNames.notifications: 'Notifications',
   RouteNames.serviceComplete: 'Service complete',
   RouteNames.followUp: 'Message',
-  RouteNames.home: 'Hi Ahmed',
+  RouteNames.home: 'Hi Omar',
   RouteNames.smartScan: 'Smart Scan',
   RouteNames.cameraPermission: 'Allow camera access',
   RouteNames.cameraOff: 'Camera access is off',

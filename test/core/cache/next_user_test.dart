@@ -87,8 +87,7 @@ void main() {
   /// Mona signs in and uses everything that remembers something.
   Future<void> useAsMona() async {
     await signIn('+201000000001');
-    await getIt<ProfileStore>()
-        .save(name: 'Mona', phone: '+201000000001', area: 'Giza');
+    await getIt<ProfileStore>().save(name: 'Mona', area: 'Giza');
     await getIt<TermsConsentStore>().accept('1.0', DateTime.utc(2027));
     await getIt<SuggestionStore>().add('A ramp, please');
     await getIt<RequestFlowStore>().markRequestSent();

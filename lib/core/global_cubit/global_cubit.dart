@@ -196,9 +196,7 @@ class GlobalCubit extends Cubit<GlobalState> {
       key: ConstKeys.lastUserId,
       value: user.id,
     );
-    if (user.name != null) {
-      await _profile.saveAccount(name: user.name, phone: user.phone);
-    }
+    await _profile.saveAccount(name: user.name, phone: user.phone);
   }
 
   bool get _hasLocalName => _profile.name != null || _userData.nameSkipped;

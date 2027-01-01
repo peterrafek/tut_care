@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/constans/app_icons.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/widgets.dart';
 
 /// The 88 circle on Profile and Edit profile: the person's photo, or their
-/// initials on `bg/brand-subtle` with a 1px `border/subtle` ring.
+/// initials on `bg/brand-subtle` with a 1px `border/subtle` ring. Without a
+/// name, a person icon.
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({super.key, required this.initials, this.photo});
 
@@ -32,7 +35,16 @@ class ProfileAvatar extends StatelessWidget {
           border: Border.all(color: c.borderSubtle),
         ),
         child: picture == null
-            ? Text(initials, style: t.titleLarge.copyWith(color: c.textBrand))
+            ? initials.isEmpty
+                ? TcIcon(
+                    AppIcons.user,
+                    size: TcSizes.iconInTile,
+                    color: c.textBrand,
+                  )
+                : Text(
+                    initials,
+                    style: t.titleLarge.copyWith(color: c.textBrand),
+                  )
             : Image.memory(
                 picture,
                 width: size * scale,

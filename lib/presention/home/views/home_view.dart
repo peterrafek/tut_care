@@ -4,8 +4,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/accessibility/tc_focus_on_open.dart';
+import '../../../core/cache/profile_store.dart';
 import '../../../core/constans/app_icons.dart';
+import '../../../core/di/di.dart';
 import '../../../core/l10n/locale_keys.dart';
+import '../../../core/l10n/optional_text.dart';
+import '../../../core/l10n/person_name.dart';
 import '../../../core/live_assist/live_assist_feature.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/theme.dart';
@@ -21,8 +25,7 @@ import 'home_cards.dart';
 ///
 /// The cards share the height between the Size Control and the bottom bar
 /// equally, and the page scrolls when text or button size makes them need
-/// more. Until the account comes from the API it greets the design's sample
-/// name.
+/// more. It greets the signed-in person by their first name.
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
@@ -39,6 +42,7 @@ class HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.tcColors;
     final scale = context.tcScale;
+    final profile = getIt<ProfileStore>();
 
     return TcSystemUiRegion(
       // The phone's navigation bar continues the bottom nav.
@@ -82,7 +86,13 @@ class HomeView extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                _Header(width: width),
+                                ListenableBuilder(
+                                  listenable: profile,
+                                  builder: (context, _) => _Header(
+                                    width: width,
+                                    name: firstNameOf(profile.name),
+                                  ),
+                                ),
                                 SizedBox(height: _gap * scale),
                                 TcSizeControl(width: width),
                                 SizedBox(height: _gap * scale),
@@ -144,14 +154,15 @@ class HomeView extends StatelessWidget {
   }
 }
 
-/// "Hi Ahmed", the question under it and the notifications bell.
+/// "Hi Mona", or "Hi" without a name, the question under it and the notifications bell.
 ///
 /// With large text the bell goes above the text when a word no longer fits
 /// beside it.
 class _Header extends StatelessWidget {
-  const _Header({required this.width});
+  const _Header({required this.width, required this.name});
 
   final double width;
+  final String? name;
 
   @override
   Widget build(BuildContext context) {
@@ -160,9 +171,7 @@ class _Header extends StatelessWidget {
     final scale = context.tcScale;
     final size = TcSizes.touchPrimary * scale;
 
-    final greeting = LocaleKeys.homeGreeting.tr(
-      args: [LocaleKeys.homeSampleName.tr()],
-    );
+    final greeting = textWithOptional(LocaleKeys.homeGreeting, name);
     final question = LocaleKeys.homeSubtitle.tr();
     final longestWord = math.max(
       measureText(context, greeting, t.titleLarge).word,

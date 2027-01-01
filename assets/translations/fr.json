@@ -97,7 +97,6 @@
     "stopVoiceInput": "Arrêter la saisie vocale",
     "whereTitle": "Où",
     "whereLocation": "Ma position · {}",
-    "whereSampleArea": "Dokki, Gizeh",
     "changeLocation": "Changer de lieu",
     "addressHint": "Dites ou tapez une adresse",
     "useCurrentLocation": "Utiliser ma position actuelle",
@@ -369,16 +368,12 @@
   },
   "home": {
     "greeting": "Bonjour {}",
-    "sampleName": "Ahmed",
     "subtitle": "Comment pouvons-nous vous aider aujourd’hui ?",
     "requestPerson": "Demander une personne",
     "askAi": "Demander à l’IA en direct",
     "shareScreen": "Partager l’écran"
   },
   "profile": {
-    "name": "Ahmed Hassan",
-    "initials": "AH",
-    "phone": "+20 10•• ••• 678",
     "editProfile": "Modifier le profil",
     "preferences": "Préférences",
     "accessibility": "Accessibilité",
@@ -416,11 +411,8 @@
     "title": "Modifier le profil",
     "changePhoto": "Changer la photo",
     "name": "Nom",
-    "sampleName": "Ahmed Hassan",
     "mobile": "Numéro de mobile",
-    "samplePhone": "+20 10 1234 5678",
     "homeArea": "Quartier",
-    "sampleArea": "Dokki, Gizeh",
     "save": "Enregistrer"
   },
   "accessibility": {
