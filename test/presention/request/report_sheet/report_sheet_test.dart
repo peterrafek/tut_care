@@ -281,16 +281,21 @@ void main() {
       expect(find.byType(ReportSheet), findsNothing);
     });
 
-    testWidgets('the reason rows and Call support do nothing yet', (
-      tester,
-    ) async {
-      await _open(tester);
-      for (final label in [_en[1], _en[2], _en[3], _en[4], _en[7]]) {
-        await tester.tap(find.text(label));
-        await tester.pump();
-        expect(find.byType(ReportSheet), findsOneWidget, reason: label);
-      }
-    });
+    for (final i in [1, 2, 3, 4, 7]) {
+      testWidgets('${_en[i]}: not available yet, said in the sheet', (
+        tester,
+      ) async {
+        await _open(tester);
+        expect(find.byType(TcBanner), findsNothing);
+        await tester.tap(find.text(_en[i]));
+        await settle(tester);
+        expect(find.byType(ReportSheet), findsOneWidget);
+        expect(
+          find.text('Not available in this app yet').hitTestable(),
+          findsOneWidget,
+        );
+      });
+    }
 
     testWidgets('/reportSheet opens the sheet on its own', (tester) async {
       setScreenSize(tester, const Size(390, 844));

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../home/views/back_to_home.dart';
 
 /// "Peter had to cancel": shown when the assistant cancels a booking.
 ///
@@ -54,16 +56,17 @@ class BookingCancelledView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: _buttonGap * scale,
                       children: [
-                        // Resending needs the requests API, and the home screen
-                        // isn't reachable from here by design.
                         TcButton(
                           label: LocaleKeys.bookingCancelledSendAgain.tr(),
-                          onPressed: () {},
+                          // C23 · Your request, where offers arrive.
+                          onPressed: () => Navigator.of(
+                            context,
+                          ).pushReplacementNamed(RouteNames.yourRequest),
                         ),
                         TcButton(
                           label: LocaleKeys.bookingCancelledBackHome.tr(),
                           variant: TcButtonVariant.secondary,
-                          onPressed: () {},
+                          onPressed: () => backToHome(context),
                         ),
                       ],
                     ),

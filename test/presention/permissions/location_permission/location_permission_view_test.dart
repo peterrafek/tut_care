@@ -198,12 +198,25 @@ void main() {
       expect(find.byType(YourRequestView), findsOneWidget);
     });
 
-    testWidgets('"Type an address instead" does nothing yet', (tester) async {
-      final h = await _open(tester);
+    testWidgets('"Type an address instead" returns to the address field', (
+      tester,
+    ) async {
+      final h = await setUpServices(tester);
+      setScreenSize(tester, const Size(390, 844));
+      await pumpApp(tester, initialRoute: RouteNames.requestPerson);
+      await tester.enterText(find.byType(TextField).first, 'Read my mail');
+      await tester.pump();
+      await tester.tap(find.textContaining('Send request'));
+      await settle(tester);
+      expect(find.byType(LocationPermissionView), findsOneWidget);
       await tester.tap(find.text(_en[3]));
       await settle(tester);
       expect(h.location.requestPermissionCalls, 0);
-      expect(find.byType(LocationPermissionView), findsOneWidget);
+      expect(find.byType(LocationPermissionView), findsNothing);
+      final fields =
+          tester.widgetList<TextField>(find.byType(TextField)).toList();
+      expect(fields.first.controller!.text, 'Read my mail');
+      expect(fields.last.focusNode!.hasFocus, isTrue);
     });
 
     testWidgets('has no app bar and no back arrow', (tester) async {

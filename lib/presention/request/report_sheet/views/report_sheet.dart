@@ -82,6 +82,12 @@ class _ReportSheetState extends State<ReportSheet> {
   /// Only the switch is shown; blocking needs the API.
   bool _block = false;
 
+  /// The report forms aren't designed yet, and calling needs the support
+  /// number: the sheet then says so (a snack bar would be behind it).
+  bool _notAvailable = false;
+
+  void _showNotAvailable() => setState(() => _notAvailable = true);
+
   @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
@@ -139,6 +145,13 @@ class _ReportSheetState extends State<ReportSheet> {
                     style: text.titleLarge.copyWith(color: colors.textPrimary),
                   ),
                 ),
+                if (_notAvailable)
+                  Semantics(
+                    liveRegion: true,
+                    child: TcBanner(
+                      message: LocaleKeys.roleAssistantUnavailableTitle.tr(),
+                    ),
+                  ),
                 // Figma: a 1px card of four 64px rows, a line under each.
                 Container(
                   clipBehavior: Clip.antiAlias,
@@ -157,8 +170,7 @@ class _ReportSheetState extends State<ReportSheet> {
                           ),
                           child: TcListRow(
                             title: reason,
-                            // The report forms aren't designed yet.
-                            onTap: () {},
+                            onTap: _showNotAvailable,
                           ),
                         ),
                     ],
@@ -186,8 +198,7 @@ class _ReportSheetState extends State<ReportSheet> {
                     label: LocaleKeys.reportSheetCallSupport.tr(),
                     variant: TcButtonVariant.danger,
                     icon: AppIcons.phone,
-                    // Needs the support phone number.
-                    onPressed: () {},
+                    onPressed: _showNotAvailable,
                   ),
                 ),
                 TcButton(

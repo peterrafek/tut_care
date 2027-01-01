@@ -26,6 +26,17 @@ class LocationPermissionView extends StatelessWidget {
     Navigator.of(context).pushNamed(RouteNames.yourRequest);
   }
 
+  /// Returns to C20 · Request a person, which has the address field and opens
+  /// it when it gets `true`.
+  void _typeAddress(BuildContext context) {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop(true);
+    } else {
+      navigator.pushReplacementNamed(RouteNames.requestPerson);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
@@ -96,8 +107,7 @@ class LocationPermissionView extends StatelessWidget {
                     TcButton(
                       label: LocaleKeys.locationPermissionTypeAddress.tr(),
                       variant: TcButtonVariant.tertiary,
-                      // The address entry screen isn't built yet.
-                      onPressed: () {},
+                      onPressed: () => _typeAddress(context),
                     ),
                   ],
                 ),

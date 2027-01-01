@@ -10,6 +10,7 @@ import 'package:tut_care/core/widgets/widgets.dart';
 import 'package:tut_care/presention/notifications/views/notifications_view.dart';
 import 'package:tut_care/presention/request/booking_status/views/booking_status_view.dart';
 import 'package:tut_care/presention/payment/payment_method/views/payment_view.dart';
+import 'package:tut_care/presention/request/your_request/views/your_request_view.dart';
 import 'package:tut_care/presention/request/service_complete/views/service_complete_view.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -350,13 +351,21 @@ void main() {
       },
     );
 
-    testWidgets('the other notifications stay on the list', (tester) async {
-      await _open(tester, route: RouteNames.notifications);
-      await tester.tap(find.text('Booking confirmed'));
-      await settle(tester);
-      expect(find.byType(ServiceCompleteView), findsNothing);
-      expect(find.byType(NotificationsView), findsOneWidget);
-    });
+    for (final (title, screen) in [
+      ('Kareem sent a counteroffer', YourRequestView),
+      ('Peter accepted your price', YourRequestView),
+      ('Booking confirmed', BookingStatusView),
+    ]) {
+      testWidgets('"$title" opens $screen and Back returns', (tester) async {
+        await _open(tester, route: RouteNames.notifications);
+        await tester.tap(find.text(title));
+        await settle(tester);
+        expect(find.byType(screen), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('Back').hitTestable().first);
+        await settle(tester);
+        expect(find.byType(NotificationsView), findsOneWidget);
+      });
+    }
 
     testWidgets('Continue to payment opens Payment with the fare', (
       tester,

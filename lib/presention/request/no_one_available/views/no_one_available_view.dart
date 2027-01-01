@@ -1,10 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/availability/not_available.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../request_navigation.dart';
 
 /// "No one is available yet": shown while a request has no offers.
 ///
@@ -49,25 +52,31 @@ class NoOneAvailableView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: _buttonGap * scale,
                       children: [
-                        // None of the four has an API or screen behind it yet.
                         TcButton(
                           label: LocaleKeys.noOneAvailableKeepWaiting.tr(),
-                          onPressed: () {},
+                          // C23 · Your request, where offers arrive.
+                          onPressed: () => Navigator.of(
+                            context,
+                          ).pushReplacementNamed(RouteNames.yourRequest),
                         ),
                         TcButton(
                           label: LocaleKeys.noOneAvailableRaisePrice.tr(),
                           variant: TcButtonVariant.secondary,
-                          onPressed: () {},
+                          // The price is on C20, with the rest of the request.
+                          onPressed: () => backToRequestPerson(context),
                         ),
                         TcButton(
                           label: LocaleKeys.noOneAvailableSchedule.tr(),
                           variant: TcButtonVariant.secondary,
-                          onPressed: () {},
+                          // Choosing a time isn't designed yet.
+                          onPressed: () => showNotAvailable(context),
                         ),
                         TcButton(
                           label: LocaleKeys.noOneAvailableCancel.tr(),
                           variant: TcButtonVariant.tertiary,
-                          onPressed: () {},
+                          onPressed: () => Navigator.of(
+                            context,
+                          ).pushReplacementNamed(RouteNames.requestCancelled),
                         ),
                       ],
                     ),

@@ -85,7 +85,7 @@
     "offer2FirstName": "كريم",
     "offer2Initials": "ب ش",
     "offer2Meta": "٤٫٦ · ٥٨ تقييمًا · ٣ كم",
-    "offer2Counter": "١٠٠ ج.م (عرضك ٨٠)",
+    "offer2Counter": "١٠٠ ج.م (عرضك {})",
     "offer2Accept": "قبول ١٠٠ ج.م"
   },
   "requestPerson": {

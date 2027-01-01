@@ -5,12 +5,18 @@ sealed class PaymentIntent {}
 
 /// The screen opened. [amount] is what the previous screen passed on; when it
 /// is null the trip fare comes from the payment service. [afterFailure] is
-/// true when a payment just failed and the client chose another method.
+/// true when a payment just failed and the client chose another method, [cash]
+/// when they chose cash instead.
 class StartPaymentIntent extends PaymentIntent {
-  StartPaymentIntent({this.amount, this.afterFailure = false});
+  StartPaymentIntent({
+    this.amount,
+    this.afterFailure = false,
+    this.cash = false,
+  });
 
   final PaymentAmount? amount;
   final bool afterFailure;
+  final bool cash;
 }
 
 /// The client tapped a payment method row (InstaPay, Fawry, Cash; for Visa

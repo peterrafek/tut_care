@@ -27,7 +27,7 @@ class OfferCard extends StatelessWidget {
     required this.statusValue,
     required this.actions,
     required this.viewProfileLabel,
-    this.onViewProfile,
+    required this.onViewProfile,
   });
 
   final String initials;
@@ -40,7 +40,7 @@ class OfferCard extends StatelessWidget {
   final String statusValue;
   final List<OfferAction> actions;
   final String viewProfileLabel;
-  final VoidCallback? onViewProfile;
+  final VoidCallback onViewProfile;
 
   static const double _avatarSize = 56;
   static const double _starSize = 16;
@@ -144,7 +144,7 @@ class OfferCard extends StatelessWidget {
               contentGap: TcSpacing.s4,
               minHeight: TcSizes.touchMin,
               labelStyle: text.labelMedium,
-              onPressed: onViewProfile ?? () {},
+              onPressed: onViewProfile,
             ),
           ],
         ),

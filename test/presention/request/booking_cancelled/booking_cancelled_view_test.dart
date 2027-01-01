@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart' show TcSizes;
 import 'package:tut_care/core/widgets/widgets.dart';
+import 'package:tut_care/presention/request/your_request/views/your_request_view.dart';
+import 'package:tut_care/presention/home/views/home_view.dart';
 import 'package:tut_care/presention/request/booking_cancelled/views/booking_cancelled_view.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -229,13 +231,20 @@ void main() {
       expect(find.byType(BookingCancelledView), findsNothing);
     });
 
-    testWidgets('the two buttons do nothing yet', (tester) async {
+    testWidgets('Send again opens Your request', (tester) async {
       await _open(tester);
-      for (final l in _en.sublist(4)) {
-        await tester.tap(find.text(l));
-        await tester.pump();
-        expect(find.byType(BookingCancelledView), findsOneWidget);
-      }
+      await tester.tap(find.text(_en[4]));
+      await settle(tester);
+      expect(find.byType(YourRequestView), findsOneWidget);
+      expect(find.byType(BookingCancelledView), findsNothing);
+    });
+
+    testWidgets('Back to home opens Home', (tester) async {
+      await _open(tester);
+      await tester.tap(find.text(_en[5]));
+      await settle(tester);
+      expect(find.byType(HomeView), findsOneWidget);
+      expect(find.byType(BookingCancelledView), findsNothing);
     });
 
     testWidgets('the title is a header and targets are 48 or more', (

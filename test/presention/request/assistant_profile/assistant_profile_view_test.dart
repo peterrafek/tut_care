@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart';
+import 'package:tut_care/presention/request/booking_status/views/booking_status_view.dart';
 import 'package:tut_care/presention/request/assistant_profile/views/assistant_profile_view.dart';
 import 'package:tut_care/presention/request/counteroffer/views/counteroffer_sheet.dart';
 import 'package:tut_care/presention/request/your_request/views/your_request_view.dart';
@@ -546,14 +547,14 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Accept Peter · 80 EGP waits for the offers API and stays', (
+    testWidgets('Accept Peter · 80 EGP opens the booking', (
       tester,
     ) async {
       await _open(tester);
       await tester.tap(find.text('Accept Peter · 80 EGP'));
       await settle(tester);
 
-      expect(find.byType(AssistantProfileView), findsOneWidget);
+      expect(find.byType(BookingStatusView), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

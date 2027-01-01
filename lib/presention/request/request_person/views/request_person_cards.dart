@@ -233,6 +233,7 @@ class RequestWhereCard extends StatelessWidget {
     required this.tileSource,
     required this.mapCenter,
     required this.addressController,
+    required this.addressFocus,
     required this.fieldLabel,
     required this.fieldHint,
     required this.listeningLabel,
@@ -251,6 +252,7 @@ class RequestWhereCard extends StatelessWidget {
   final MapTileSource tileSource;
   final LatLng mapCenter;
   final TextEditingController addressController;
+  final FocusNode addressFocus;
   final String fieldLabel;
   final String fieldHint;
 
@@ -369,6 +371,7 @@ class RequestWhereCard extends StatelessWidget {
               children: [
                 TcTextField(
                   controller: addressController,
+                  focusNode: addressFocus,
                   label: fieldLabel,
                   hint: fieldHint,
                   helperText: addressListening ? listeningLabel : null,

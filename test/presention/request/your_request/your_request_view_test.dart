@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
+import 'package:tut_care/presention/request/no_one_available/views/no_one_available_view.dart';
 import 'package:tut_care/presention/request/assistant_profile/views/assistant_profile_view.dart';
 import 'package:tut_care/presention/request/booking_status/views/booking_status_view.dart';
 import 'package:tut_care/presention/request/counteroffer/views/counteroffer_sheet.dart';
@@ -302,18 +303,71 @@ void main() {
       expect(find.byType(CounterofferSheet), findsOneWidget);
     });
 
-    testWidgets('Decline and the second Accept do nothing yet', (
+    testWidgets('Decline removes the offer; after the last, no one is there', (
       tester,
     ) async {
       await _open(tester);
       await tester.tap(find.text('Decline').first);
-      await tester.pump();
-      await tester.ensureVisible(find.text('Accept').last);
-      await tester.tap(find.text('Accept').last);
-      await tester.pump();
-      expect(find.byType(YourRequestView), findsOneWidget);
-      expect(find.byType(BookingStatusView), findsNothing);
+      await settle(tester);
+      expect(find.byType(OfferCard), findsOneWidget);
+      expect(find.text('Peter Sherif'), findsNothing);
+      expect(find.text('Kareem Mohamed'), findsOneWidget);
+      await tester.ensureVisible(find.text('Decline'));
+      await tester.tap(find.text('Decline'));
+      await settle(tester);
+      expect(find.byType(NoOneAvailableView), findsOneWidget);
+      expect(find.byType(YourRequestView), findsNothing);
     });
+
+    testWidgets("Kareem's booking and profile are not available yet", (
+      tester,
+    ) async {
+      await _open(tester);
+      for (final label in ['Accept', 'View profile & reviews']) {
+        await tester.ensureVisible(find.text(label).last);
+        await tester.tap(find.text(label).last);
+        await settle(tester);
+        expect(find.text('Not available in this app yet'), findsOneWidget);
+        expect(find.byType(YourRequestView), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
+        await settle(tester);
+      }
+    });
+
+    for (final (locale, before, after, send) in [
+      (
+        const Locale('en'),
+        '100 EGP (you offered 80)',
+        '100 EGP (you offered 90)',
+        'Send 90 EGP counteroffer',
+      ),
+      (
+        const Locale('ar'),
+        '١٠٠ ج.م (عرضك ٨٠)',
+        '١٠٠ ج.م (عرضك ٩٠)',
+        '٩٠',
+      ),
+    ]) {
+      testWidgets('a counteroffer shows the new price ($locale)', (
+        tester,
+      ) async {
+        await _open(tester, locale: locale);
+        final copy = locale.languageCode == 'ar' ? _ar : _en;
+        expect(find.text(before), findsOneWidget);
+        await tester.ensureVisible(find.text(copy[11]));
+        await tester.tap(find.text(copy[11]));
+        await settle(tester);
+        await tester.tap(
+          find.descendant(
+            of: find.byType(TcButton),
+            matching: find.textContaining(send),
+          ),
+        );
+        await settle(tester);
+        expect(find.byType(CounterofferSheet), findsNothing);
+        expect(find.text(after), findsOneWidget);
+      });
+    }
 
     for (final (locale, cancel) in [
       (const Locale('en'), _en[12]),
@@ -339,6 +393,7 @@ void main() {
       setScreenSize(tester, const Size(390, 844));
       await pumpApp(tester, initialRoute: RouteNames.requestPerson);
       await tester.enterText(find.byType(TextField).first, 'Read my mail');
+      await tester.pump();
       for (var i = 0; i < 2; i++) {
         await tester.tap(find.textContaining('Send request'));
         await settle(tester);

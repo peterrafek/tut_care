@@ -11,6 +11,7 @@ import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
 import 'package:tut_care/presention/home/views/home_view.dart';
+import 'package:tut_care/presention/request/booking_status/views/booking_status_view.dart';
 import 'package:tut_care/presention/trip_map/views/trip_map_view.dart';
 import 'package:tut_care/presention/trip_map/views_model/trip_route.dart';
 
@@ -182,9 +183,8 @@ void main() {
     ) async {
       await _open(tester);
       expect(find.byType(FlutterMap), findsOneWidget);
-      final lines = tester
-          .widget<PolylineLayer>(find.byType(PolylineLayer))
-          .polylines;
+      final lines =
+          tester.widget<PolylineLayer>(find.byType(PolylineLayer)).polylines;
       final route = TripRoute.designSample();
       expect(lines, hasLength(route.segments.length));
       expect(lines.map((l) => l.color).toSet(), hasLength(3));
@@ -195,9 +195,8 @@ void main() {
       tester,
     ) async {
       await _open(tester);
-      final markers = tester
-          .widget<MarkerLayer>(find.byType(MarkerLayer))
-          .markers;
+      final markers =
+          tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers;
       expect(markers, hasLength(4));
       final route = TripRoute.designSample();
       expect(markers[0].point, route.start);
@@ -245,11 +244,11 @@ void main() {
       expect(find.byType(HomeView), findsOneWidget);
     });
 
-    testWidgets('Your booking does nothing yet', (tester) async {
+    testWidgets('Your booking opens the booking', (tester) async {
       await _open(tester);
       await tester.tap(find.text('Your booking'));
       await settle(tester);
-      expect(find.byType(TripMapView), findsOneWidget);
+      expect(find.byType(BookingStatusView), findsOneWidget);
     });
   });
 

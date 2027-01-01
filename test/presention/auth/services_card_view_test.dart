@@ -236,7 +236,7 @@ void main() {
       expect(services.servicesCards.scanCalls, 1);
     });
 
-    testWidgets('Continue is on and stays on the screen for now', (
+    testWidgets('Continue is on and says the next step is not available', (
       tester,
     ) async {
       await _open(tester);
@@ -248,6 +248,7 @@ void main() {
       await tester.tap(find.text('Continue'));
       await settle(tester);
       expect(find.byType(ServicesCardView), findsOneWidget);
+      expect(find.text('Not available in this app yet'), findsOneWidget);
     });
 
     testWidgets('Back closes the screen', (tester) async {

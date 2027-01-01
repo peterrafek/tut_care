@@ -7,6 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart' show TcSizes;
 import 'package:tut_care/core/widgets/widgets.dart';
+import 'package:tut_care/presention/request/your_request/views/your_request_view.dart';
+import 'package:tut_care/presention/request/request_person/views/request_person_view.dart';
+import 'package:tut_care/presention/request/request_cancelled/views/request_cancelled_view.dart';
 import 'package:tut_care/presention/request/no_one_available/views/no_one_available_view.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -238,13 +241,27 @@ void main() {
       expect(find.byType(NoOneAvailableView), findsNothing);
     });
 
-    testWidgets('the four actions do nothing yet', (tester) async {
+    for (final (i, screen) in [
+      (3, YourRequestView),
+      (4, RequestPersonView),
+      (6, RequestCancelledView),
+    ]) {
+      testWidgets('${_en[i]} opens $screen', (tester) async {
+        await setUpServices(tester);
+        await _open(tester);
+        await tester.tap(find.text(_en[i]));
+        await settle(tester);
+        expect(find.byType(screen), findsOneWidget);
+        expect(find.byType(NoOneAvailableView), findsNothing);
+      });
+    }
+
+    testWidgets('scheduling is not available yet', (tester) async {
       await _open(tester);
-      for (final label in _en.sublist(3)) {
-        await tester.tap(find.text(label));
-        await tester.pump();
-        expect(find.byType(NoOneAvailableView), findsOneWidget, reason: label);
-      }
+      await tester.tap(find.text(_en[5]));
+      await settle(tester);
+      expect(find.byType(NoOneAvailableView), findsOneWidget);
+      expect(find.text('Not available in this app yet'), findsOneWidget);
     });
   });
 

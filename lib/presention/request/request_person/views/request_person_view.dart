@@ -46,6 +46,7 @@ class _RequestPersonScreen extends StatefulWidget {
 class _RequestPersonScreenState extends State<_RequestPersonScreen> {
   final TextEditingController _description = TextEditingController();
   final TextEditingController _address = TextEditingController();
+  final FocusNode _addressFocus = FocusNode();
   final MapController _mapController = MapController();
   final MapTileSource _tileSource = getIt<MapTileSource>();
 
@@ -55,6 +56,7 @@ class _RequestPersonScreenState extends State<_RequestPersonScreen> {
   void dispose() {
     _description.dispose();
     _address.dispose();
+    _addressFocus.dispose();
     _mapController.dispose();
     super.dispose();
   }
@@ -100,10 +102,16 @@ class _RequestPersonScreenState extends State<_RequestPersonScreen> {
       case MessageEffect(:final message):
         _showMessage(context, message);
       case OpenRouteEffect(:final routeName):
-        Navigator.of(context).pushNamed(routeName);
+        _open(routeName);
       case null:
         break;
     }
+  }
+
+  Future<void> _open(String routeName) async {
+    // "Type an address instead" on C08 returns here with `true`.
+    final typeAddress = await Navigator.of(context).pushNamed(routeName);
+    if (typeAddress == true && mounted) _addressFocus.requestFocus();
   }
 
   void _showMessage(BuildContext context, RequestPersonMessage message) {
@@ -259,6 +267,7 @@ class _RequestPersonScreenState extends State<_RequestPersonScreen> {
                                     tileSource: _tileSource,
                                     mapCenter: _mapCenter,
                                     addressController: _address,
+                                    addressFocus: _addressFocus,
                                     fieldLabel: LocaleKeys
                                         .requestPersonChangeLocation
                                         .tr(),

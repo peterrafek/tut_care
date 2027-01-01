@@ -54,6 +54,7 @@ class PaymentView extends StatelessWidget {
           intent: StartPaymentIntent(
             amount: args.amount,
             afterFailure: args.afterFailure,
+            cash: args.cash,
           ),
         ),
       child: const _PaymentBody(),
@@ -96,7 +97,11 @@ class _PaymentBody extends StatelessWidget {
       // Replaces this screen: Back from "All done" can't return to Payment.
       await navigator.pushReplacementNamed(
         RouteNames.paymentDone,
-        arguments: PaymentDoneArgs(amount: amount),
+        arguments: PaymentDoneArgs(
+          amount: amount,
+          methodLabel: label,
+          paidAt: DateTime.now(),
+        ),
       );
       return;
     }

@@ -33,6 +33,10 @@ class PaymentCubit extends Cubit<PaymentState> {
         emit(_initial(_service, intent.amount ?? _service.tripFare));
         if (intent.afterFailure) {
           await doIntent(intent: PaymentFailedEntryIntent());
+        } else if (intent.cash) {
+          await doIntent(
+            intent: SelectPaymentMethodIntent(method: PaymentMethod.cash),
+          );
         }
       case SelectPaymentMethodIntent():
         if (intent.method == PaymentMethod.visa) {

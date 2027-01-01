@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/availability/not_available.dart';
 import '../../../core/constans/app_icons.dart';
 import '../../../core/di/di.dart';
 import '../../../core/l10n/locale_keys.dart';
@@ -614,11 +615,11 @@ class _CallButton extends StatelessWidget {
       button: true,
       label: LocaleKeys.toPickupCallSemantics.tr(),
       excludeSemantics: true,
-      // Calling isn't linked from here yet.
-      onTap: () {},
+      // Needs the client's number, from the API.
+      onTap: () => showNotAvailable(context),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () {},
+        onTap: () => showNotAvailable(context),
         child: SizedBox.square(
           // The circle is 46; the tap area is at least 48.
           dimension: size < TcSizes.touchMin ? TcSizes.touchMin : size,

@@ -4,8 +4,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/accessibility/tc_focus_on_open.dart';
+import '../../../../core/availability/not_available.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/l10n/tc_digits.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../home/views/back_to_home.dart';
@@ -17,17 +19,25 @@ import '../../payment_data/payment_route_args.dart';
 /// A check in a circle, the thanks, and a card with the amount, method, date
 /// and reference; Done and View receipt are pinned below.
 ///
-/// The amount comes from [args] (the design's sample, 80 EGP, without them);
-/// the method, date and reference show the design's placeholders until
-/// payments come from an API.
+/// The amount, method and date come from [args] (without them, the design's
+/// sample and placeholders). The reference shows the design's placeholder
+/// until payments come from an API.
 ///
 /// Done, the app bar's back arrow and the system Back all leave the payment
 /// flow for Home, closing Payment and Service complete with it, so the trip
-/// can't be paid for twice. View receipt has no screen yet and does nothing.
+/// can't be paid for twice. View receipt has no screen yet, and says so.
 class PaymentDoneView extends StatelessWidget {
   const PaymentDoneView({super.key, this.args});
 
   final PaymentDoneArgs? args;
+
+  /// "January 1, 2027 4:30 PM", in the app language.
+  String? _paidAt(BuildContext context) {
+    final paidAt = args?.paidAt;
+    if (paidAt == null) return null;
+    final format = DateFormat.yMMMMd(context.locale.toString()).add_jm();
+    return context.localDigits(format.format(paidAt));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -119,11 +129,14 @@ class PaymentDoneView extends StatelessWidget {
                                     ),
                                     (
                                       LocaleKeys.paymentDoneMethodLabel.tr(),
-                                      LocaleKeys.paymentDoneMethodValue.tr(),
+                                      args?.methodLabel ??
+                                          LocaleKeys.paymentDoneMethodValue
+                                              .tr(),
                                     ),
                                     (
                                       LocaleKeys.paymentDoneDateLabel.tr(),
-                                      LocaleKeys.paymentDoneDateValue.tr(),
+                                      _paidAt(context) ??
+                                          LocaleKeys.paymentDoneDateValue.tr(),
                                     ),
                                     (
                                       LocaleKeys.paymentDoneReferenceLabel.tr(),
@@ -154,7 +167,7 @@ class PaymentDoneView extends StatelessWidget {
                       TcButton(
                         label: LocaleKeys.paymentDoneViewReceipt.tr(),
                         variant: TcButtonVariant.secondary,
-                        onPressed: () {},
+                        onPressed: () => showNotAvailable(context),
                       ),
                     ],
                   ),

@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart' show TcSizes;
 import 'package:tut_care/core/widgets/widgets.dart';
+import 'package:tut_care/presention/request/request_person/views/request_person_view.dart';
+import 'package:tut_care/presention/home/views/home_view.dart';
 import 'package:tut_care/presention/request/request_cancelled/views/request_cancelled_view.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -182,13 +184,33 @@ void main() {
   });
 
   group('Behaviour and accessibility', () {
-    testWidgets('the buttons do nothing yet', (tester) async {
+    testWidgets('a new request starts empty, and Back goes Home', (
+      tester,
+    ) async {
+      await setUpServices(tester);
+      setScreenSize(tester, const Size(390, 844));
+      await pumpApp(tester, initialRoute: RouteNames.home);
+      final navigator =
+          tester.state<NavigatorState>(find.byType(Navigator).first);
+      navigator.pushNamed(RouteNames.requestPerson);
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).first, 'The old one');
+      navigator.pushNamed(RouteNames.requestCancelled);
+      await settle(tester);
+      await tester.tap(find.text(_en[2]));
+      await settle(tester);
+      expect(find.byType(RequestPersonView), findsOneWidget);
+      expect(find.text('The old one'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.byType(HomeView), findsOneWidget);
+    });
+
+    testWidgets('Back to home opens Home', (tester) async {
       await _open(tester);
-      for (final l in _en.sublist(2)) {
-        await tester.tap(find.text(l));
-        await tester.pump();
-        expect(find.byType(RequestCancelledView), findsOneWidget);
-      }
+      await tester.tap(find.text(_en[3]));
+      await settle(tester);
+      expect(find.byType(HomeView), findsOneWidget);
     });
 
     testWidgets('the title is a header and targets are 48 or more', (

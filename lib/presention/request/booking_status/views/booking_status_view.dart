@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/availability/not_available.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/router/route_names.dart';
@@ -64,9 +65,8 @@ class BookingStatusView extends StatelessWidget {
                                 meta: booking.assistantMeta,
                                 callLabel: booking.callLabel,
                                 messageLabel: booking.messageLabel,
-                                // Needs a phone number and chat, which
-                                // don't exist yet.
-                                onCall: () {},
+                                // Needs a phone number, from the API.
+                                onCall: () => showNotAvailable(context),
                                 // I08 · Follow-up conversation.
                                 onMessage: () => Navigator.of(
                                   context,
@@ -84,12 +84,12 @@ class BookingStatusView extends StatelessWidget {
                                 label: booking.meetingLabel,
                                 value: booking.meetingValue,
                               ),
-                              // Neither has a screen designed yet.
                               TcListRow(
                                 leadingIcon: AppIcons.upload,
                                 title: booking.shareTitle,
                                 subtitle: booking.shareSubtitle,
-                                onTap: () {},
+                                // What is shared isn't designed yet.
+                                onTap: () => showNotAvailable(context),
                               ),
                               TcListRow(
                                 leadingIcon: AppIcons.alert,
@@ -119,15 +119,16 @@ class BookingStatusView extends StatelessWidget {
                     TcButton(
                       label: booking.callLabel,
                       icon: AppIcons.phone,
-                      // Needs a phone number.
-                      onPressed: () {},
+                      onPressed: () => showNotAvailable(context),
                     ),
                     TcButton(
                       label: booking.cancelLabel,
                       variant: TcButtonVariant.tertiary,
                       // Cancelling needs a confirmation step that isn't
                       // designed yet.
-                      onPressed: () {},
+                      // There is no confirmation in the design, and nothing to
+                      // cancel until bookings come from the API.
+                      onPressed: () => showNotAvailable(context),
                     ),
                   ],
                 ),

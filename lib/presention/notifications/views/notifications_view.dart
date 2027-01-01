@@ -54,13 +54,8 @@ class NotificationsView extends StatelessWidget {
                               leadingIcon: item.icon,
                               title: item.title,
                               subtitle: item.meta,
-                              // Only "Service complete" has a screen designed so far.
-                              onTap: () {
-                                final route = item.route;
-                                if (route != null) {
-                                  Navigator.of(context).pushNamed(route);
-                                }
-                              },
+                              onTap: () =>
+                                  Navigator.of(context).pushNamed(item.route),
                             ),
                           ),
                       ],

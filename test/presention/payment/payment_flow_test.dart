@@ -160,10 +160,19 @@ void main() {
       expectHome(tester);
     });
 
-    testWidgets('View receipt does nothing yet', (tester) async {
+    testWidgets('View receipt is not available yet', (tester) async {
       await paid(tester);
       await tapText(tester, 'View receipt');
       expect(find.byType(PaymentDoneView), findsOneWidget);
+      expect(find.text('Not available in this app yet'), findsOneWidget);
+    });
+
+    testWidgets('it shows how and when it was paid', (tester) async {
+      await paid(tester);
+      expect(find.text('Card ending 4421'), findsOneWidget);
+      expect(find.textContaining('${DateTime.now().year}'), findsOneWidget);
+      expect(find.text('[PAYMENT METHOD]'), findsNothing);
+      expect(find.text('[DATE, TIME]'), findsNothing);
     });
   });
 

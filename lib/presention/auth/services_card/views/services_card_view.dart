@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/availability/not_available.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
@@ -15,7 +16,7 @@ import '../views_model/services_card_state.dart';
 ///
 /// "+ Services Card" chooses a photo of the card from the gallery; "Or scan
 /// services Card" takes one with the camera. Continue is pinned below; the
-/// step after it isn't designed yet, so it does nothing for now.
+/// step after it isn't designed yet, and it says so.
 class ServicesCardView extends StatelessWidget {
   const ServicesCardView({super.key});
 
@@ -111,7 +112,7 @@ class _ServicesCardBody extends StatelessWidget {
                       child: TcButton(
                         label: LocaleKeys.servicesCardContinue.tr(),
                         // The next step isn't designed yet.
-                        onPressed: () {},
+                        onPressed: () => showNotAvailable(context),
                       ),
                     ),
                   ),

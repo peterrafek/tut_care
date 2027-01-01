@@ -2,10 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/availability/not_available.dart';
 import '../../../core/constans/app_icons.dart';
 import '../../../core/di/di.dart';
 import '../../../core/l10n/locale_keys.dart';
 import '../../../core/map/map_tile_source.dart';
+import '../../../core/router/route_names.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../trip_map/views/trip_route_map.dart';
@@ -254,8 +256,9 @@ class _PickupPanel extends StatelessWidget {
                   label: LocaleKeys.toPickupArrived.tr(),
                   colors: colors,
                   minHeight: _buttonHeight,
-                  // The trip isn't started from here yet.
-                  onPressed: () {},
+                  // The trip itself.
+                  onPressed: () => Navigator.of(context)
+                      .pushReplacementNamed(RouteNames.inTrip),
                 ),
               ],
             ),
@@ -380,11 +383,11 @@ class _RoundButton extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      // Call and message aren't linked from here yet.
-      onTap: () {},
+      // Both need the client's number, from the API.
+      onTap: () => showNotAvailable(context),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () {},
+        onTap: () => showNotAvailable(context),
         child: SizedBox.square(
           dimension: size,
           child: DecoratedBox(
@@ -435,8 +438,8 @@ class _ClientRow extends StatelessWidget {
     final cancel = _OutlinedPillButton(
       label: LocaleKeys.toPickupCancel.tr(),
       colors: colors,
-      // Cancelling isn't linked from here yet.
-      onPressed: () {},
+      // Cancelling isn't designed yet.
+      onPressed: () => showNotAvailable(context),
     );
 
     return LayoutBuilder(

@@ -24,8 +24,8 @@ import '../../../request/service_complete/views/service_parts.dart'
 ///
 /// When the Payment screen is underneath ([PaymentFailedArgs.fromPayment]),
 /// the three buttons close this screen and tell Payment what to do, so there
-/// is only ever one Payment screen. Opened any other way, "Choose another
-/// method" opens Payment and the other two do nothing yet.
+/// is only ever one Payment screen. Opened any other way, they open Payment,
+/// with cash or another method selected when that was chosen.
 class PaymentFailedView extends StatelessWidget {
   const PaymentFailedView({super.key, this.args});
 
@@ -134,17 +134,20 @@ class PaymentFailedView extends StatelessWidget {
     );
   }
 
-  /// Closes this screen and tells Payment what to do; opened without a
-  /// Payment underneath, "Choose another method" opens one and the other two
-  /// have no destination yet.
+  /// Closes this screen and tells Payment what to do; without a Payment
+  /// underneath it opens one.
   void _choose(BuildContext context, PaymentFailedChoice choice) {
     final navigator = Navigator.of(context);
     if (args?.fromPayment ?? false) {
       navigator.pop(choice);
-    } else if (choice == PaymentFailedChoice.chooseAnother) {
-      navigator.pushNamed(
+    } else {
+      navigator.pushReplacementNamed(
         RouteNames.payment,
-        arguments: const PaymentArgs(afterFailure: true),
+        arguments: PaymentArgs(
+          amount: args?.amount,
+          afterFailure: choice == PaymentFailedChoice.chooseAnother,
+          cash: choice == PaymentFailedChoice.payCash,
+        ),
       );
     }
   }

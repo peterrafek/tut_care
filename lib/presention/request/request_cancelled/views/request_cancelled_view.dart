@@ -5,6 +5,8 @@ import '../../../../core/constans/app_icons.dart';
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../home/views/back_to_home.dart';
+import '../../request_navigation.dart';
 
 /// "Request cancelled": confirms nothing was charged after a cancel.
 ///
@@ -49,16 +51,14 @@ class RequestCancelledView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: _buttonGap * scale,
                   children: [
-                    // Neither has a destination yet: the request form and
-                    // the home screen aren't reachable from here by design.
                     TcButton(
                       label: LocaleKeys.requestCancelledNewRequest.tr(),
-                      onPressed: () {},
+                      onPressed: () => startNewRequest(context),
                     ),
                     TcButton(
                       label: LocaleKeys.requestCancelledBackHome.tr(),
                       variant: TcButtonVariant.secondary,
-                      onPressed: () {},
+                      onPressed: () => backToHome(context),
                     ),
                   ],
                 ),

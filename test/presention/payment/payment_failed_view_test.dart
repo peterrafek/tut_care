@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart' show TcSizes;
 import 'package:tut_care/core/widgets/widgets.dart';
+import 'package:tut_care/presention/payment/payment_method/views/payment_parts.dart';
 import 'package:tut_care/presention/payment/payment_failed/views/payment_failed_view.dart';
 import 'package:tut_care/presention/payment/payment_method/views/payment_view.dart';
 import 'package:tut_care/presention/request/service_complete/views/service_parts.dart'
@@ -266,14 +267,18 @@ void main() {
       expect(find.byType(PaymentFailedView), findsNothing);
     });
 
-    testWidgets('Try again and Pay in cash do nothing yet', (tester) async {
-      await _open(tester);
-      for (final l in [_en[8], _en[10]]) {
-        await tester.tap(find.text(l));
-        await tester.pump();
-        expect(find.byType(PaymentFailedView), findsOneWidget, reason: l);
-      }
-    });
+    for (final (i, method) in [(8, 'Visa •••• 4421'), (10, 'Cash')]) {
+      testWidgets('${_en[i]} opens Payment with $method', (tester) async {
+        await _open(tester);
+        await tester.tap(find.text(_en[i]));
+        await settle(tester);
+        expect(find.byType(PaymentFailedView), findsNothing);
+        final selected = tester
+            .widgetList<PaymentMethodTile>(find.byType(PaymentMethodTile))
+            .where((tile) => tile.selected);
+        expect(selected.map((tile) => tile.title), [method]);
+      });
+    }
 
     testWidgets('Choose another method opens Payment', (tester) async {
       await _open(tester);

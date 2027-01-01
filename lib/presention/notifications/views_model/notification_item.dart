@@ -11,7 +11,7 @@ class NotificationItem {
     required this.icon,
     required this.title,
     required this.meta,
-    this.route,
+    required this.route,
   });
 
   /// The design's notifications, until they come from the API.
@@ -20,16 +20,19 @@ class NotificationItem {
           icon: AppIcons.users,
           title: LocaleKeys.notificationsItem1Title.tr(),
           meta: LocaleKeys.notificationsItem1Meta.tr(),
+          route: RouteNames.yourRequest,
         ),
         NotificationItem(
           icon: AppIcons.check,
           title: LocaleKeys.notificationsItem2Title.tr(),
           meta: LocaleKeys.notificationsItem2Meta.tr(),
+          route: RouteNames.yourRequest,
         ),
         NotificationItem(
           icon: AppIcons.calendar,
           title: LocaleKeys.notificationsItem3Title.tr(),
           meta: LocaleKeys.notificationsItem3Meta.tr(),
+          route: RouteNames.bookingStatus,
         ),
         NotificationItem(
           icon: AppIcons.check,
@@ -46,6 +49,6 @@ class NotificationItem {
   /// Details and how long ago, e.g. "100 EGP · 2 min ago".
   final String meta;
 
-  /// The screen the notification opens, or null while it has none designed.
-  final String? route;
+  /// The screen the notification opens.
+  final String route;
 }

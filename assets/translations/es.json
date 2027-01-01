@@ -85,7 +85,7 @@
     "offer2FirstName": "Kareem",
     "offer2Initials": "PS",
     "offer2Meta": "4,6 · 58 reseñas · 3 km",
-    "offer2Counter": "100 EGP (ofreciste 80)",
+    "offer2Counter": "100 EGP (ofreciste {})",
     "offer2Accept": "Aceptar"
   },
   "requestPerson": {

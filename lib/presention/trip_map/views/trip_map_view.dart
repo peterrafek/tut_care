@@ -7,6 +7,7 @@ import '../../../core/constans/app_images.dart';
 import '../../../core/di/di.dart';
 import '../../../core/map/map_tile_source.dart';
 import '../../../core/l10n/locale_keys.dart';
+import '../../../core/router/route_names.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../views_model/trip_info.dart';
@@ -246,8 +247,9 @@ class _TripPanel extends StatelessWidget {
                       labelStyle: context.isRtl
                           ? TcTextStyles.english.labelLarge
                           : null,
-                      // The booking isn't linked from here yet.
-                      onPressed: () {},
+                      onPressed: () => Navigator.of(
+                        context,
+                      ).pushNamed(RouteNames.bookingStatus),
                     ),
                   ),
                 ],

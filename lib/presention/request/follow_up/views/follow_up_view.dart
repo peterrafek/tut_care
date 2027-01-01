@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/availability/not_available.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/theme/theme.dart';
@@ -39,6 +40,11 @@ class _FollowUpViewState extends State<FollowUpView> {
     super.dispose();
   }
 
+  /// Asking, typed or by voice, needs the AI, which isn't connected yet. What
+  /// was typed stays, and the microphone isn't opened.
+  void _ask() =>
+      showNotAvailable(context, message: LocaleKeys.liveAssistAskUnavailable);
+
   @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
@@ -71,7 +77,7 @@ class _FollowUpViewState extends State<FollowUpView> {
                             message: message,
                             // Playback needs the recording, which isn't
                             // stored yet.
-                            onPlay: () {},
+                            onPlay: () => showNotAvailable(context),
                           ),
                       ],
                     ),
@@ -91,9 +97,7 @@ class _FollowUpViewState extends State<FollowUpView> {
                   child: TcContentWidth(
                     child: _QuestionBar(
                       controller: _controller,
-                      // Asking needs the questions API and voice capture for
-                      // follow-ups, neither of which exists yet.
-                      onMic: () {},
+                      onAsk: _ask,
                     ),
                   ),
                 ),
@@ -109,10 +113,12 @@ class _FollowUpViewState extends State<FollowUpView> {
 /// The pill-shaped field for a new question and the round mic button after
 /// it.
 class _QuestionBar extends StatelessWidget {
-  const _QuestionBar({required this.controller, required this.onMic});
+  const _QuestionBar({required this.controller, required this.onAsk});
 
   final TextEditingController controller;
-  final VoidCallback onMic;
+
+  /// The microphone, or Send on the keyboard.
+  final VoidCallback onAsk;
 
   /// What Flutter keeps free for the caret.
   static const double _caret = 3;
@@ -155,6 +161,8 @@ class _QuestionBar extends StatelessWidget {
                 child: TextField(
                   controller: controller,
                   textInputAction: TextInputAction.send,
+                  // Keeps the keyboard and the text.
+                  onEditingComplete: onAsk,
                   style: text.bodyLarge.copyWith(color: colors.textPrimary),
                   decoration: InputDecoration(
                     hintText: tight ? null : hint,
@@ -193,14 +201,14 @@ class _QuestionBar extends StatelessWidget {
             Semantics(
               button: true,
               label: LocaleKeys.commonStartVoiceInput.tr(),
-              onTap: onMic,
+              onTap: onAsk,
               excludeSemantics: true,
               child: Material(
                 color: colors.bgBrand,
                 shape: const CircleBorder(),
                 child: InkWell(
                   customBorder: const CircleBorder(),
-                  onTap: onMic,
+                  onTap: onAsk,
                   child: SizedBox.square(
                     dimension: TcSizes.touchPrimary * size,
                     child: Center(

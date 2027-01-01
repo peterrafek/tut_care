@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../views_model/assistant_profile.dart';
@@ -21,7 +22,7 @@ class AssistantProfileView extends StatelessWidget {
 
   final AssistantProfile? profile;
 
-  /// Accepting an offer needs the offers API, so by default it does nothing.
+  /// By default it opens C28 · Booking status, as Accept on the offer does.
   final VoidCallback? onAccept;
 
   /// Figma: space between the stacked sections.
@@ -117,7 +118,10 @@ class AssistantProfileView extends StatelessWidget {
                     _OfferLine(summary: profile.offerSummary),
                     TcButton(
                       label: profile.acceptLabel,
-                      onPressed: onAccept ?? () {},
+                      onPressed: onAccept ??
+                          () => Navigator.of(
+                                context,
+                              ).pushNamed(RouteNames.bookingStatus),
                     ),
                   ],
                 ),
