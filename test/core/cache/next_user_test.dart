@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -31,12 +32,20 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late FakeServer server;
+  late Directory temp;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
     await configureDependencies();
     addTearDown(getIt.reset);
+
+    // The phone's temporary folder. Never the computer's own.
+    temp = await Directory.systemTemp.createTemp('next_user_test');
+    addTearDown(() => temp.delete(recursive: true));
+    getIt
+      ..unregister<CachedFiles>()
+      ..registerSingleton(CachedFiles(folders: () async => [temp]));
 
     server = FakeServer((request) {
       if (request.path != '/auth/otp/verify') {
@@ -97,6 +106,7 @@ void main() {
     }
     plans().trialEndsOn = DateTime(2027, 2);
     await getIt<PaymentService>().addCard(last4: '1111');
+    File('${temp.path}/scaled_mona.jpg').writeAsBytesSync([1, 2, 3]);
 
     // All of it is really there before anyone signs out.
     expect(plans().currentPlan, PlanId.plus);
@@ -105,6 +115,7 @@ void main() {
   }
 
   Future<void> expectNothingOfMona() async {
+    expect(temp.listSync(), isEmpty);
     expect(plans().activeSubscription, isNull);
     expect(plans().currentPlan, PlanId.free);
     expect(plans().hasSubscription, isFalse);
@@ -162,9 +173,6 @@ void main() {
   });
 
   test('after deleting the account', () async {
-    getIt
-      ..unregister<CachedFiles>()
-      ..registerSingleton(CachedFiles(folders: () async => const []));
     await useAsMona();
     await getIt<AccountRepository>().deleteAccount();
     await expectNothingOfMona();

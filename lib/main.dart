@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tut_care/core/accessibility/app_preferences_cubit.dart';
+import 'package:tut_care/core/cache/cached_files.dart';
 import 'package:tut_care/core/cache/local_user_data.dart';
 import 'package:tut_care/core/di/di.dart';
 import 'package:tut_care/core/global_cubit/global_cubit.dart';
@@ -26,6 +29,7 @@ void main() async {
   ]);
   Bloc.observer = MyBlocObserver();
   await configureDependencies();
+  unawaited(getIt.get<CachedFiles>().clearPicked());
   // Photos and documents on screen are kept decoded in memory.
   getIt.get<LocalUserData>().onClear(
         () => PaintingBinding.instance.imageCache

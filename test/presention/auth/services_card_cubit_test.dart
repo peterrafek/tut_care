@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tut_care/core/cache/cached_files.dart';
 import 'package:tut_care/core/l10n/locale_keys.dart';
 import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/presention/auth/services_card/views_model/services_card_cubit.dart';
@@ -123,7 +124,7 @@ void main() {
 
   test('the device picker scales the photo down to a readable size', () {
     expect(DeviceServicesCardPicker.maxSize, 1600);
-    expect(DeviceServicesCardPicker(), isA<ServicesCardPicker>());
+    expect(DeviceServicesCardPicker(CachedFiles()), isA<ServicesCardPicker>());
   });
 
   test('route and copy keys', () {

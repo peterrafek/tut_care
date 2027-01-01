@@ -31,7 +31,9 @@ class _Signed {
 
   File get photo => File('${folder.path}/photo.jpg');
 
-  static Future<_Signed> create() async {
+  static Future<_Signed> create({CachedFiles? files}) async {
+    final folder = await Directory.systemTemp.createTemp('account_test');
+    addTearDown(() => folder.delete(recursive: true));
     final fixture = await AuthFixture.create(
       (_) => FakeReply.fail(connectionError()),
       saved: {
@@ -41,6 +43,7 @@ class _Signed {
         ConstKeys.isArLanguage: true,
         ConstKeys.uiScale: 1.5,
       },
+      files: files ?? CachedFiles(folders: () async => [folder]),
     );
     await fixture.session.saveTokens(accessToken: 'A', refreshToken: 'R');
     await fixture.profile.saveAccount(phone: '+20100');
@@ -58,21 +61,13 @@ class _Signed {
       useLocal: true,
     );
     await subscriptions.subscribe(PlanId.plus, BillingPeriod.monthly).toList();
-    final folder = await Directory.systemTemp.createTemp('account_test');
-    addTearDown(() => folder.delete(recursive: true));
     final signed = _Signed(fixture, subscriptions, folder);
     await signed.photo.writeAsString('x');
     return signed;
   }
 
-  AccountRepository repository(AccountDeletion deletion,
-          {CachedFiles? files}) =>
-      AccountRepository(
-        deletion,
-        fixture.session,
-        fixture.userData,
-        files ?? CachedFiles(folders: () async => [folder]),
-      );
+  AccountRepository repository(AccountDeletion deletion) =>
+      AccountRepository(deletion, fixture.session, fixture.userData);
 
   Future<void> expectUntouched() async {
     expect(await fixture.session.accessToken, 'A');
@@ -156,13 +151,11 @@ void main() {
   });
 
   test('a clean-up step that fails stops nothing', () async {
-    final signed = await _Signed.create();
-    final result = await signed
-        .repository(
-          FakeAccountDeletion(),
-          files: CachedFiles(folders: () async => throw StateError('no disk')),
-        )
-        .deleteAccount();
+    final signed = await _Signed.create(
+      files: CachedFiles(folders: () async => throw StateError('no disk')),
+    );
+    final result =
+        await signed.repository(FakeAccountDeletion()).deleteAccount();
     expect(result, isA<Success<void>>());
     expect(await signed.fixture.session.hasSession, isFalse);
     expect(signed.fixture.profile.name, isNull);

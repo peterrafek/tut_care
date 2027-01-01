@@ -7,6 +7,7 @@ import 'package:tut_care/api/client/api_module.dart';
 import 'package:tut_care/api/client/session_store.dart';
 import 'package:tut_care/api/config/config_repository.dart';
 import 'package:tut_care/api/user/user_repository.dart';
+import 'package:tut_care/core/cache/cached_files.dart';
 import 'package:tut_care/core/cache/local_user_data.dart';
 import 'package:tut_care/core/cache/profile_store.dart';
 import 'package:tut_care/core/cache/shared_preferences_helper.dart';
@@ -42,6 +43,7 @@ class AuthFixture {
   static Future<AuthFixture> create(
     FakeReply Function(RequestOptions options) handler, {
     Map<String, Object> saved = const {},
+    CachedFiles? files,
   }) async {
     SharedPreferences.setMockInitialValues(saved);
     final preferences = SharedPreferencesHelper(
@@ -58,7 +60,7 @@ class AuthFixture {
       ),
     );
     final profile = ProfileStore(preferences);
-    final userData = LocalUserData(preferences, profile);
+    final userData = LocalUserData(preferences, profile, files);
     final fixture = AuthFixture._(
       server,
       storage,

@@ -145,9 +145,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i995.PermissionStatusService>(
       () => _i995.DevicePermissionStatusService(),
     );
-    gh.lazySingleton<_i357.PhotoPicker>(() => _i357.DevicePhotoPicker());
+    gh.lazySingleton<_i9117.CachedFiles>(() => _i9117.CachedFiles());
+    gh.lazySingleton<_i357.PhotoPicker>(
+      () => _i357.DevicePhotoPicker(gh<_i9117.CachedFiles>()),
+    );
     gh.lazySingleton<_i661.ServicesCardPicker>(
-      () => _i661.DeviceServicesCardPicker(),
+      () => _i661.DeviceServicesCardPicker(gh<_i9117.CachedFiles>()),
     );
     gh.lazySingleton<_i680.MapTileSource>(
       () => _i680.OpenStreetMapTileSource(),
@@ -202,6 +205,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i9107.LocalUserData(
         gh<_i686.SharedPreferencesHelper>(),
         gh<_i87.ProfileStore>(),
+        gh<_i9117.CachedFiles>(),
       ),
     );
     gh.lazySingleton<_i9106.AuthRepository>(
@@ -212,7 +216,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i87.ProfileStore>(),
       ),
     );
-    gh.lazySingleton<_i9117.CachedFiles>(() => _i9117.CachedFiles());
     // The API has no endpoint for it yet: it always fails, except in debug,
     // where it is a pretend one that sends nothing.
     gh.lazySingleton<_i9118.AccountDeletion>(
@@ -223,7 +226,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i9118.AccountDeletion>(),
         gh<_i9101.SessionStore>(),
         gh<_i9107.LocalUserData>(),
-        gh<_i9117.CachedFiles>(),
       ),
     );
     gh.factory<_i9120.DeleteAccountCubit>(

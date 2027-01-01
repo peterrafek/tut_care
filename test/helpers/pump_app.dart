@@ -274,6 +274,10 @@ Future<TestHarness> setUpServices(
       NotificationSettingsStore(SharedPreferencesHelper(preferences)),
     )
     ..registerSingleton<PhotoPicker>(photos)
+    // Never the computer's own temporary folder.
+    ..registerSingleton<CachedFiles>(
+      CachedFiles(folders: () async => const []),
+    )
     ..registerSingleton<PermissionStatusService>(permissions)
     ..registerFactory<EditProfileCubit>(
       () => EditProfileCubit(speech, photos, profile, getIt<UserRepository>()),
@@ -316,8 +320,6 @@ Future<TestHarness> setUpServices(
         deletion,
         getIt<SessionStore>(),
         getIt<LocalUserData>(),
-        // Never the computer's own temporary folder.
-        CachedFiles(folders: () async => const []),
       ),
       getIt<SubscriptionRepository>(),
     ),

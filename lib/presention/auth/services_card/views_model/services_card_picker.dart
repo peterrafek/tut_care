@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/cache/cached_files.dart';
 import '../../../../core/camera/live_camera.dart';
 
 /// Gets a picture of the Services Card, behind an interface so the screen
@@ -20,6 +21,10 @@ abstract interface class ServicesCardPicker {
 
 @LazySingleton(as: ServicesCardPicker)
 class DeviceServicesCardPicker implements ServicesCardPicker {
+  DeviceServicesCardPicker(this._files);
+
+  final CachedFiles _files;
+
   /// Large enough to read the card, small enough to keep and send.
   static const double maxSize = 1600;
 
@@ -46,6 +51,8 @@ class DeviceServicesCardPicker implements ServicesCardPicker {
         throw const CameraPermissionDenied();
       }
       return null;
+    } finally {
+      await _files.clearPicked();
     }
   }
 }

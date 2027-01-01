@@ -1,11 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 import '../constans/const_key.dart';
+import 'cached_files.dart';
 import 'profile_store.dart';
 import 'shared_preferences_helper.dart';
 
-/// Everything this device keeps about the signed-in person, on disk and in
-/// memory (see [onClear]). It is emptied when the session ends, so someone else
+/// Everything this device keeps about the signed-in person: saved values,
+/// temporary files, and what is in memory (see [onClear]). It is emptied when the session ends, so someone else
 /// signing in on the same phone never sees the previous person's name, plan,
 /// requests or suggestions.
 ///
@@ -14,10 +16,13 @@ import 'shared_preferences_helper.dart';
 /// the device and its owner's preferences.
 @lazySingleton
 class LocalUserData {
-  LocalUserData(this._preferences, this._profile);
+  LocalUserData(this._preferences, this._profile, [this._files]);
 
   final SharedPreferencesHelper _preferences;
   final ProfileStore _profile;
+
+  /// Tests without files leave it out.
+  final CachedFiles? _files;
 
   static const List<String> _keys = [
     ConstKeys.lastRole,
@@ -47,6 +52,12 @@ class LocalUserData {
       await _preferences.removeData(key: key);
     }
     await _profile.clear();
+    try {
+      await _files?.clear();
+    } on Object catch (e) {
+      // Signing out must not depend on the disk.
+      debugPrint('Temporary files were not deleted: ${e.runtimeType}');
+    }
   }
 
   /// Call after a successful sign-in: if the stored data belongs to another

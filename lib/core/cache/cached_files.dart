@@ -19,9 +19,29 @@ class CachedFiles {
         if (Platform.isIOS) Directory.systemTemp,
       ];
 
-  /// Deletes the files. The folders stay, because the map keeps writing to
+  /// Where the map keeps its tiles (flutter_map).
+  static const String _tiles = 'fm_cache';
+
+  /// Deletes all the files. The folders stay, because the map keeps writing to
   /// its own while the app is open. A file that can't be deleted is skipped.
-  Future<void> clear() async {
+  Future<void> clear() => _clear(tilesToo: true);
+
+  /// Deletes the copies of picked photos and documents, once they have been
+  /// read. Every picker calls it, and so does the start of the app, in case it
+  /// was closed while a picker was open.
+  ///
+  /// The plugins leave more than the file they return (a photo that is scaled
+  /// down leaves its original too), so everything but the map's tiles goes.
+  /// It never fails: a file that stays is deleted next time.
+  Future<void> clearPicked() async {
+    try {
+      await _clear(tilesToo: false);
+    } on Object catch (e) {
+      debugPrint('Picked files were not deleted: ${e.runtimeType}');
+    }
+  }
+
+  Future<void> _clear({required bool tilesToo}) async {
     for (final folder in await _folders()) {
       if (!await folder.exists()) continue;
       final entries = folder
@@ -29,6 +49,9 @@ class CachedFiles {
           .handleError((Object _) {}, test: (e) => e is FileSystemException);
       await for (final entry in entries) {
         if (entry is Directory) continue;
+        if (!tilesToo && entry.uri.pathSegments.contains(_tiles)) {
+          continue;
+        }
         try {
           await entry.delete();
         } on FileSystemException {

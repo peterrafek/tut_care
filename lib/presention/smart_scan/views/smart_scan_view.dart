@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/cache/cached_files.dart';
 import '../../../core/constans/app_images.dart';
+import '../../../core/di/di.dart';
 import '../../../core/l10n/locale_keys.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
@@ -17,9 +19,13 @@ import '../views_model/smart_scan_picker.dart';
 /// the screen that uses the chosen file isn't designed yet. The bottom bar
 /// has Smart Scan selected.
 class SmartScanView extends StatelessWidget {
-  const SmartScanView({super.key, this.picker = const DeviceSmartScanPicker()});
+  const SmartScanView({super.key, this.picker});
 
-  final SmartScanPicker picker;
+  /// Replaced in tests.
+  final SmartScanPicker? picker;
+
+  Future<void> _pick(SmartScanSource source) =>
+      (picker ?? DeviceSmartScanPicker(getIt<CachedFiles>())).pick(source);
 
   /// Figma: the title sits a little lower than the shared app bar puts it.
   static const double _titleDrop = 3;
@@ -101,7 +107,7 @@ class SmartScanView extends StatelessWidget {
                                         child: _DropBox(
                                           palette: palette,
                                           onTap: () =>
-                                              picker.pick(SmartScanSource.any),
+                                              _pick(SmartScanSource.any),
                                         ),
                                       ),
                                     ),
@@ -117,7 +123,7 @@ class SmartScanView extends StatelessWidget {
                                         child: _SourcePanel(
                                           palette: palette,
                                           tuck: _panelTuck * scale,
-                                          onPick: picker.pick,
+                                          onPick: _pick,
                                         ),
                                       ),
                                     ),

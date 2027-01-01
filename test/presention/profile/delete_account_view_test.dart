@@ -18,7 +18,6 @@ import 'package:tut_care/api/user/account_repository.dart';
 import 'package:tut_care/api/user/debug_account_deletion.dart';
 import 'package:tut_care/core/accessibility/tc_ui_scale.dart';
 import 'package:tut_care/core/billing/subscription_page.dart';
-import 'package:tut_care/core/cache/cached_files.dart';
 import 'package:tut_care/core/cache/local_user_data.dart';
 import 'package:tut_care/core/cache/shared_preferences_helper.dart';
 import 'package:tut_care/core/di/di.dart';
@@ -491,7 +490,6 @@ void main() {
           accountDeletionForThisBuild(),
           getIt<SessionStore>(),
           getIt<LocalUserData>(),
-          CachedFiles(folders: () async => const []),
         ),
         getIt<SubscriptionRepository>(),
       ),

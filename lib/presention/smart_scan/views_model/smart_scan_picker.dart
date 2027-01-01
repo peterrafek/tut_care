@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/cache/cached_files.dart';
+
 /// Where a Smart Scan file comes from: the drop box (any supported file) or
 /// one of the five "Add …" rows.
 enum SmartScanSource { any, photos, files, powerpoint, excel, word }
@@ -10,7 +12,8 @@ enum SmartScanSource { any, photos, files, powerpoint, excel, word }
 /// Opens the system picker for a [SmartScanSource].
 ///
 /// What happens with the chosen files belongs to the next screen, which
-/// isn't designed yet, so for now the result isn't used.
+/// isn't designed yet, so for now the result isn't used and the app's copies
+/// are deleted.
 abstract interface class SmartScanPicker {
   Future<void> pick(SmartScanSource source);
 }
@@ -18,7 +21,9 @@ abstract interface class SmartScanPicker {
 /// The device's photo picker (image_picker) and document picker
 /// (file_picker), filtered by file type.
 class DeviceSmartScanPicker implements SmartScanPicker {
-  const DeviceSmartScanPicker();
+  const DeviceSmartScanPicker(this._files);
+
+  final CachedFiles _files;
 
   /// File extensions per row. The drop box accepts all of them plus images
   /// ("Doc, image, word, powerpoint, Excel").
@@ -54,6 +59,8 @@ class DeviceSmartScanPicker implements SmartScanPicker {
     } on PlatformException catch (e) {
       // Permission denied or the picker is busy: the screen stays as it is.
       debugPrint('Smart Scan picker failed: ${e.code}');
+    } finally {
+      await _files.clearPicked();
     }
   }
 }
