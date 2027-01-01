@@ -12,11 +12,15 @@ proposal: use the names and shapes that suit you, and tell us.
 | 3 | Subscriptions and usage | Selling any plan | API has one plan (Pro) and no store purchases |
 | 4 | AI session for Ask | Live Assist (off in release builds) | Endpoint exists; the details to connect are missing |
 | 5 | Screen sharing | Share Screen (off in release builds) | Needs 4 first, plus a screen mode |
+| 6 | Requests, offers and bookings | Request a Person and Bookings (off in release builds) | Most endpoints exist; some of what the screens show is missing |
+| 7 | Payments | Paying for a booking (off in release builds) | The payment step of each method isn't described |
+| 8 | Profile, support and Smart Scan | Parts of finished screens | A few fields and endpoints are missing |
 
 If the first release goes out without paid plans, 3 can come after it. Topics 4
-and 5 don't stop a release, because their screens are switched off there.
+to 7 don't stop a release, because their screens are switched off there. Without
+6, though, the main button on Home only says "Not available in this app yet".
 
-**Needed for all five: a test server, or test accounts.** We only have the
+**Needed for every topic: a test server, or test accounts.** We only have the
 production server, so we have not called any endpoint that writes data. Points
 below that depend on one are read from the API file, not tested.
 
@@ -257,3 +261,64 @@ connection as topic 4, so those answers come first.
       including how to renew the token in the background.
 - [ ] A written rule on whether screen images are stored. Both stores ask what
       we collect, and a screen can show private messages.
+
+## 6. Requests, offers and bookings
+
+The screens are finished and run on sample data. Connecting them is our work,
+and we can start as soon as there is a test server. These points are open.
+
+**Please add**
+
+- [ ] The assistant's name and photo in each offer, in the assistant's profile
+      and in `GET /requests/mine`. Each screen shows them.
+- [ ] Distance from the user, in each offer.
+- [ ] Years of experience, languages, skills and "has a car", in the profile.
+- [ ] A way for the user to answer an offer with another price. Today only the
+      assistant can make a counteroffer.
+- [ ] A text for the meeting point, and the time until arrival while the
+      assistant is on the way.
+- [ ] Blocking an assistant (*suggested:* `POST /users/me/blocks`).
+
+**Please answer**
+
+1. Is `{assistantId}` the profile's `_id` or the `userId`?
+2. `POST /requests` needs a `title`, and the screen has one text field. May we
+   send the start of that text?
+3. It also needs a `paymentMethod`, which the user only chooses at the end. Is
+   `cash` a valid default, and can it be changed later?
+4. `POST /requests/{id}/cancel` needs a `reason`, and the screens don't ask for
+   one. Can it be optional?
+5. The report screen offers "Didn't show up", "Asked for more money", "Made me
+   feel unsafe" and "Something else". How do they map to `non_payment`, `misconduct`,
+   `no_show` and `other`? Can `description` be optional?
+6. Which Socket.io events exist for new offers, messages and the assistant's
+   position, and how does the app sign in to them?
+7. Are To pickup, In trip and the trip map part of this product? The API has no
+   vehicle, plate, route or destination.
+
+## 7. Payments
+
+The app never asks the server for, sends or stores a card number, and it only
+says "paid" when the server does.
+
+1. `GET /config` lists only cash. Will Visa, InstaPay and Fawry be added?
+2. What does `POST /payments/initiate` return for each method? We expect a page
+   of the payment provider for Visa, a code and its expiry for Fawry, and the
+   account details for InstaPay.
+3. Will people have saved cards? If so, please send only a name and the last
+   four digits, with a way to remove one.
+4. Is there a receipt we can show or download?
+
+## 8. Profile, support and Smart Scan
+
+- [ ] `avatarUrl` in `PATCH /users/me`. `POST /uploads/signature` has an
+      `avatar` purpose, but the link can't be saved afterwards. Until then the
+      photo stays on the phone.
+- [ ] The home area, in `GET` and `PATCH /users/me`.
+- [ ] A way to change the phone number, with a code sent to the new one.
+- [ ] Suggestions from Help & support (*suggested:* `POST /suggestions`).
+- [ ] The support phone number, for example in `GET /config`.
+- [ ] Sign-in by email, or confirm that we should remove "Use email instead".
+
+For Smart Scan: which `type` should `POST /ai/document-jobs` get for a photo, a
+PDF, Word, Excel and PowerPoint?
