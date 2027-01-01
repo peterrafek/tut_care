@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/messages/app_message.dart';
 import '../../../../core/theme/theme.dart';
 import '../terms_data/terms_document.dart';
 
@@ -33,7 +34,6 @@ class LegalText extends StatelessWidget {
       : Uri.https(address);
 
   static Future<void> _open(BuildContext context, String address) async {
-    final messenger = ScaffoldMessenger.of(context);
     final message = LocaleKeys.termsAddressCopied.tr();
     try {
       if (await launchUrl(
@@ -51,11 +51,7 @@ class LegalText extends StatelessWidget {
       // Not copied, so don't say it was. The address stays readable.
       return;
     }
-    if (!messenger.mounted) return;
-    // Screen readers read it out when it appears.
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    if (context.mounted) showAppMessage(context, message);
   }
 
   /// The text in pieces, each an address or not.

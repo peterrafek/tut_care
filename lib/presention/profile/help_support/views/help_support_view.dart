@@ -7,7 +7,7 @@ import '../../../../core/availability/not_available.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
-import '../../../../core/permissions/settings_message.dart';
+import '../../../../core/messages/app_message.dart';
 import '../../../../core/speech/speech_service.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -125,16 +125,13 @@ class _HelpSupportBodyState extends State<_HelpSupportBody> {
       SpeechFailure.error => LocaleKeys.requestPersonSpeechError,
     };
     final cubit = _cubit;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        settingsMessage(
-          text.tr(),
-          onSettings: failure == SpeechFailure.permissionDenied
-              ? () => cubit.doIntent(intent: OpenSettingsIntent())
-              : null,
-        ),
-      );
+    showAppMessage(
+      context,
+      text.tr(),
+      onSettings: failure == SpeechFailure.permissionDenied
+          ? () => cubit.doIntent(intent: OpenSettingsIntent())
+          : null,
+    );
   }
 
   @override

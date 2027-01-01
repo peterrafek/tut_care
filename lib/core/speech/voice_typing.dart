@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/locale_keys.dart';
-import '../permissions/settings_message.dart';
+import '../messages/app_message.dart';
 import 'speech_service.dart';
 
 /// Voice input for one text field: what is heard is added to what the field
@@ -123,14 +123,11 @@ void showSpeechFailure(
     SpeechFailure.noMatch => LocaleKeys.requestPersonSpeechNoMatch,
     SpeechFailure.error => LocaleKeys.requestPersonSpeechError,
   };
-  ScaffoldMessenger.of(context)
-    ..removeCurrentSnackBar()
-    ..showSnackBar(
-      settingsMessage(
-        text.tr(),
-        onSettings: failure == SpeechFailure.permissionDenied
-            ? speech.openAppSettings
-            : null,
-      ),
-    );
+  showAppMessage(
+    context,
+    text.tr(),
+    onSettings: failure == SpeechFailure.permissionDenied
+        ? speech.openAppSettings
+        : null,
+  );
 }

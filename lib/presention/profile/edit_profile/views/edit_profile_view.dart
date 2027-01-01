@@ -8,7 +8,7 @@ import '../../../../api/client/api_error.dart';
 import '../../../../core/cache/profile_store.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
-import '../../../../core/permissions/settings_message.dart';
+import '../../../../core/messages/app_message.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/auth_error_text.dart';
@@ -163,16 +163,13 @@ class _EditProfileBodyState extends State<_EditProfileBody> {
       EditProfileMessage.speechError => LocaleKeys.requestPersonSpeechError,
     };
     final cubit = _cubit;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        settingsMessage(
-          text.tr(),
-          onSettings: message == EditProfileMessage.micPermissionDenied
-              ? () => cubit.doIntent(intent: OpenSettingsIntent())
-              : null,
-        ),
-      );
+    showAppMessage(
+      context,
+      text.tr(),
+      onSettings: message == EditProfileMessage.micPermissionDenied
+          ? () => cubit.doIntent(intent: OpenSettingsIntent())
+          : null,
+    );
   }
 
   @override

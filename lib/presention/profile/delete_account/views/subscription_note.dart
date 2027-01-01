@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/billing/subscription_page.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/messages/app_message.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 
@@ -20,15 +21,12 @@ class SubscriptionNote extends StatelessWidget {
   final bool enabled;
 
   Future<void> _open(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
     final failed = LocaleKeys.termsAddressCopied.tr();
     final address = await SubscriptionPage.address(productId: storeProduct);
     if (await SubscriptionPage.open(address)) return;
     // As for the addresses in the terms.
     await Clipboard.setData(ClipboardData(text: '$address'));
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(failed)));
+    if (context.mounted) showAppMessage(context, failed);
   }
 
   @override
