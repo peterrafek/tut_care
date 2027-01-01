@@ -13,6 +13,7 @@ import 'package:tut_care/core/theme/theme.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
 import 'package:tut_care/presention/onboarding/role/views/role_view.dart';
 import 'package:tut_care/presention/onboarding/welcome/views/welcome_view.dart';
+import 'package:tut_care/presention/profile/language/views/language_view.dart';
 
 import '../../../helpers/global_fixture.dart';
 import '../../../helpers/pump_app.dart';
@@ -52,8 +53,8 @@ Future<void> _open(
   SharedPreferences.setMockInitialValues({});
   _prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
   final cubit = GlobalFixture(SharedPreferencesHelper(_prefs)).cubit
-        ..isArLanguage = locale.languageCode == 'ar'
-        ..languageSelectedIndex = locale.languageCode == 'ar' ? 1 : 0;
+    ..isArLanguage = locale.languageCode == 'ar'
+    ..languageSelectedIndex = locale.languageCode == 'ar' ? 1 : 0;
   addTearDown(cubit.close);
 
   setScreenSize(tester, size);
@@ -245,11 +246,29 @@ void main() {
       expect(find.byType(RoleView), findsOneWidget);
     });
 
-    testWidgets('More languages does nothing yet', (tester) async {
-      await _open(tester);
-      await tester.tap(find.text(_en[6]));
-      await settle(tester);
-      expect(find.byType(WelcomeView), findsOneWidget);
+    for (final close in ['Save', 'Back']) {
+      testWidgets('More languages opens Language, and $close returns', (
+        tester,
+      ) async {
+        await _open(tester);
+        await tester.tap(find.text(_en[6]));
+        await settle(tester);
+        expect(find.byType(LanguageView), findsOneWidget);
+        await tester.tap(
+          close == 'Save'
+              ? find.textContaining('Save')
+              : find.bySemanticsLabel('Back').hitTestable().first,
+        );
+        await settle(tester);
+        expect(find.byType(WelcomeView), findsOneWidget);
+        expect(find.byType(LanguageView), findsNothing);
+      });
+    }
+
+    testWidgets('another language selects neither card', (tester) async {
+      await _open(tester, locale: const Locale('de'));
+      expect(_selected(tester, 'English'), isFalse);
+      expect(_selected(tester, 'العربية'), isFalse);
     });
   });
 

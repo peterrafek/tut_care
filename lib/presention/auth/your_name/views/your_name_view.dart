@@ -7,6 +7,8 @@ import '../../../../api/client/api_error.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/router/route_names.dart';
+import '../../../../core/speech/speech_service.dart';
+import '../../../../core/speech/voice_typing.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../auth_error_text.dart';
@@ -33,17 +35,35 @@ class _YourNameBody extends StatefulWidget {
 class _YourNameBodyState extends State<_YourNameBody> {
   final _controller = TextEditingController();
   final _errorFocus = FocusNode();
+  final _speech = getIt<SpeechService>();
+  late final _voice = VoiceTyping(_speech, _controller)..addListener(_onVoice);
+
+  void _onVoice() => setState(() {});
+
+  void _toggleVoice() {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    _voice.toggle(
+      languageCode: context.locale.languageCode,
+      onFailure: (failure) {
+        if (mounted) showSpeechFailure(context, failure, _speech);
+      },
+    );
+  }
 
   @override
   void dispose() {
+    _voice.dispose();
     _controller.dispose();
     _errorFocus.dispose();
     super.dispose();
   }
 
-  void _save() => context.read<YourNameCubit>().doIntent(
-        intent: SaveNameIntent(_controller.text),
-      );
+  void _save() {
+    _voice.stop();
+    context.read<YourNameCubit>().doIntent(
+          intent: SaveNameIntent(_controller.text),
+        );
+  }
 
   void _skip() => context.read<YourNameCubit>().doIntent(
         intent: const SkipNameIntent(),
@@ -168,8 +188,11 @@ class _YourNameBodyState extends State<_YourNameBody> {
                                   textInputAction: TextInputAction.done,
                                   textCapitalization: TextCapitalization.words,
                                   autofillHints: const [AutofillHints.name],
-                                  // Voice input isn't available in the app yet.
-                                  onMicTap: () {},
+                                  onMicTap: _toggleVoice,
+                                  micSemanticLabel: _voice.isListening
+                                      ? LocaleKeys.requestPersonStopVoiceInput
+                                          .tr()
+                                      : null,
                                 ),
                                 if (state.status == YourNameStatus.failed)
                                   Focus(

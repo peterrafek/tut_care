@@ -15,7 +15,7 @@ import '../../views/back_to_profile.dart';
 ///
 /// The six app languages, each named in its own language. Tapping one
 /// switches every screen to it at once and keeps it for next time; Save
-/// returns to Profile.
+/// returns to the screen it was opened from: Profile or Welcome.
 class LanguageView extends StatelessWidget {
   const LanguageView({super.key, this.languages = AppLanguage.values});
 
@@ -47,6 +47,12 @@ class LanguageView extends StatelessWidget {
     );
   }
 
+  /// Back to the screen underneath, or to Profile without one.
+  void _close(BuildContext context) {
+    final navigator = Navigator.of(context);
+    navigator.canPop() ? navigator.pop() : backToProfile(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
@@ -64,7 +70,7 @@ class LanguageView extends StatelessWidget {
                 padding: EdgeInsets.only(top: _titleDrop * scale),
                 child: TcAppBar(
                   title: LocaleKeys.languageTitle.tr(),
-                  onBack: () => backToProfile(context),
+                  onBack: () => _close(context),
                 ),
               ),
               Expanded(
@@ -103,7 +109,7 @@ class LanguageView extends StatelessWidget {
                 child: TcContentWidth(
                   child: TcButton(
                     label: LocaleKeys.languageSave.tr(),
-                    onPressed: () => backToProfile(context),
+                    onPressed: () => _close(context),
                   ),
                 ),
               ),

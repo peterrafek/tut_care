@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tut_care/core/router/route_names.dart';
+import 'package:tut_care/core/speech/speech_service.dart';
 import 'package:tut_care/core/theme/theme.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
 import 'package:tut_care/presention/auth/phone/views/phone_view.dart';
@@ -204,13 +205,63 @@ void main() {
       expect(find.byType(PhoneView), findsNothing);
     });
 
-    testWidgets('Use email and the mic do nothing yet', (tester) async {
+    testWidgets('Use email says it is not available yet', (tester) async {
       await _open(tester);
       await tester.tap(find.text(_en[5]));
+      await settle(tester);
+      expect(find.byType(PhoneView), findsOneWidget);
+      expect(find.text('Not available in this app yet'), findsOneWidget);
+    });
+
+    testWidgets('the mic types what is said', (tester) async {
+      final services = await setUpServices(tester);
+      await _open(tester);
+      final mic = find.bySemanticsLabel('Start voice input');
+      await tester.tap(mic.first);
       await tester.pump();
+      expect(services.speech.lastLanguageCode, 'en');
+      expect(find.bySemanticsLabel('Stop voice input'), findsWidgets);
+      services.speech.hear('my number is 010 1234');
+      await tester.pump();
+      expect(tester.widget<TextField>(_field).controller!.text, '0101234');
+      services.speech.finish();
+      await tester.pump();
+      expect(mic, findsWidgets);
+    });
+
+    testWidgets('words without a number are not typed', (tester) async {
+      final services = await setUpServices(tester);
+      await _open(tester);
       await tester.tap(find.bySemanticsLabel('Start voice input').first);
       await tester.pump();
-      expect(find.byType(PhoneView), findsOneWidget);
+      services.speech.hear('hello');
+      services.speech.finish();
+      await settle(tester);
+      expect(tester.widget<TextField>(_field).controller!.text, isEmpty);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+
+    testWidgets('a refused microphone is explained, with Settings', (
+      tester,
+    ) async {
+      final services = await setUpServices(tester);
+      services.speech.prepareResult = SpeechFailure.permissionDenied;
+      await _open(tester);
+      await tester.tap(find.bySemanticsLabel('Start voice input').first);
+      await settle(tester);
+      expect(services.speech.startCalls, 0);
+      await tester.tap(find.byType(SnackBarAction));
+      expect(services.speech.openSettingsCalls, 1);
+    });
+
+    testWidgets('closing the screen stops listening', (tester) async {
+      final services = await setUpServices(tester);
+      await _open(tester);
+      await tester.tap(find.bySemanticsLabel('Start voice input').first);
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(services.speech.cancelCalls, 1);
+      services.speech.hear('late');
       expect(tester.takeException(), isNull);
     });
   });

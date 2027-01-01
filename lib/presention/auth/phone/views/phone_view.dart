@@ -5,11 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/availability/not_available.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/app_language.dart';
 import '../../../../core/l10n/locale_keys.dart';
 import '../../../../core/phone/phone_number.dart';
 import '../../../../core/router/route_names.dart';
+import '../../../../core/speech/speech_service.dart';
+import '../../../../core/speech/voice_typing.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../auth_error_text.dart';
@@ -41,9 +44,30 @@ class _PhoneBodyState extends State<_PhoneBody> {
   final _controller = TextEditingController();
   final _fieldFocus = FocusNode();
   final _errorFocus = FocusNode();
+  final _speech = getIt<SpeechService>();
+
+  /// Only digits belong in the number.
+  late final _voice = VoiceTyping(
+    _speech,
+    _controller,
+    clean: (heard) => heard.replaceAll(RegExp('[^0-9٠-٩+]'), ''),
+  )..addListener(_onVoice);
+
+  void _onVoice() => setState(() {});
+
+  void _toggleVoice() {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    _voice.toggle(
+      languageCode: context.locale.languageCode,
+      onFailure: (failure) {
+        if (mounted) showSpeechFailure(context, failure, _speech);
+      },
+    );
+  }
 
   @override
   void dispose() {
+    _voice.dispose();
     _controller.dispose();
     _fieldFocus.dispose();
     _errorFocus.dispose();
@@ -51,6 +75,7 @@ class _PhoneBodyState extends State<_PhoneBody> {
   }
 
   void _submit(BuildContext context) {
+    _voice.stop();
     context.read<PhoneCubit>().doIntent(
           intent: SubmitPhoneIntent(
             input: _controller.text,
@@ -184,8 +209,10 @@ class _PhoneBodyState extends State<_PhoneBody> {
                             autofillHints: const [
                               AutofillHints.telephoneNumber,
                             ],
-                            // Voice input isn't available in the app yet.
-                            onMicTap: () {},
+                            onMicTap: _toggleVoice,
+                            micSemanticLabel: _voice.isListening
+                                ? LocaleKeys.requestPersonStopVoiceInput.tr()
+                                : null,
                           ),
                           if (apiError != null)
                             Focus(
@@ -232,8 +259,9 @@ class _PhoneBodyState extends State<_PhoneBody> {
                           TcButton(
                             label: LocaleKeys.phoneUseEmail.tr(),
                             variant: TcButtonVariant.tertiary,
-                            // The Figma file has no email screen yet.
-                            onPressed: () {},
+                            // There is no sign-in by email: no screen in the
+                            // design and nothing in the API.
+                            onPressed: () => showNotAvailable(context),
                           ),
                         ],
                       ),

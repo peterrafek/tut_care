@@ -43,6 +43,7 @@ class WelcomeView extends StatelessWidget {
     final text = context.tcText;
     final scale = context.tcScale;
     final isArabic = context.isArabic;
+    final isEnglish = context.locale.languageCode == 'en';
 
     return TcSystemUiRegion(
       child: Scaffold(
@@ -93,7 +94,8 @@ class WelcomeView extends StatelessWidget {
                         TcSelectableCard(
                           title: LocaleKeys.welcomeEnglish.tr(),
                           icon: AppIcons.globe,
-                          selected: !isArabic,
+                          // Neither card for one of the other languages.
+                          selected: isEnglish,
                           semanticHint: _positionHint(_englishIndex),
                           onTap: () => _selectLanguage(context, _englishIndex),
                         ),
@@ -109,8 +111,10 @@ class WelcomeView extends StatelessWidget {
                           title: LocaleKeys.welcomeMoreLanguages.tr(),
                           subtitle: LocaleKeys.welcomeMoreLanguagesList.tr(),
                           leadingIcon: AppIcons.globe,
-                          // Opens S06 · Language once that screen is built.
-                          onTap: () {},
+                          // S06 · Language, which returns here.
+                          onTap: () => Navigator.of(
+                            context,
+                          ).pushNamed(RouteNames.language),
                         ),
                       ],
                     ),

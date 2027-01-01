@@ -201,6 +201,9 @@ void registerAuthServices(SharedPreferences preferences, ProfileStore profile) {
   if (!getIt.isRegistered<SessionStore>()) {
     getIt.registerSingleton<SessionStore>(session);
   }
+  if (!getIt.isRegistered<SpeechService>()) {
+    getIt.registerSingleton<SpeechService>(FakeSpeechService());
+  }
   if (!getIt.isRegistered<ConfigRepository>()) {
     getIt.registerSingleton<ConfigRepository>(_AllLanguagesConfig());
   }
@@ -406,6 +409,7 @@ Future<void> pumpApp(
         () => getIt.unregister<LocalUserData>(),
         () => getIt.unregister<ConfigRepository>(),
         () => getIt.unregister<SessionStore>(),
+        () => getIt.unregister<SpeechService>(),
       ]) {
         try {
           unregister();
