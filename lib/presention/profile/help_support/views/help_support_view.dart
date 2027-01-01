@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/availability/not_available.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
@@ -19,10 +21,16 @@ import '../views_model/help_support_state.dart';
 /// FAQ, Contact support, Complaints & suggestions and Report a safety
 /// concern as one card of rows, then "Send a suggestion" (typed or
 /// dictated) with Send pinned below. Send stays disabled until the message
-/// has text; it keeps the suggestion on the device and returns to Profile.
-/// The rows open screens that aren't designed yet, so they do nothing.
+/// has text. Nobody receives suggestions yet (there is no support API), so a
+/// release build says that it isn't available and keeps the text; debug keeps
+/// the suggestion on the device and returns to Profile. The rows' screens
+/// aren't designed yet, and the rows say so.
 class HelpSupportView extends StatelessWidget {
   const HelpSupportView({super.key});
+
+  /// Lets a test check what a release build does.
+  @visibleForTesting
+  static bool simulateRelease = false;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +89,9 @@ class _HelpSupportBodyState extends State<_HelpSupportBody> {
 
   void _send() {
     FocusScope.of(context).unfocus();
+    if (kReleaseMode || HelpSupportView.simulateRelease) {
+      return showNotAvailable(context);
+    }
     _cubit.doIntent(intent: SendIntent(_message.text));
   }
 
@@ -137,8 +148,7 @@ class _HelpSupportBodyState extends State<_HelpSupportBody> {
           title: title,
           subtitle: subtitle,
           leadingIcon: icon,
-          // Its screen isn't designed yet.
-          onTap: () {},
+          onTap: () => showNotAvailable(context),
         );
 
     return BlocConsumer<HelpSupportCubit, HelpSupportState>(

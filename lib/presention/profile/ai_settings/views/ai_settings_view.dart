@@ -1,10 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/availability/not_available.dart';
 import '../../../../core/cache/ai_settings_store.dart';
 import '../../../../core/constans/app_icons.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/l10n/locale_keys.dart';
+import '../../../../core/live_assist/live_assist_feature.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../views/back_to_profile.dart';
@@ -17,7 +19,8 @@ import 'speed_slider.dart';
 /// The assistant (voice and name), the speaking speed, short or detailed
 /// answers, then Read answers aloud, Share my screen and Smart glasses.
 /// Choices are kept on the device and Profile shows them. The play buttons,
-/// Share my screen and Smart glasses don't do anything yet.
+/// Share my screen opens Share Screen. The assistants' voices and Smart
+/// glasses aren't available yet, and say so.
 class AiSettingsView extends StatelessWidget {
   const AiSettingsView({super.key});
 
@@ -104,7 +107,7 @@ class AiSettingsView extends StatelessWidget {
                                 ),
                                 onSelect: () => store.setAssistant(option),
                                 // No voice recordings yet.
-                                onPlay: () {},
+                                onPlay: () => showNotAvailable(context),
                               ),
                             ],
                             gap(),
@@ -146,7 +149,7 @@ class AiSettingsView extends StatelessWidget {
                                               .aiSettingsShareScreenMale)
                                       .tr(args: [name]),
                                   leadingIcon: AppIcons.copy,
-                                  onTap: () {},
+                                  onTap: () => openShareScreen(context),
                                 ),
                                 TcListRow(
                                   title: LocaleKeys.aiSettingsGlasses.tr(),
@@ -155,7 +158,7 @@ class AiSettingsView extends StatelessWidget {
                                   leadingIcon: AppIcons.eye,
                                   trailing: TcListRowTrailing.value,
                                   value: LocaleKeys.aiSettingsOff.tr(),
-                                  onTap: () {},
+                                  onTap: () => showNotAvailable(context),
                                 ),
                               ],
                             ),

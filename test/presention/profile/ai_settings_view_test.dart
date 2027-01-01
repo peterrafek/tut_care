@@ -11,6 +11,7 @@ import 'package:tut_care/core/router/route_names.dart';
 import 'package:tut_care/core/theme/theme.dart';
 import 'package:tut_care/core/widgets/widgets.dart';
 import 'package:tut_care/presention/profile/ai_settings/views/ai_settings_view.dart';
+import 'package:tut_care/presention/share_screen/views/share_screen_view.dart';
 import 'package:tut_care/presention/profile/ai_settings/views/assistant_card.dart';
 import 'package:tut_care/presention/profile/views/profile_view.dart';
 
@@ -194,6 +195,21 @@ void main() {
       await _open(tester);
       await _tap(tester, find.bySemanticsLabel('Play Mona’s voice'));
       expect(_store.assistant, AiAssistant.adel);
+      expect(find.text('Not available in this app yet'), findsOneWidget);
+    });
+
+    testWidgets('Share my screen opens Share Screen', (tester) async {
+      await _open(tester);
+      await _tap(tester, find.text('Share my screen'));
+      await settle(tester);
+      expect(find.byType(ShareScreenView), findsOneWidget);
+    });
+
+    testWidgets('Smart glasses are not available yet', (tester) async {
+      await _open(tester);
+      await _tap(tester, find.text('Smart glasses'));
+      await settle(tester);
+      expect(find.text('Not available in this app yet'), findsOneWidget);
     });
 
     testWidgets('the slider changes the speed', (tester) async {

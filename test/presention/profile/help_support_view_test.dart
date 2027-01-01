@@ -219,13 +219,34 @@ void main() {
       expect(services.suggestions.all, isEmpty);
     });
 
-    testWidgets('the rows do nothing yet', (tester) async {
+    testWidgets('the rows say that they are not available yet', (
+      tester,
+    ) async {
       await _open(tester);
       for (var i = 0; i < 4; i++) {
         await tester.tap(_row.at(i));
         await settle(tester);
         expect(find.byType(HelpSupportView), findsOneWidget);
+        expect(find.text('Not available in this app yet'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
+        await settle(tester);
       }
+    });
+
+    testWidgets('release: Send never pretends that it was sent', (
+      tester,
+    ) async {
+      HelpSupportView.simulateRelease = true;
+      addTearDown(() => HelpSupportView.simulateRelease = false);
+      final services = await _open(tester);
+      await tester.enterText(find.byType(TextField), 'A ramp, please');
+      await tester.pump();
+      await tester.tap(find.text('Send'));
+      await settle(tester);
+      expect(find.byType(HelpSupportView), findsOneWidget);
+      expect(find.text('Not available in this app yet'), findsOneWidget);
+      expect(find.text('A ramp, please'), findsOneWidget);
+      expect(services.suggestions.all, isEmpty);
     });
 
     testWidgets('the mic fills the field in the app language', (tester) async {
