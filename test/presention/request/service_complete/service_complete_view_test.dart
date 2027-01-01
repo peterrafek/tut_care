@@ -101,6 +101,43 @@ void main() {
     });
   });
 
+  group('Rating', () {
+    testWidgets('tapping a star chooses it, in words too', (tester) async {
+      await _open(tester);
+      await tester.tap(find.bySemanticsLabel('2 out of 5 stars'));
+      await tester.pump();
+      expect(find.text('2 out of 5 stars'), findsOneWidget);
+      expect(find.text('4 of 5 · Good'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('4 out of 5 stars'));
+      await tester.pump();
+      expect(find.text('4 of 5 · Good'), findsOneWidget);
+    });
+
+    testWidgets('says which star is chosen', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _open(tester);
+      for (var stars = 1; stars <= 5; stars++) {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('$stars out of 5 stars')),
+          isSemantics(
+            isButton: true,
+            hasSelectedState: true,
+            isSelected: stars == 4,
+            hasTapAction: true,
+          ),
+        );
+      }
+      semantics.dispose();
+    });
+
+    testWidgets('choosing in Arabic', (tester) async {
+      await _open(tester, locale: const Locale('ar'));
+      await tester.tap(find.bySemanticsLabel('٥ من ٥ نجوم'));
+      await tester.pump();
+      expect(find.text('٥ من ٥ نجوم'), findsOneWidget);
+    });
+  });
+
   group('UI', () {
     testWidgets('lays the parts out as in Figma (English, 390 wide)', (
       tester,

@@ -170,11 +170,14 @@ class _DetailRow extends StatelessWidget {
   }
 }
 
-/// Five stars, the first [rating] filled, with the rating in words below.
+/// Five stars to choose from, starting at [rating], with the choice in words
+/// below.
 ///
-/// It only shows a rating; choosing one needs the words for each value.
-class RatingDisplay extends StatelessWidget {
-  const RatingDisplay({
+/// The design only has the words for [rating] ([valueLabel]); any other
+/// choice reads "3 out of 5 stars". It stays on the screen: nothing sends a
+/// rating yet.
+class RatingStars extends StatefulWidget {
+  const RatingStars({
     super.key,
     required this.rating,
     required this.valueLabel,
@@ -188,51 +191,77 @@ class RatingDisplay extends StatelessWidget {
   static const int count = 5;
 
   @override
+  State<RatingStars> createState() => _RatingStarsState();
+}
+
+class _RatingStarsState extends State<RatingStars> {
+  late int _rating = widget.rating;
+
+  void _choose(int stars) => setState(() => _rating = stars);
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.tcColors;
     final scale = context.tcScale;
+    const count = RatingStars.count;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       // Figma: 19 between the stars and the rating in words.
       spacing: 19 * scale,
       children: [
-        Semantics(
-          label: starsLabel(context, rating),
-          excludeSemantics: true,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              // 12 between the targets, less on a narrow screen so all five
-              // keep their 48. Larger than fits, they shrink together.
-              final target =
-                  math.min(TcSizes.touchMin * scale, box.maxWidth / count);
-              final gap = ((box.maxWidth - count * target) / (count - 1))
-                  .clamp(0.0, TcSpacing.s12 * scale);
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: gap,
-                children: [
-                  for (var i = 0; i < count; i++)
-                    SizedBox.square(
-                      dimension: target,
-                      child: Center(
-                        child: TcIcon(
-                          i < rating ? AppIcons.starFilled : AppIcons.star,
-                          size: _star * target / (TcSizes.touchMin * scale),
-                          color: i < rating
-                              ? colors.textWarning
-                              : colors.textDisabled,
+        LayoutBuilder(
+          builder: (context, box) {
+            // 12 between the targets, less on a narrow screen so all five
+            // keep their 48. Larger than fits, they shrink together.
+            final target =
+                math.min(TcSizes.touchMin * scale, box.maxWidth / count);
+            final gap = ((box.maxWidth - count * target) / (count - 1))
+                .clamp(0.0, TcSpacing.s12 * scale);
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: gap,
+              children: [
+                for (var stars = 1; stars <= count; stars++)
+                  // One of five choices: "4 out of 5 stars, selected".
+                  Semantics(
+                    button: true,
+                    inMutuallyExclusiveGroup: true,
+                    selected: stars == _rating,
+                    label: starsLabel(context, stars),
+                    onTap: () => _choose(stars),
+                    child: ExcludeSemantics(
+                      child: InkResponse(
+                        onTap: () => _choose(stars),
+                        radius: target / 2,
+                        child: SizedBox.square(
+                          dimension: target,
+                          child: Center(
+                            child: TcIcon(
+                              stars <= _rating
+                                  ? AppIcons.starFilled
+                                  : AppIcons.star,
+                              size: RatingStars._star *
+                                  target /
+                                  (TcSizes.touchMin * scale),
+                              color: stars <= _rating
+                                  ? colors.textWarning
+                                  : colors.textDisabled,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                ],
-              );
-            },
-          ),
+                  ),
+              ],
+            );
+          },
         ),
         TcWholeWords(
           child: Text(
-            valueLabel,
+            _rating == widget.rating
+                ? widget.valueLabel
+                : starsLabel(context, _rating),
             textAlign: TextAlign.center,
             style: context.tcText.labelMedium.copyWith(color: colors.textBrand),
           ),

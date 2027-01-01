@@ -97,7 +97,7 @@ class ServiceCompleteView extends StatelessWidget {
                               // Figma: 18 under the question.
                               Padding(
                                 padding: EdgeInsets.only(top: 2 * scale),
-                                child: RatingDisplay(
+                                child: RatingStars(
                                   rating: service.rating,
                                   valueLabel: service.ratingValue,
                                 ),
