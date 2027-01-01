@@ -114,7 +114,10 @@ class WelcomeView extends StatelessWidget {
                           // S06 · Language, which returns here.
                           onTap: () => Navigator.of(
                             context,
-                          ).pushNamed(RouteNames.language),
+                          ).pushNamed(
+                            RouteNames.language,
+                            arguments: RouteNames.welcome,
+                          ),
                         ),
                       ],
                     ),

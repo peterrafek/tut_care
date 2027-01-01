@@ -178,7 +178,9 @@ abstract class AppRoutes {
       case RouteNames.language:
         return MaterialPageRoute(
           builder: (_) => LanguageView(
-              languages: getIt<ConfigRepository>().offeredLanguages),
+            languages: getIt<ConfigRepository>().offeredLanguages,
+            fromWelcome: settings.arguments == RouteNames.welcome,
+          ),
         );
       case RouteNames.helpSupport:
         return MaterialPageRoute(builder: (_) => const HelpSupportView());

@@ -17,7 +17,14 @@ import '../../views/back_to_profile.dart';
 /// switches every screen to it at once and keeps it for next time; Save
 /// returns to the screen it was opened from: Profile or Welcome.
 class LanguageView extends StatelessWidget {
-  const LanguageView({super.key, this.languages = AppLanguage.values});
+  const LanguageView({
+    super.key,
+    this.languages = AppLanguage.values,
+    this.fromWelcome = false,
+  });
+
+  /// Opened by "More languages" on Welcome, so closing it returns there.
+  final bool fromWelcome;
 
   /// The languages to list: the server's `supportedLanguages` that the app
   /// also ships (see `AppLanguage.offered`).
@@ -47,11 +54,8 @@ class LanguageView extends StatelessWidget {
     );
   }
 
-  /// Back to the screen underneath, or to Profile without one.
-  void _close(BuildContext context) {
-    final navigator = Navigator.of(context);
-    navigator.canPop() ? navigator.pop() : backToProfile(context);
-  }
+  void _close(BuildContext context) =>
+      fromWelcome ? Navigator.of(context).pop() : backToProfile(context);
 
   @override
   Widget build(BuildContext context) {
